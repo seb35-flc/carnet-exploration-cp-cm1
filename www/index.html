@@ -1789,8 +1789,7 @@
         else if (state.view === "summary") mainHtml = renderSummary();
         else mainHtml = renderHome();
 
-        root.innerHTML = renderTopbar() + "
-" + mainHtml;
+        root.innerHTML = renderTopbar() + "\n" + mainHtml;
       }
 
       document.addEventListener("click", function (ev) {

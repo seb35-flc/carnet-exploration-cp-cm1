@@ -1,8 +1,8 @@
 {
   "name": "carnet-exploration-cp-cm1",
-  "version": "1.0.0",
+  "version": "1.5.0",
   "private": true,
-  "description": "Carnet d'Exploration CP & CM1",
+  "description": "Carnet d'Exploration CP & CM1 — Application éducative hors-ligne",
   "scripts": {
     "build": "echo 'Web app ready for Capacitor'"
   },

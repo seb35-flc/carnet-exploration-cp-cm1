@@ -28,9 +28,9 @@
       --ok-ink: #1E6B42;
       --warn-bg: #FDF3E7;
       --warn-ink: #9A5512;
-      --radius-lg: 18px;
-      --radius-md: 12px;
-      --radius-sm: 8px;
+      --radius-lg: 20px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
       --shadow-card: 0 4px 16px rgba(31, 36, 33, 0.05);
       --dot-color: rgba(31, 36, 33, 0.08);
     }
@@ -76,7 +76,7 @@
     .app-shell {
       max-width: 820px;
       margin: 0 auto;
-      padding: 20px 16px 48px;
+      padding: 20px 16px 56px;
     }
 
     .topbar {
@@ -100,8 +100,8 @@
     }
 
     .brand-mark {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 12px;
       background: var(--ink-primary);
       color: var(--bg-paper);
@@ -112,16 +112,8 @@
       flex-shrink: 0;
     }
 
-    .brand-title {
-      font-weight: 700;
-      font-size: 16px;
-      letter-spacing: -0.01em;
-    }
-
-    .brand-sub {
-      font-size: 12px;
-      color: var(--ink-secondary);
-    }
+    .brand-title { font-weight: 700; font-size: 16px; }
+    .brand-sub { font-size: 12px; color: var(--ink-secondary); }
 
     .topbar-actions {
       display: flex;
@@ -137,13 +129,15 @@
       font-family: inherit;
       font-size: 13px;
       font-weight: 600;
-      padding: 9px 14px;
+      padding: 10px 14px;
       border-radius: var(--radius-sm);
       cursor: pointer;
       transition: transform 0.1s ease, background-color 0.15s ease, border-color 0.15s ease;
       display: inline-flex;
       align-items: center;
-      gap: 6px;
+      justify-content: center;
+      gap: 7px;
+      min-height: 42px;
     }
 
     .btn:hover { background: var(--bg-subtle); }
@@ -156,6 +150,13 @@
     }
 
     .btn-primary:hover { opacity: 0.92; background: var(--ink-primary); }
+
+    .btn-audio {
+      background: var(--accent-maths-bg);
+      color: var(--accent-maths);
+      border-color: var(--accent-maths);
+      font-weight: 700;
+    }
 
     .btn-pin.active {
       background: var(--warn-bg);
@@ -181,7 +182,7 @@
 
     .profile-card {
       text-align: left;
-      padding: 20px;
+      padding: 22px;
       border-radius: var(--radius-lg);
       border: 1.5px solid var(--border-soft);
       background: var(--bg-card);
@@ -219,15 +220,15 @@
 
     .subjects-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
       margin-top: 14px;
     }
 
     .subject-tile {
-      border: 1px solid var(--border-soft);
+      border: 1.5px solid var(--border-soft);
       border-radius: var(--radius-md);
-      padding: 16px;
+      padding: 18px;
       background: var(--bg-card);
       cursor: pointer;
       text-align: left;
@@ -236,12 +237,23 @@
       transition: transform 0.1s ease, border-color 0.15s ease;
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
     }
 
     .subject-tile:hover {
       transform: translateY(-2px);
       border-color: var(--ink-secondary);
+    }
+
+    .visual-pict {
+      width: 52px;
+      height: 52px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      font-size: 26px;
+      background: var(--bg-subtle);
+      flex-shrink: 0;
     }
 
     .subtopic-list {
@@ -252,9 +264,9 @@
     }
 
     .subtopic-card {
-      border: 1px solid var(--border-soft);
+      border: 1.5px solid var(--border-soft);
       border-radius: var(--radius-md);
-      padding: 14px 16px;
+      padding: 16px;
       background: var(--bg-card);
       cursor: pointer;
       text-align: left;
@@ -262,7 +274,7 @@
       color: var(--ink-primary);
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 8px;
       transition: border-color 0.15s ease, background-color 0.15s ease;
     }
 
@@ -272,11 +284,11 @@
     }
 
     .progress-wrap {
-      height: 8px;
+      height: 9px;
       background: var(--bg-subtle);
       border-radius: 999px;
       overflow: hidden;
-      margin: 8px 0 4px;
+      margin: 6px 0 2px;
     }
 
     .progress-bar {
@@ -305,6 +317,10 @@
       text-align: left;
       cursor: pointer;
       transition: border-color 0.12s ease, background-color 0.12s ease, transform 0.08s ease;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
     }
 
     .option-btn:hover:not(:disabled) {
@@ -336,7 +352,7 @@
       margin-top: 16px;
       font-size: 22px;
       font-weight: 700;
-      min-height: 58px;
+      min-height: 60px;
     }
 
     .numpad {
@@ -348,8 +364,8 @@
     }
 
     .numpad-key {
-      padding: 14px;
-      font-size: 18px;
+      padding: 15px;
+      font-size: 19px;
       font-weight: 700;
       border-radius: var(--radius-md);
       border: 1px solid var(--border-soft);
@@ -357,6 +373,7 @@
       color: var(--ink-primary);
       cursor: pointer;
       font-family: inherit;
+      min-height: 54px;
     }
 
     .numpad-key:hover:not(:disabled) { background: var(--bg-subtle); }
@@ -399,15 +416,35 @@
       color: var(--ink-secondary);
     }
 
+    .cp-mode .btn {
+      min-height: 52px;
+      padding: 12px 16px;
+      font-size: 15px;
+    }
+
     .cp-mode .option-btn {
-      font-size: 17px;
-      padding: 18px;
-      min-height: 60px;
+      font-size: 18px;
+      padding: 20px 18px;
+      min-height: 70px;
+      border-width: 2px;
     }
 
     .cp-mode .question-text {
-      font-size: 20px;
+      font-size: 21px;
       font-weight: 700;
+    }
+
+    .cp-mode .subtopic-card,
+    .cp-mode .subject-tile {
+      padding: 20px;
+      min-height: 118px;
+      border-width: 2px;
+    }
+
+    .audio-status-note {
+      font-size: 12px;
+      color: var(--ink-secondary);
+      margin-top: 8px;
     }
 
     .muted { color: var(--ink-secondary); font-size: 14px; }
@@ -441,7 +478,7 @@
 
   <script>
     (function () {
-      const STORAGE_KEY = "carnet_exploration_state_v2";
+      const STORAGE_KEY = "carnet_exploration_state_v4";
 
       function escapeHtml(value) {
         return String(value === undefined || value === null ? "" : value)
@@ -484,46 +521,281 @@
         return Number(cleaned);
       }
 
+      // Base vérifiée de 54 fun facts (CP & CM1)
+      const FUN_FACTS_BANK = [
+        // CP — Nombres & Calculs
+        { id: "ff-cp-m-1", profile: "CP", subject: "maths", subtopic: "cp_complements_10", text: "On compte souvent jusqu'à 10 parce que nous avons dix doigts sur nos deux mains." },
+        { id: "ff-cp-m-2", profile: "CP", subject: "maths", subtopic: "cp_complements_10", text: "L'addition 6 + 4 et l'addition 4 + 6 donnent toujours le même total : 10." },
+        { id: "ff-cp-m-3", profile: "CP", subject: "maths", subtopic: "cp_dizaines_unites", text: "Dans le nombre 24, le chiffre 2 veut dire deux paquets de dix, et le chiffre 4 veut dire quatre unités." },
+        { id: "ff-cp-m-4", profile: "CP", subject: "maths", subtopic: "cp_dizaines_unites", text: "Le mot « dizaine » vient du mot « dix » : une dizaine, c'est un groupe de dix." },
+        { id: "ff-cp-m-5", profile: "CP", subject: "maths", subtopic: "cp_calcul_mental", text: "Ajouter 0 à un nombre ne change jamais ce nombre : 7 + 0 reste 7." },
+        { id: "ff-cp-m-6", profile: "CP", subject: "maths", subtopic: "cp_calcul_mental", text: "Enlever un nombre à lui-même donne toujours zéro : 8 - 8 = 0." },
+        { id: "ff-cp-m-7", profile: "CP", subject: "maths", subtopic: "cp_comparaison_suites", text: "Sur une bande numérique, plus on va vers la droite, plus les nombres grandissent." },
+        { id: "ff-cp-m-8", profile: "CP", subject: "maths", subtopic: "cp_comparaison_suites", text: "Pour comparer deux nombres à deux chiffres, on regarde d'abord celui qui a le plus de dizaines." },
+
+        // CP — Sons & Mots
+        { id: "ff-cp-f-1", profile: "CP", subject: "francais", subtopic: "cp_syllabes", text: "Frapper dans ses mains à chaque morceau de mot aide à compter les syllabes." },
+        { id: "ff-cp-f-2", profile: "CP", subject: "francais", subtopic: "cp_syllabes", text: "Le mot « ba-teau » a deux syllabes, tandis que « pa-pi-llon » en a trois." },
+        { id: "ff-cp-f-3", profile: "CP", subject: "francais", subtopic: "cp_lexique_contraires", text: "« Grand » et « petit » ont des sens opposés : ce sont des mots contraires." },
+        { id: "ff-cp-f-4", profile: "CP", subject: "francais", subtopic: "cp_lexique_contraires", text: "« Chaud » et « froid » sont des mots contraires très utiles pour parler de la météo ou de l'eau." },
+        { id: "ff-cp-f-5", profile: "CP", subject: "francais", subtopic: "cp_genre_phrases", text: "En français, devant un nom, on choisit souvent « le » ou « la » selon le genre du mot." },
+        { id: "ff-cp-f-6", profile: "CP", subject: "francais", subtopic: "cp_sons_rimes", text: "Deux mots qui finissent par le même son à l'oreille font une rime, comme « chat » et « rat »." },
+
+        // CP — Découvrir le monde
+        { id: "ff-cp-s-1", profile: "CP", subject: "sciences", subtopic: "cp_vivant_corps", text: "Une plante est un être vivant : elle a besoin d'eau et de lumière pour grandir." },
+        { id: "ff-cp-s-2", profile: "CP", subject: "sciences", subtopic: "cp_vivant_corps", text: "Une coccinelle adulte peut manger environ 50 pucerons par jour dans le jardin." },
+        { id: "ff-cp-s-3", profile: "CP", subject: "sciences", subtopic: "cp_vivant_corps", text: "Nos cinq sens (vue, ouïe, odorat, goût, toucher) nous aident à découvrir ce qui nous entoure." },
+        { id: "ff-cp-s-4", profile: "CP", subject: "sciences", subtopic: "cp_matiere_temps", text: "En gelant, l'eau prend un peu plus de place (environ 9 % de volume en plus) et flotte sur l'eau liquide." },
+        { id: "ff-cp-s-5", profile: "CP", subject: "sciences", subtopic: "cp_matiere_temps", text: "Quand la glace fond à la chaleur, elle redevient de l'eau liquide." },
+        { id: "ff-cp-s-6", profile: "CP", subject: "sciences", subtopic: "cp_matiere_temps", text: "La Terre tourne sur elle-même : quand notre côté est face au Soleil, c'est le jour." },
+
+        // CM1 — Mathématiques
+        { id: "ff-cm1-m-1", profile: "CM1", subject: "maths", subtopic: "cm1_fractions_dec", text: "Partager une unité en 4 parts égales donne des quarts : quatre quarts forment une unité complète." },
+        { id: "ff-cm1-m-2", profile: "CM1", subject: "maths", subtopic: "cm1_fractions_dec", text: "Un dixième (1/10) correspond à une part lorsqu'on partage l'unité en dix parts égales." },
+        { id: "ff-cm1-m-3", profile: "CM1", subject: "maths", subtopic: "cm1_fractions_dec", text: "L'écriture décimale moderne avec une séparation (point ou virgule) s'est imposée entre la fin du XVIe siècle et le début du XVIIe siècle." },
+        { id: "ff-cm1-m-4", profile: "CM1", subject: "maths", subtopic: "cm1_calcul_division", text: "Dans une multiplication, changer l'ordre des nombres ne modifie pas le résultat : 6 × 8 = 8 × 6." },
+        { id: "ff-cm1-m-5", profile: "CM1", subject: "maths", subtopic: "cm1_calcul_division", text: "Dans une division euclidienne, le reste est toujours strictement plus petit que le diviseur." },
+        { id: "ff-cm1-m-6", profile: "CM1", subject: "maths", subtopic: "cm1_grandeurs_mesures", text: "Le préfixe « kilo- » vient du grec ancien et signifie mille : 1 kilomètre vaut 1 000 mètres." },
+        { id: "ff-cm1-m-7", profile: "CM1", subject: "maths", subtopic: "cm1_grandeurs_mesures", text: "Le périmètre d'un carré est égal à 4 fois la longueur d'un de ses côtés." },
+        { id: "ff-cm1-m-8", profile: "CM1", subject: "maths", subtopic: "cm1_grandeurs_mesures", text: "Une heure compte 60 minutes : pour ajouter des minutes, on regroupe par paquets de 60." },
+        { id: "ff-cm1-m-9", profile: "CM1", subject: "maths", subtopic: "cm1_enigmes_plus1", text: "Pour comparer deux nombres décimaux, on compare d'abord les parties entières, puis les dixièmes, puis les centièmes." },
+        { id: "ff-cm1-m-10", profile: "CM1", subject: "maths", subtopic: "cm1_enigmes_plus1", text: "Ajouter des zéros à la fin de la partie décimale (comme 3,5 et 3,50) ne change pas la valeur du nombre." },
+
+        // CM1 — Français
+        { id: "ff-cm1-f-1", profile: "CM1", subject: "francais", subtopic: "cm1_conjugaison", text: "Le verbe conjugué change de terminaison selon la personne du sujet et selon le temps (présent, futur, imparfait)." },
+        { id: "ff-cm1-f-2", profile: "CM1", subject: "francais", subtopic: "cm1_conjugaison", text: "À l'imparfait, les terminaisons régulières sont -ais, -ais, -ait, -ions, -iez, -aient." },
+        { id: "ff-cm1-f-3", profile: "CM1", subject: "francais", subtopic: "cm1_grammaire_accords", text: "La nature d'un mot indique sa catégorie grammaticale (nom, verbe, adjectif, déterminant)." },
+        { id: "ff-cm1-f-4", profile: "CM1", subject: "francais", subtopic: "cm1_grammaire_accords", text: "Dans un groupe nominal, l'adjectif qualificatif s'accorde en genre et en nombre avec le nom qu'il précise." },
+        { id: "ff-cm1-f-5", profile: "CM1", subject: "francais", subtopic: "cm1_homo", text: "Pour distinguer « a » et « à », on peut essayer de remplacer par « avait » : si la phrase garde du sens, c'est « a »." },
+        { id: "ff-cm1-f-6", profile: "CM1", subject: "francais", subtopic: "cm1_homo", text: "Pour distinguer « est » et « et », remplacer par « était » aide à repérer le verbe être (« est »)." },
+
+        // CM1 — Sciences et technologie
+        { id: "ff-cm1-s-1", profile: "CM1", subject: "sciences", subtopic: "cm1_vivant_planete", text: "Dans une chaîne alimentaire, les végétaux verts sont des producteurs qui fabriquent de la matière organique grâce à la lumière." },
+        { id: "ff-cm1-s-2", profile: "CM1", subject: "sciences", subtopic: "cm1_vivant_planete", text: "Les décomposeurs du sol (comme les vers de terre, champignons et bactéries) transforment la matière organique morte en éléments utiles aux plantes." },
+        { id: "ff-cm1-s-3", profile: "CM1", subject: "sciences", subtopic: "cm1_vivant_planete", text: "Vénus a une température moyenne de surface d'environ 464 °C, plus élevée que Mercure, à cause d'un puissant effet de serre lié à son atmosphère épaisse de CO2." },
+        { id: "ff-cm1-s-4", profile: "CM1", subject: "sciences", subtopic: "cm1_vivant_planete", text: "La Terre tourne sur elle-même en environ 23 h 56 min par rapport aux étoiles, tandis qu'une journée solaire moyenne dure 24 heures." },
+        { id: "ff-cm1-s-5", profile: "CM1", subject: "sciences", subtopic: "cm1_vivant_planete", text: "La danse frétillante des abeilles, étudiée par Karl von Frisch, indique la direction et la distance d'une source de nourriture." },
+        { id: "ff-cm1-s-6", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", text: "Les métaux (comme le cuivre ou l'aluminium) sont de bons conducteurs électriques, contrairement au plastique sec ou au bois sec." },
+        { id: "ff-cm1-s-7", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", text: "La glace flottant à la surface d'un lac isole l'eau située en dessous, ce qui aide la vie aquatique à survivre en hiver." },
+        { id: "ff-cm1-s-8", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", text: "Quand le sel se dissout dans l'eau, il forme un mélange homogène : le sel est toujours là même s'il est invisible." },
+
+        // CM1 — Esprit critique & Citoyenneté
+        { id: "ff-cm1-c-1", profile: "CM1", subject: "citoyennete", subtopic: "cm1_faits_sources", text: "Un fait peut être vérifié par des mesures, des observations ou des sources fiables, alors qu'une opinion exprime un point de vue." },
+        { id: "ff-cm1-c-2", profile: "CM1", subject: "citoyennete", subtopic: "cm1_faits_sources", text: "Les titres très alarmants ou sensationnels cherchent souvent à provoquer une réaction rapide avant vérification." },
+        { id: "ff-cm1-c-3", profile: "CM1", subject: "citoyennete", subtopic: "cm1_faits_sources", text: "Croiser plusieurs sources sérieuses et regarder la date d'une information permet d'éviter de relayer de fausses alertes." },
+        { id: "ff-cm1-c-4", profile: "CM1", subject: "citoyennete", subtopic: "cm1_regles_civisme", text: "L'intérêt général consiste à rechercher des règles justes et partagées pour le bien commun d'un groupe." },
+        { id: "ff-cm1-c-5", profile: "CM1", subject: "citoyennete", subtopic: "cm1_regles_civisme", text: "Publier la photo ou l'image d'une autre personne en ligne demande du respect et son accord." },
+        { id: "ff-cm1-c-6", profile: "CM1", subject: "citoyennete", subtopic: "cm1_regles_civisme", text: "À luminosité équivalente, les ampoules LED consomment beaucoup moins d'électricité que les anciennes ampoules à incandescence." }
+      ];
+
+      // Moteur de conjugaison française vérifié (personnes & temps strictement concordants)
+      const CONJUGATION_DATA = {
+        aller: {
+          infinitive: "aller",
+          group: "3e groupe (irrégulier)",
+          tenses: {
+            "présent": {
+              "je": { form: "vais" },
+              "tu": { form: "vas" },
+              "il / elle": { form: "va" },
+              "nous": { form: "allons" },
+              "vous": { form: "allez" },
+              "ils / elles": { form: "vont" }
+            },
+            "futur": {
+              "je": { form: "irai" },
+              "tu": { form: "iras" },
+              "il / elle": { form: "ira" },
+              "nous": { form: "irons" },
+              "vous": { form: "irez" },
+              "ils / elles": { form: "iront" }
+            },
+            "imparfait": {
+              "je": { form: "allais" },
+              "tu": { form: "allais" },
+              "il / elle": { form: "allait" },
+              "nous": { form: "allions" },
+              "vous": { form: "alliez" },
+              "ils / elles": { form: "allaient" }
+            }
+          }
+        },
+        prendre: {
+          infinitive: "prendre",
+          group: "3e groupe",
+          tenses: {
+            "présent": {
+              "je": { form: "prends" },
+              "tu": { form: "prends" },
+              "il / elle": { form: "prend" },
+              "nous": { form: "prenons" },
+              "vous": { form: "prenez" },
+              "ils / elles": { form: "prennent" }
+            },
+            "futur": {
+              "je": { form: "prendrai" },
+              "tu": { form: "prendras" },
+              "il / elle": { form: "prendra" },
+              "nous": { form: "prendrons" },
+              "vous": { form: "prendrez" },
+              "ils / elles": { form: "prendront" }
+            },
+            "imparfait": {
+              "je": { form: "prenais" },
+              "tu": { form: "prenais" },
+              "il / elle": { form: "prenait" },
+              "nous": { form: "prenions" },
+              "vous": { form: "preniez" },
+              "ils / elles": { form: "prenaient" }
+            }
+          }
+        },
+        chanter: {
+          infinitive: "chanter",
+          group: "1er groupe",
+          tenses: {
+            "présent": {
+              "je": { form: "chante" },
+              "tu": { form: "chantes" },
+              "il / elle": { form: "chante" },
+              "nous": { form: "chantons" },
+              "vous": { form: "chantez" },
+              "ils / elles": { form: "chantent" }
+            },
+            "futur": {
+              "je": { form: "chanterai" },
+              "tu": { form: "chanteras" },
+              "il / elle": { form: "chantera" },
+              "nous": { form: "chanterons" },
+              "vous": { form: "chanterez" },
+              "ils / elles": { form: "chanteront" }
+            },
+            "imparfait": {
+              "je": { form: "chantais" },
+              "tu": { form: "chantais" },
+              "il / elle": { form: "chantait" },
+              "nous": { form: "chantions" },
+              "vous": { form: "chantiez" },
+              "ils / elles": { form: "chantaient" }
+            }
+          }
+        },
+        finir: {
+          infinitive: "finir",
+          group: "2e groupe",
+          tenses: {
+            "présent": {
+              "je": { form: "finis" },
+              "tu": { form: "finis" },
+              "il / elle": { form: "finit" },
+              "nous": { form: "finissons" },
+              "vous": { form: "finissez" },
+              "ils / elles": { form: "finissent" }
+            },
+            "futur": {
+              "je": { form: "finirai" },
+              "tu": { form: "finiras" },
+              "il / elle": { form: "finira" },
+              "nous": { form: "finirons" },
+              "vous": { form: "finirez" },
+              "ils / elles": { form: "finiront" }
+            },
+            "imparfait": {
+              "je": { form: "finissais" },
+              "tu": { form: "finissais" },
+              "il / elle": { form: "finissait" },
+              "nous": { form: "finissions" },
+              "vous": { form: "finissiez" },
+              "ils / elles": { form: "finissaient" }
+            }
+          }
+        },
+        voir: {
+          infinitive: "voir",
+          group: "3e groupe",
+          tenses: {
+            "présent": {
+              "je": { form: "vois" },
+              "tu": { form: "vois" },
+              "il / elle": { form: "voit" },
+              "nous": { form: "voyons" },
+              "vous": { form: "voyez" },
+              "ils / elles": { form: "voient" }
+            },
+            "futur": {
+              "je": { form: "verrai" },
+              "tu": { form: "verras" },
+              "il / elle": { form: "verra" },
+              "nous": { form: "verrons" },
+              "vous": { form: "verrez" },
+              "ils / elles": { form: "verront" }
+            },
+            "imparfait": {
+              "je": { form: "voyais" },
+              "tu": { form: "voyais" },
+              "il / elle": { form: "voyait" },
+              "nous": { form: "voyions" },
+              "vous": { form: "voyiez" },
+              "ils / elles": { form: "voyaient" }
+            }
+          }
+        }
+      };
+
+      const SUBJECT_PRONOUNS = ["je", "tu", "il / elle", "nous", "vous", "ils / elles"];
+      const TENSE_NAMES = ["présent", "futur", "imparfait"];
+
+      function formatSubjectPhrase(pronoun, verbForm) {
+        if (pronoun === "je") {
+          const first = verbForm.charAt(0).toLowerCase();
+          if (["a", "e", "é", "è", "ê", "i", "o", "u", "y", "h"].indexOf(first) !== -1) {
+            return "j'" + verbForm;
+          }
+        }
+        return pronoun + " " + verbForm;
+      }
+
       const CURRICULUM = {
         CP: {
           label: "Explorer — CP",
-          ageLabel: "6–7 ans · Cycle 2",
-          description: "Consignes lues à voix haute, grands boutons tactiles, calculs manipulables, sons et découverte du monde.",
+          ageLabel: "6–7 ans · Non-lecteur / début de lecture",
+          description: "Tout se comprend avec l'écoute et les images : grands boutons, consignes lues à voix haute automatiquement.",
           subjects: [
             {
               id: "maths",
-              name: "Mathématiques",
+              name: "Nombres & Calculs",
+              pict: "🔢",
               accentVar: "--accent-maths",
               bgVar: "--accent-maths-bg",
-              icon: "123",
               subtopics: [
-                { id: "cp_complements_10", name: "Compléments à 10 et à 20", desc: "Trouver ce qu\'il manque pour atteindre 10 ou 20.", mode: "proc_cp_comp", bonus: false },
-                { id: "cp_dizaines_unites", name: "Dizaines et unités", desc: "Décomposer et lire les nombres jusqu\'à 99.", mode: "proc_cp_du", bonus: false },
-                { id: "cp_calcul_mental", name: "Additions et soustractions", desc: "Calculer mentalement sans se tromper de signe.", mode: "proc_cp_calc", bonus: false },
-                { id: "cp_comparaison_suites", name: "Comparaisons et suites", desc: "Comparer avec <, > ou = et compléter une suite.", mode: "proc_cp_comp_suite", bonus: true }
+                { id: "cp_complements_10", name: "Compléments à 10 et 20", pict: "🔟", desc: "Trouver ce qu'il manque pour faire 10 ou 20.", mode: "proc_cp_comp", bonus: false },
+                { id: "cp_dizaines_unites", name: "Dizaines, unités et paquets", pict: "🧱", desc: "Compter les paquets de 10, unités et balance des paquets.", mode: "proc_cp_du", bonus: false },
+                { id: "cp_calcul_mental", name: "Ajouter et enlever", pict: "➕", desc: "Petits calculs d'ajout et de retrait.", mode: "proc_cp_calc", bonus: false },
+                { id: "cp_comparaison_suites", name: "Comparer les nombres", pict: "⚖️", desc: "Trouver le plus grand nombre.", mode: "proc_cp_comp_suite", bonus: true }
               ]
             },
             {
               id: "francais",
-              name: "Français",
+              name: "Sons & Mots",
+              pict: "🗣️",
               accentVar: "--accent-francais",
               bgVar: "--accent-francais-bg",
-              icon: "Abc",
               subtopics: [
-                { id: "cp_syllabes", name: "Syllabes et sons", desc: "Compter les syllabes et repérer les sons complexes.", mode: "proc_cp_syll", bonus: false },
-                { id: "cp_lexique_contraires", name: "Sens des mots et contraires", desc: "Trouver l\'intrus ou le mot de sens contraire.", mode: "proc_cp_sens", bonus: false },
-                { id: "cp_genre_phrases", name: "Le nom, le genre et la phrase", desc: "Repérer le/la et comprendre des phrases simples.", mode: "proc_cp_genre", bonus: true }
+                { id: "cp_syllabes", name: "Compter les syllabes", pict: "👏", desc: "Frapper dans les mains pour compter les syllabes.", mode: "proc_cp_syll", bonus: false },
+                { id: "cp_sons_rimes", name: "Sons d'attaque et rimes", pict: "👂", desc: "Repérer le même son de début ou la même fin.", mode: "proc_cp_sons", bonus: false },
+                { id: "cp_lexique_contraires", name: "Mots contraires", pict: "🔄", desc: "Trouver l'opposé (grand / petit, chaud / froid).", mode: "proc_cp_sens", bonus: false },
+                { id: "cp_genre_phrases", name: "Le ou la ?", pict: "🏷️", desc: "Choisir le bon petit mot devant le nom.", mode: "proc_cp_genre", bonus: true }
               ]
             },
             {
               id: "sciences",
-              name: "Sciences",
+              name: "Découvrir le monde",
+              pict: "🌱",
               accentVar: "--accent-sciences",
               bgVar: "--accent-sciences-bg",
-              icon: "Sci",
               subtopics: [
-                { id: "cp_vivant_corps", name: "Le vivant et le corps", desc: "Croissance, besoins des plantes et des animaux, sens.", mode: "ed_cp_vivant", bonus: false },
-                { id: "cp_matiere_temps", name: "Matière, eau et repères", desc: "États de l\'eau, objets et alternance jour / nuit.", mode: "ed_cp_monde", bonus: true }
+                { id: "cp_vivant_corps", name: "Plantes, animaux et sens", pict: "🐞", desc: "Ce qui vit, grandit et aide à observer.", mode: "ed_cp_vivant", bonus: false },
+                { id: "cp_matiere_temps", name: "Eau, glace et jour/nuit", pict: "❄️", desc: "L'eau qui gèle et le tour de la Terre.", mode: "ed_cp_monde", bonus: true }
               ]
             }
           ]
@@ -531,53 +803,53 @@
         CM1: {
           label: "Atelier — CM1",
           ageLabel: "9–10 ans · Cycle 3",
-          description: "Raisonnement, fractions, décimaux, grammaire, sciences, défis bonus +1 et esprit critique / citoyenneté.",
+          description: "Raisonnement, fractions, décimaux, périmètres et durées, conjugaison concordante, sciences, défis bonus +1 et esprit critique / citoyenneté.",
           subjects: [
             {
               id: "maths",
               name: "Mathématiques",
+              pict: "📐",
               accentVar: "--accent-maths",
               bgVar: "--accent-maths-bg",
-              icon: "∑",
               subtopics: [
-                { id: "cm1_fractions_dec", name: "Fractions et décimaux", desc: "Fractions d\'une quantité, fractions décimales et virgule.", mode: "proc_cm1_frac_dec", bonus: false },
-                { id: "cm1_calcul_division", name: "Calculs et divisions", desc: "Produits rapides, divisions euclidiennes et reste.", mode: "proc_cm1_calc_div", bonus: false },
-                { id: "cm1_grandeurs_mesures", name: "Grandeurs et mesures", desc: "Conversions km/m, kg/g, L/cL, périmètres et aires.", mode: "proc_cm1_mesures", bonus: false },
-                { id: "cm1_enigmes_plus1", name: "Défis et raisonnements (+1)", desc: "Égalités à trous, comparaisons fines et pièges décimaux.", mode: "proc_cm1_defis", bonus: true }
+                { id: "cm1_fractions_dec", name: "Fractions et décimaux", pict: "🥧", desc: "Fractions d'une quantité, dixièmes et écriture à virgule.", mode: "proc_cm1_frac_dec", bonus: false },
+                { id: "cm1_calcul_division", name: "Calculs et divisions", pict: "✖️", desc: "Produits rapides et quotients euclidiens.", mode: "proc_cm1_calc_div", bonus: false },
+                { id: "cm1_grandeurs_mesures", name: "Longueurs, périmètres et durées", pict: "📏", desc: "Conversions km → m, périmètres et heures/minutes.", mode: "proc_cm1_mesures", bonus: false },
+                { id: "cm1_enigmes_plus1", name: "Défis et raisonnements (+1)", pict: "🎯", desc: "Comparaison rigoureuse de nombres décimaux.", mode: "proc_cm1_defis", bonus: true }
               ]
             },
             {
               id: "francais",
               name: "Français",
+              pict: "📖",
               accentVar: "--accent-francais",
               bgVar: "--accent-francais-bg",
-              icon: "¶",
               subtopics: [
-                { id: "cm1_conjugaison", name: "Conjugaison (4 temps)", desc: "Présent, futur, imparfait et passé composé.", mode: "proc_cm1_conj", bonus: false },
-                { id: "cm1_grammaire_accords", name: "Grammaire et accords", desc: "Classes grammaticales, accord du verbe et du groupe nominal.", mode: "proc_cm1_gram", bonus: false },
-                { id: "cm1_homophones_sens", name: "Homophones et vocabulaire", desc: "a/à, et/est, son/sont, on/ont et synonymes précis.", mode: "proc_cm1_homo", bonus: true }
+                { id: "cm1_conjugaison", name: "Conjugaison (présent, futur, imparfait)", pict: "🕰️", desc: "Accords stricts personne + temps sur verbes usuels.", mode: "proc_cm1_conj", bonus: false },
+                { id: "cm1_grammaire_accords", name: "Grammaire et natures de mots", pict: "🧩", desc: "Identifier la nature d'un mot dans une phrase.", mode: "proc_cm1_gram", bonus: false },
+                { id: "cm1_homophones_sens", name: "Homophones grammaticaux", pict: "✍️", desc: "Distinguer a / à et et / est en contexte.", mode: "proc_cm1_homo", bonus: true }
               ]
             },
             {
               id: "sciences",
               name: "Sciences et technologie",
+              pict: "🔬",
               accentVar: "--accent-sciences",
               bgVar: "--accent-sciences-bg",
-              icon: "⚗",
               subtopics: [
-                { id: "cm1_vivant_planete", name: "Le vivant et la Terre", desc: "Chaînes alimentaires, biodiversité, système solaire et climat.", mode: "ed_cm1_sciences_1", bonus: false },
-                { id: "cm1_matiere_energie", name: "Matière, énergie et objets", desc: "Mélanges, circuits électriques, leviers et énergie.", mode: "ed_cm1_sciences_2", bonus: true }
+                { id: "cm1_vivant_planete", name: "Le vivant et la Terre", pict: "🌍", desc: "Chaînes alimentaires, Système solaire et rotation.", mode: "ed_cm1_sciences_1", bonus: false },
+                { id: "cm1_matiere_energie", name: "Matière, énergie et circuits", pict: "⚡", desc: "Conducteurs électriques et mélanges.", mode: "ed_cm1_sciences_2", bonus: true }
               ]
             },
             {
               id: "citoyennete",
               name: "Esprit critique & Citoyenneté",
+              pict: "🔎",
               accentVar: "--accent-civisme",
               bgVar: "--accent-civisme-bg",
-              icon: "⚖",
               subtopics: [
-                { id: "cm1_faits_sources", name: "Faits, opinions et vérification", desc: "Distinguer un fait vérifiable, un avis ou une rumeur à contrôler.", mode: "proc_cm1_ec_faits", bonus: false },
-                { id: "cm1_regles_civisme", name: "Intérêt général et civisme", desc: "Règles collectives, coopération, écologie et usage du numérique.", mode: "proc_cm1_ec_civisme", bonus: true }
+                { id: "cm1_faits_sources", name: "Faits, opinions et vérification", pict: "📰", desc: "Vérifier une affirmation et repérer les accroches.", mode: "proc_cm1_ec_faits", bonus: false },
+                { id: "cm1_regles_civisme", name: "Intérêt général et civisme", pict: "🤝", desc: "Règles partagées, sobriété et respect numérique.", mode: "proc_cm1_ec_civisme", bonus: true }
               ]
             }
           ]
@@ -591,12 +863,17 @@
           subject: "sciences",
           subtopic: "cp_vivant_corps",
           bonus: false,
-          prompt: "De quoi une plante verte a-t-elle besoin pour grandir et rester en bonne santé ?",
-          context: "Observation au rebord de la fenêtre",
-          options: ["De lumière, d\'eau et de sels minéraux", "Uniquement de sucre et de musique", "De l\'enfermer dans un tiroir sombre", "De glaçons tous les jours"],
-          answer: "De lumière, d\'eau et de sels minéraux",
-          explanation: "Une plante vivante a besoin d\'eau, de lumière et d\'éléments minéraux présents dans la terre pour fabriquer sa matière.",
-          funFact: "Certaines plantes grimpantes ou lianes peuvent allonger leur tige de plusieurs centimètres en une seule journée quand il fait doux et humide."
+          prompt: "De quoi une plante a-t-elle besoin pour pousser ?",
+          spokenPrompt: "Écoute bien : de quoi une plante a-t-elle besoin pour pousser ?",
+          context: "Plantes vivantes",
+          options: [
+            { label: "Lumière et eau", pict: "☀️💧" },
+            { label: "Bonbons et jus", pict: "🍬🥤" },
+            { label: "Noir complet", pict: "🌑📦" },
+            { label: "Cailloux seuls", pict: "🪨" }
+          ],
+          answer: "Lumière et eau",
+          explanation: "Une plante vivante grandit grâce à la lumière, à l'eau et à ce qu'elle puise dans la terre."
         },
         {
           id: "cp-sci-2",
@@ -604,12 +881,17 @@
           subject: "sciences",
           subtopic: "cp_vivant_corps",
           bonus: false,
-          prompt: "Quel organe permet principalement de sentir l\'odeur d\'une fleur ou d\'un gâteau ?",
-          context: "Les cinq sens",
-          options: ["Le nez", "Les oreilles", "Les coudes", "Les ongles"],
+          prompt: "Avec quoi sent-on l'odeur d'une fleur ?",
+          spokenPrompt: "Avec quoi sent-on l'odeur d'une fleur ?",
+          context: "Les sens",
+          options: [
+            { label: "Le nez", pict: "👃" },
+            { label: "L'oreille", pict: "👂" },
+            { label: "Le genou", pict: "🦵" },
+            { label: "Le coude", pict: "💪" }
+          ],
           answer: "Le nez",
-          explanation: "Le nez capte les odeurs grâce à des récepteurs sensibles reliés au cerveau.",
-          funFact: "Les chiens possèdent un odorat beaucoup plus développé que celui des humains, avec des dizaines de millions de récepteurs olfactifs en plus."
+          explanation: "C'est le nez qui permet de sentir les odeurs."
         },
         {
           id: "cp-sci-3",
@@ -617,12 +899,17 @@
           subject: "sciences",
           subtopic: "cp_vivant_corps",
           bonus: false,
-          prompt: "Parmi ces êtres vivants, lequel est un animal ?",
-          context: "Trier le vivant",
-          options: ["La coccinelle", "Le caillou", "Le nuage", "La cuillère en bois"],
+          prompt: "Lequel est un animal vivant ?",
+          spokenPrompt: "Lequel de ces choix est un animal vivant ?",
+          context: "Le vivant",
+          options: [
+            { label: "La coccinelle", pict: "🐞" },
+            { label: "Le caillou", pict: "🪨" },
+            { label: "La cuillère", pict: "🥄" },
+            { label: "Le ballon", pict: "⚽" }
+          ],
           answer: "La coccinelle",
-          explanation: "La coccinelle naît, grandit, se nourrit et se déplace : c\'est un animal.",
-          funFact: "La plupart des coccinelles mangent des pucerons : une seule coccinelle peut en consommer des dizaines par jour."
+          explanation: "La coccinelle est un animal : elle vit, bouge et se nourrit."
         },
         {
           id: "cp-sci-4",
@@ -630,12 +917,17 @@
           subject: "sciences",
           subtopic: "cp_matiere_temps",
           bonus: false,
-          prompt: "Quand l\'eau liquide devient très froide (sous 0 °C), quel état prend-elle ?",
-          context: "L\'eau dans la nature",
-          options: ["Solide (de la glace)", "De la fumée invisible", "Du sable", "De l\'huile"],
-          answer: "Solide (de la glace)",
-          explanation: "En refroidissant suffisamment, l\'eau passe de l\'état liquide à l\'état solide : elle gèle.",
-          funFact: "Contrairement à la plupart des matières qui se contractent en gelant, l\'eau prend un peu plus de volume quand elle devient de la glace."
+          prompt: "Quand l'eau a très froid, elle devient...",
+          spokenPrompt: "Quand l'eau a très froid, elle devient quoi ?",
+          context: "L'eau et le froid",
+          options: [
+            { label: "De la glace", pict: "🧊" },
+            { label: "Du pain", pict: "🍞" },
+            { label: "Du sable", pict: "🏖️" },
+            { label: "Une pomme", pict: "🍎" }
+          ],
+          answer: "De la glace",
+          explanation: "Quand l'eau devient très froide, elle se transforme en glace."
         },
         {
           id: "cp-sci-5",
@@ -643,12 +935,17 @@
           subject: "sciences",
           subtopic: "cp_matiere_temps",
           bonus: true,
-          prompt: "Qu\'est-ce qui explique l\'alternance du jour et de la nuit sur la Terre ?",
-          context: "Défi découverte (+1)",
-          options: ["La Terre tourne sur elle-même", "Le Soleil s\'éteint chaque soir", "La Lune cache le Soleil toutes les nuits", "Les nuages bouchent le ciel"],
-          answer: "La Terre tourne sur elle-même",
-          explanation: "La Terre fait un tour complet sur elle-même en environ 24 heures : la face éclairée par le Soleil est le jour, l\'autre est la nuit.",
-          funFact: "À l\'équateur, la rotation de la Terre fait avancer la surface à environ 1 670 km/h, sans qu\'on sente le mouvement."
+          prompt: "Pourquoi y a-t-il le jour puis la nuit ?",
+          spokenPrompt: "Pourquoi y a-t-il le jour puis la nuit ?",
+          context: "Jour et nuit",
+          options: [
+            { label: "La Terre tourne", pict: "🌍🔄" },
+            { label: "Le Soleil casse", pict: "☀️💥" },
+            { label: "La Lune mange le jour", pict: "🌙" },
+            { label: "Les arbres cachent tout", pict: "🌳" }
+          ],
+          answer: "La Terre tourne",
+          explanation: "La Terre tourne sur elle-même : quand notre côté regarde le Soleil, c'est le jour ; sinon, c'est la nuit."
         },
         {
           id: "cm1-sci-1",
@@ -656,12 +953,11 @@
           subject: "sciences",
           subtopic: "cm1_vivant_planete",
           bonus: false,
-          prompt: "Dans une chaîne alimentaire simple (herbe → lapin → renard), quel est le rôle de l\'herbe ?",
+          prompt: "Dans une chaîne alimentaire simple (herbe → lapin → renard), quel est le rôle de l'herbe ?",
           context: "Écologie et milieux de vie",
           options: ["Producteur végétal", "Décomposeur", "Prédateur carnivore", "Consommateur secondaire"],
           answer: "Producteur végétal",
-          explanation: "Les végétaux chlorophylliens produisent leur propre matière organique à partir de lumière, d\'eau et de dioxyde de carbone.",
-          funFact: "Les vers de terre et les champignons du sol jouent un rôle clé en recyclant la matière morte en humus fertile."
+          explanation: "Les végétaux verts produisent leur propre matière organique à partir de lumière, d'eau et de dioxyde de carbone."
         },
         {
           id: "cm1-sci-2",
@@ -673,8 +969,7 @@
           context: "La Terre et le Système solaire",
           options: ["Mercure", "Mars", "Jupiter", "Neptune"],
           answer: "Mercure",
-          explanation: "L\'ordre des planètes depuis le Soleil est : Mercure, Vénus, Terre, Mars, Jupiter, Saturne, Uranus, Neptune.",
-          funFact: "Bien que Mercure soit la plus proche du Soleil, Vénus est souvent plus chaude en surface à cause de son atmosphère très épaisse à effet de serre."
+          explanation: "Mercure est la planète la plus proche du Soleil, avant Vénus et la Terre."
         },
         {
           id: "cm1-sci-3",
@@ -682,12 +977,11 @@
           subject: "sciences",
           subtopic: "cm1_matiere_energie",
           bonus: false,
-          prompt: "Qu\'appelle-t-on un matériau conducteur électrique ?",
+          prompt: "Qu'appelle-t-on un matériau conducteur électrique ?",
           context: "Circuits électriques simples",
           options: ["Un matériau qui laisse passer le courant électrique", "Un matériau qui produit de la lumière tout seul", "Un matériau forcément aimanté", "Un liquide toujours chaud"],
           answer: "Un matériau qui laisse passer le courant électrique",
-          explanation: "Les métaux comme le cuivre ou l\'aluminium conduisent bien l\'électricité, contrairement au plastique ou au bois sec.",
-          funFact: "Le cuivre est très utilisé dans les câbles électriques car il conduit bien le courant tout en restant souple et facile à étirer en fils."
+          explanation: "Les métaux comme le cuivre laissent passer le courant électrique, contrairement au plastique sec."
         },
         {
           id: "cm1-sci-4",
@@ -695,100 +989,103 @@
           subject: "sciences",
           subtopic: "cm1_matiere_energie",
           bonus: true,
-          prompt: "Si tu mélanges du sel dans de l\'eau et que tu agites, qu\'obtiens-tu ?",
+          prompt: "Si tu mélanges du sel dans de l'eau et que tu agites, qu'obtiens-tu ?",
           context: "Défi sciences (+1)",
           options: ["Un mélange homogène (une eau salée limpide)", "Une réaction qui fait disparaître le sel à jamais", "Un solide qui flotte au-dessus", "Un gaz inflammable"],
           answer: "Un mélange homogène (une eau salée limpide)",
-          explanation: "Le sel se dissout dans l\'eau : on ne distingue plus les grains à l'œil nu, mais le sel est toujours présent (on peut le récupérer par évaporation).",
-          funFact: "Dans les marais salants, l\'évaporation progressive de l\'eau sous l\'effet du soleil et du vent permet de récolter le sel cristallisé."
+          explanation: "Le sel se dissout dans l'eau : on ne voit plus les grains, mais le sel est toujours présent dans l'eau salée."
         }
       ];
 
       const EC_FACTS_VERIFIED = [
         {
-          statement: "En France, l\'eau distribuée au robinet fait l\'objet de contrôles sanitaires réguliers.",
+          statement: "En France, l'eau distribuée au robinet fait l'objet de contrôles sanitaires réguliers.",
           category: "Fait vérifiable",
-          context: "Service public de l\'eau",
-          explanation: "C\'est un fait contrôlable : la qualité de l\'eau potable est surveillée par des analyses réglementaires et des autorités sanitaires (comme les ARS).",
-          funFact: "Moins de 1 % de l\'eau du robinet sert réellement à la boisson et à la cuisine : la majorité sert à l\'hygiène, au lavage et aux usages domestiques."
+          context: "Service public de l'eau",
+          explanation: "C'est un fait contrôlable : la qualité de l'eau potable est suivie par des analyses réglementaires et des autorités sanitaires."
         },
         {
-          statement: "Ce jeu de plateau est beaucoup plus passionnant que tous les autres jeux de société.",
+          statement: "Ce jeu de société est beaucoup plus passionnant que tous les autres jeux.",
           category: "Opinion personnelle",
           context: "Avis sur un loisir",
-          explanation: "Le mot « passionnant » exprime un ressenti subjectif : chacun peut aimer un type de jeu différent.",
-          funFact: "Le jeu d\'échecs et le jeu de go existent depuis des siècles et reposent sur des règles fixes, mais les parties restent presque infinies."
+          explanation: "Le mot « passionnant » traduit un avis personnel : chacun peut préférer un jeu différent."
         },
         {
-          statement: "URGENT : un lion vient d\'être aperçu libre dans le bois du coin ! Partage ce message à tout le monde.",
+          statement: "URGENT : un lion vient d'être aperçu libre dans le bois du coin ! Partage vite ce message.",
           category: "À vérifier",
-          context: "Message alarmant sans source",
-          explanation: "Un message alarmiste sans source officielle ni preuve vérifiable doit être contrôlé avant d\'être cru ou relayé.",
-          funFact: "Les lions vivent principalement en Afrique subsaharienne (et une petite population sauvage en Inde, dans la forêt de Gir)."
+          context: "Message alarmant non sourcé",
+          explanation: "Une alerte spectaculaire sans source fiable ni vérification doit être contrôlée avant d'être relayée."
         },
         {
           statement: "Les plantes vertes respirent aussi la nuit, même sans lumière du Soleil.",
           category: "Fait vérifiable",
           context: "Physiologie végétale",
-          explanation: "C\'est un fait biologique vérifié : la respiration cellulaire fonctionne en continu, tandis que la photosynthèse nécessite de la lumière.",
-          funFact: "En journée ensoleillée, une plante produit généralement davantage de dioxygène par photosynthèse qu\'elle n\'en consomme pour respirer."
+          explanation: "C'est un fait biologique : la respiration cellulaire fonctionne en continu, tandis que la photosynthèse a besoin de lumière."
         },
         {
-          statement: "Les baskets MegaJump te feront courir deux fois plus vite dès aujourd\'hui !",
+          statement: "Les baskets MegaJump te feront courir deux fois plus vite dès aujourd'hui !",
           category: "Accroche commerciale",
           context: "Publicité ou slogan",
-          explanation: "Un slogan publicitaire cherche à séduire et à donner envie d\'acheter ; il ne constitue pas une preuve scientifique.",
-          funFact: "Au XIXe siècle, les chaussures à semelle en caoutchouc étaient surnommées « sneakers » en anglais car leur semelle étouffait le bruit des pas."
-        },
-        {
-          statement: "Sur Terre, la durée d\'un jour correspond environ à une rotation complète de la planète sur elle-même.",
-          category: "Fait vérifiable",
-          context: "Astronomie",
-          explanation: "C\'est un fait astronomique établi : la rotation de la Terre sur son axe rythme l\'alternance du jour et de la nuit.",
-          funFact: "Sur Mars, un jour solaire (appelé « sol ») dure environ 24 heures et 39 minutes, soit un peu plus qu\'un jour terrestre."
+          explanation: "C'est une promesse publicitaire destinée à attirer l'attention, pas une preuve mesurée."
         }
       ];
 
       const EC_CIVISME_SCENARIOS = [
         {
-          statement: "Il n\'y a que deux ballons pour toute la cour. Un groupe les garde tout le temps et refuse de les partager.",
+          statement: "Il n'y a que deux ballons pour toute la cour. Un groupe les garde tout le temps et refuse de les prêter.",
           context: "Vie collective et intérêt général",
           options: [
-            "Proposer un tour de rôle ou des jeux collectifs pour que d\'autres puissent jouer",
+            "Proposer un tour de rôle ou des jeux collectifs pour que d'autres puissent jouer",
             "Garder les ballons cachés dans son sac pour soi seul",
-            "Casser le ballon pour que personne ne s\'en serve"
+            "Casser le ballon pour que personne ne s'en serve"
           ],
-          answer: "Proposer un tour de rôle ou des jeux collectifs pour que d\'autres puissent jouer",
-          explanation: "Chercher l\'intérêt général, c\'est trouver une règle équitable qui permet au plus grand nombre de profiter d\'une ressource limitée.",
-          funFact: "Dans de nombreuses écoles, le conseil d\'élèves ou la charte de cour sert justement à discuter des règles partagées."
+          answer: "Proposer un tour de rôle ou des jeux collectifs pour que d'autres puissent jouer",
+          explanation: "L'intérêt général consiste à chercher une organisation équitable quand une ressource est partagée."
         },
         {
-          statement: "Tu as pris une photo d\'un camarade qui a glissé dans la boue. Tu veux la poster sur un groupe en ligne.",
+          statement: "Tu as pris une photo d'un camarade qui a glissé dans la boue. Tu veux la poster sur un groupe en ligne.",
           context: "Civisme numérique et respect",
           options: [
-            "Demander l\'autorisation à ton camarade avant de publier et éviter de le moquer",
-            "La publier tout de suite en ajoutant un surnom moqueur",
-            "La diffuser publiquement sans demander l\'avis de la personne concernée"
+            "Demander l'autorisation à ton camarade avant de publier et éviter de le moquer",
+            "La publier tout de suite avec un surnom moqueur",
+            "La diffuser sans demander l'avis de la personne concernée"
           ],
-          answer: "Demander l\'autorisation à ton camarade avant de publier et éviter de le moquer",
-          explanation: "Respecter l\'autre en ligne, c\'est demander son accord pour son image et ne pas humilier quelqu\'un publiquement.",
-          funFact: "Même une publication supprimée peu après peut avoir été copiée ou enregistrée par d\'autres utilisateurs."
+          answer: "Demander l'autorisation à ton camarade avant de publier et éviter de le moquer",
+          explanation: "Respecter l'autre en ligne passe par l'accord de la personne photographiée et le refus de l'humiliation."
         },
         {
-          statement: "Tu as fini ton exercice en avance et la lumière de la pièce est allumée alors qu\'il fait grand jour.",
+          statement: "Tu as fini ton activité et la lumière de la pièce est allumée alors qu'il fait grand jour.",
           context: "Sobriété et responsabilité collective",
           options: [
-            "Éteindre la lumière inutile si personne n\'en a besoin",
+            "Éteindre la lumière inutile si personne n'en a besoin",
             "Laisser toutes les lumières allumées en permanence",
             "Allumer encore plus de lampes sans raison"
           ],
-          answer: "Éteindre la lumière inutile si personne n\'en a besoin",
-          explanation: "Éteindre un éclairage inutile réduit la consommation électrique sans perdre en confort.",
-          funFact: "Remplacer d\'anciennes ampoules par des LED a permis de réduire fortement l\'énergie nécessaire pour un même éclairage."
+          answer: "Éteindre la lumière inutile si personne n'en a besoin",
+          explanation: "Éteindre un éclairage inutile évite de gaspiller de l'électricité."
         }
       ];
 
+      function pickFunFact(profile, subjectId, subtopicId) {
+        const exact = FUN_FACTS_BANK.filter(function (f) {
+          return f.profile === profile && f.subject === subjectId && f.subtopic === subtopicId;
+        });
+        const bySubj = FUN_FACTS_BANK.filter(function (f) {
+          return f.profile === profile && f.subject === subjectId;
+        });
+        const byProf = FUN_FACTS_BANK.filter(function (f) {
+          return f.profile === profile;
+        });
+        const pool = exact.length ? exact : (bySubj.length ? bySubj : (byProf.length ? byProf : FUN_FACTS_BANK));
+        const filtered = pool.filter(function (f) { return f.id !== state.lastFunFactId; });
+        const chosen = pickRandom(filtered.length ? filtered : pool);
+        state.lastFunFactId = chosen.id;
+        return chosen.text;
+      }
+
       function generateProceduralExercise(mode, profile, subjectId, subtopicId, bonusActive) {
+        const funFact = pickFunFact(profile, subjectId, subtopicId);
+
         if (mode === "proc_cp_comp") {
           const target = bonusActive ? pickRandom([10, 20]) : 10;
           const a = randInt(1, target - 1);
@@ -801,42 +1098,97 @@
             subtopic: subtopicId,
             bonus: bonusActive,
             inputType: "numeric",
-            prompt: "Combien faut-il ajouter à " + a + " pour faire " + target + " ?",
-            context: a + " + ? = " + target,
+            prompt: "Combien manque-t-il à " + a + " pour faire " + target + " ?",
+            spokenPrompt: "Combien manque-t-il à " + a + " pour faire " + target + " ?",
+            context: "🔟 " + a + " + ? = " + target,
             answer: String(b),
-            explanation: "Partir de " + a + " pour aller à " + target + " demande " + b + " unité(s) : " + a + " + " + b + " = " + target + ".",
-            funFact: "Les compléments à 10 aident beaucoup à calculer vite : pour faire " + a + " + 7, on peut d\'abord aller à 10 puis ajouter ce qui reste."
+            explanation: a + " + " + b + " = " + target + ".",
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cp_du") {
-          const tens = randInt(2, 8);
-          const units = randInt(1, 9);
-          const total = tens * 10 + units;
-          const askTens = Math.random() < 0.5;
-          return {
-            id: "gen-" + mode + "-" + total + "-" + (askTens ? "t" : "u"),
-            signature: mode + ":" + total + ":" + (askTens ? "t" : "u"),
-            profile: profile,
-            subject: subjectId,
-            subtopic: subtopicId,
-            bonus: false,
-            inputType: "numeric",
-            prompt: askTens
-              ? "Dans le nombre " + total + ", quel est le chiffre des dizaines ?"
-              : "Dans le nombre " + total + ", quel est le chiffre des unités ?",
-            context: "Nombre étudié : " + total + " (" + tens + " dizaines et " + units + " unités)",
-            answer: String(askTens ? tens : units),
-            explanation: "Dans " + total + ", le chiffre " + tens + " représente les dizaines (" + (tens * 10) + ") et le chiffre " + units + " représente les unités.",
-            funFact: "Notre système de numération est dit décimal (base 10) : dix unités forment une nouvelle dizaine."
-          };
+          const subKind = randInt(1, 3);
+          if (subKind === 1) {
+            const tens = randInt(1, 8);
+            const units = randInt(0, 9);
+            const total = tens * 10 + units;
+            const askTens = Math.random() < 0.5;
+            return {
+              id: "gen-" + mode + "-" + total + "-" + (askTens ? "t" : "u"),
+              signature: mode + ":du:" + total + ":" + (askTens ? "t" : "u"),
+              profile: profile,
+              subject: subjectId,
+              subtopic: subtopicId,
+              bonus: false,
+              inputType: "numeric",
+              prompt: askTens
+                ? "Dans " + total + ", combien y a-t-il de dizaines ?"
+                : "Dans " + total + ", combien y a-t-il d'unités ?",
+              spokenPrompt: askTens
+                ? "Dans le nombre " + total + ", combien y a-t-il de dizaines ?"
+                : "Dans le nombre " + total + ", combien y a-t-il d'unités ?",
+              context: "🧱 " + "🧱".repeat(Math.min(tens, 5)) + (tens > 5 ? " +" + (tens - 5) : "") + " · " + "⚪".repeat(Math.min(units, 5)) + (units > 5 ? " +" + (units - 5) : ""),
+              answer: String(askTens ? tens : units),
+              explanation: total + " vaut " + tens + " dizaine(s) et " + units + " unité(s).",
+              funFact: funFact
+            };
+          } else if (subKind === 2) {
+            const tens = randInt(1, 8);
+            const units = randInt(1, 9);
+            const total = tens * 10 + units;
+            return {
+              id: "gen-" + mode + "-build-" + tens + "-" + units,
+              signature: mode + ":build:" + tens + ":" + units,
+              profile: profile,
+              subject: subjectId,
+              subtopic: subtopicId,
+              bonus: false,
+              inputType: "numeric",
+              prompt: "Quel nombre font " + tens + " dizaines et " + units + " unités ?",
+              spokenPrompt: "Quel nombre font " + tens + " dizaines et " + units + " unités ?",
+              context: "🧱 " + tens + " paquet(s) de 10 + ⚪ " + units,
+              answer: String(total),
+              explanation: tens + " dizaines (" + (tens * 10) + ") et " + units + " unités forment " + total + ".",
+              funFact: funFact
+            };
+          } else {
+            const t1 = randInt(2, 7);
+            const u1 = randInt(1, 9);
+            let t2 = randInt(2, 7);
+            let u2 = randInt(1, 9);
+            const v1 = t1 * 10 + u1;
+            let v2 = t2 * 10 + u2;
+            if (v1 === v2) v2 = v1 + 10;
+            const bigger = Math.max(v1, v2);
+            const smaller = Math.min(v1, v2);
+            return {
+              id: "gen-" + mode + "-bal-" + smaller + "-" + bigger,
+              signature: mode + ":bal:" + smaller + ":" + bigger,
+              profile: profile,
+              subject: subjectId,
+              subtopic: subtopicId,
+              bonus: false,
+              inputType: "choice",
+              prompt: "Balance des paquets : quel nombre est le plus grand ?",
+              spokenPrompt: "Balance des paquets : quel nombre est le plus grand entre " + smaller + " et " + bigger + " ?",
+              context: "⚖️ Paquets de 10 et unités",
+              options: shuffleArray([
+                { label: String(bigger), pict: "🧱⬆️" },
+                { label: String(smaller), pict: "🧱⬇️" }
+              ]),
+              answer: String(bigger),
+              explanation: bigger + " est plus grand que " + smaller + ".",
+              funFact: funFact
+            };
+          }
         }
 
         if (mode === "proc_cp_calc") {
           const isAdd = Math.random() < 0.6;
           if (isAdd) {
-            const a = randInt(4, bonusActive ? 35 : 15);
-            const b = randInt(2, bonusActive ? 14 : 9);
+            const a = randInt(2, bonusActive ? 25 : 12);
+            const b = randInt(1, bonusActive ? 10 : 8);
             const ans = a + b;
             return {
               id: "gen-" + mode + "-add-" + a + "-" + b,
@@ -846,15 +1198,16 @@
               subtopic: subtopicId,
               bonus: bonusActive,
               inputType: "numeric",
-              prompt: "Calcule : " + a + " + " + b,
-              context: "Addition",
+              prompt: "Combien font " + a + " plus " + b + " ?",
+              spokenPrompt: "Combien font " + a + " plus " + b + " ?",
+              context: "➕ " + a + " + " + b,
               answer: String(ans),
               explanation: a + " + " + b + " = " + ans + ".",
-              funFact: "L\'addition est commutative : " + a + " + " + b + " donne exactement le même résultat que " + b + " + " + a + "."
+              funFact: funFact
             };
           } else {
-            const b = randInt(2, 9);
-            const a = randInt(b + 2, bonusActive ? 38 : 18);
+            const b = randInt(1, 8);
+            const a = randInt(b + 1, bonusActive ? 30 : 15);
             const ans = a - b;
             return {
               id: "gen-" + mode + "-sub-" + a + "-" + b,
@@ -864,44 +1217,53 @@
               subtopic: subtopicId,
               bonus: bonusActive,
               inputType: "numeric",
-              prompt: "Calcule : " + a + " − " + b,
-              context: "Soustraction",
+              prompt: "Combien font " + a + " moins " + b + " ?",
+              spokenPrompt: "Combien font " + a + " moins " + b + " ?",
+              context: "➖ " + a + " − " + b,
               answer: String(ans),
-              explanation: "En retirant " + b + " à " + a + ", il reste " + ans + " (car " + ans + " + " + b + " = " + a + ").",
-              funFact: "Tu peux toujours vérifier une soustraction en faisant l\'addition inverse : résultat + nombre retiré = nombre de départ."
+              explanation: a + " − " + b + " = " + ans + ".",
+              funFact: funFact
             };
           }
         }
 
         if (mode === "proc_cp_comp_suite") {
-          const a = randInt(12, 85);
-          const b = randInt(12, 85);
-          const sign = a < b ? "<" : (a > b ? ">" : "=");
+          const a = randInt(10, 89);
+          let b = randInt(10, 89);
+          if (a === b) b = a + 4;
+          const bigger = Math.max(a, b);
+          const smaller = Math.min(a, b);
           return {
-            id: "gen-" + mode + "-" + a + "-" + b,
-            signature: mode + ":" + a + ":" + b,
+            id: "gen-" + mode + "-" + smaller + "-" + bigger,
+            signature: mode + ":" + smaller + ":" + bigger,
             profile: profile,
             subject: subjectId,
             subtopic: subtopicId,
             bonus: true,
             inputType: "choice",
-            prompt: "Quel signe convient entre " + a + " et " + b + " ?",
-            context: "Comparer deux nombres",
-            options: shuffleArray(["<", ">", "="]),
-            answer: sign,
-            explanation: a + " " + sign + " " + b + " : la pointe du symbole < ou > indique toujours le plus petit nombre.",
-            funFact: "Le signe d\'égalité « = » a été introduit en 1557 par le mathématicien Robert Recorde pour éviter d\'écrire « est égal à »."
+            prompt: "Lequel est le plus grand entre " + smaller + " et " + bigger + " ?",
+            spokenPrompt: "Lequel est le plus grand entre " + smaller + " et " + bigger + " ?",
+            context: "⚖️ Comparaison",
+            options: shuffleArray([
+              { label: String(bigger), pict: "⬆️" },
+              { label: String(smaller), pict: "⬇️" }
+            ]),
+            answer: String(bigger),
+            explanation: bigger + " est plus grand que " + smaller + ".",
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cp_syll") {
           const words = [
-            { w: "ba-teau", s: 2, sound: "eau", hint: "ba-teau (2 syllabes)" },
-            { w: "pa-pi-llon", s: 3, sound: "on", hint: "pa-pi-llon (3 syllabes)" },
-            { w: "car-ta-ble", s: 3, sound: "a", hint: "car-ta-ble (3 syllabes)" },
-            { w: "mai-son", s: 2, sound: "on", hint: "mai-son (2 syllabes)" },
-            { w: "é-lé-phant", s: 3, sound: "an", hint: "é-lé-phant (3 syllabes)" },
-            { w: "ta-ble", s: 2, sound: "a", hint: "ta-ble (2 syllabes)" }
+            { w: "bateau", s: 2, pict: "⛵", hint: "ba - teau (2 syllabes)" },
+            { w: "papillon", s: 3, pict: "🦋", hint: "pa - pi - llon (3 syllabes)" },
+            { w: "cartable", s: 3, pict: "🎒", hint: "car - ta - ble (3 syllabes)" },
+            { w: "maison", s: 2, pict: "🏠", hint: "mai - son (2 syllabes)" },
+            { w: "éléphant", s: 3, pict: "🐘", hint: "é - lé - phant (3 syllabes)" },
+            { w: "tortue", s: 2, pict: "🐢", hint: "tor - tue (2 syllabes)" },
+            { w: "hibou", s: 2, pict: "🦉", hint: "hi - bou (2 syllabes)" },
+            { w: "crocodile", s: 3, pict: "🐊", hint: "cro - co - dile (3 syllabes)" }
           ];
           const item = pickRandom(words);
           return {
@@ -912,20 +1274,66 @@
             subtopic: subtopicId,
             bonus: false,
             inputType: "numeric",
-            prompt: "Combien y a-t-il de syllabes dans le mot « " + item.w.replace(/-/g, "") + " » ?",
-            context: "Frappe dans tes mains pour compter les syllabes",
+            prompt: "Combien de syllabes entends-tu dans « " + item.w + " » ?",
+            spokenPrompt: "Écoute bien le mot " + item.w + ". Combien de syllabes entends-tu ?",
+            context: "👏 " + item.pict + " " + item.w,
             answer: String(item.s),
-            explanation: "On découpe en syllabes : " + item.hint + ".",
-            funFact: "En français, presque chaque syllabe orale s\'appuie sur une voyelle ou un son voyelle."
+            explanation: "On découpe : " + item.hint + ".",
+            funFact: funFact
+          };
+        }
+
+        if (mode === "proc_cp_sons") {
+          const tasks = [
+            {
+              prompt: "Quel mot commence par le même son que « ballon » ?",
+              spoken: "Quel mot commence par le même son que ballon ?",
+              ctx: "👂 Son de début",
+              ans: "bateau",
+              opts: [{ label: "bateau", pict: "⛵" }, { label: "tortue", pict: "🐢" }, { label: "maison", pict: "🏠" }],
+              exp: "« Ballon » et « bateau » commencent par le même son [b]."
+            },
+            {
+              prompt: "Quel mot rime avec « chat » à la fin ?",
+              spoken: "Quel mot rime avec chat à la fin ?",
+              ctx: "👂 Son de fin (rime)",
+              ans: "rat",
+              opts: [{ label: "rat", pict: "🐭" }, { label: "soleil", pict: "☀️" }, { label: "lune", pict: "🌙" }],
+              exp: "« Chat » et « rat » finissent par le même son à l'oreille."
+            },
+            {
+              prompt: "Quel mot commence par le même son que « tortue » ?",
+              spoken: "Quel mot commence par le même son que tortue ?",
+              ctx: "👂 Son de début",
+              ans: "table",
+              opts: [{ label: "table", pict: "🪑" }, { label: "fleur", pict: "🌸" }, { label: "nuage", pict: "☁️" }],
+              exp: "« Tortue » et « table » commencent par le même son [t]."
+            }
+          ];
+          const t = pickRandom(tasks);
+          return {
+            id: "gen-" + mode + "-" + encodeURIComponent(t.ans),
+            signature: mode + ":" + t.ans,
+            profile: profile,
+            subject: subjectId,
+            subtopic: subtopicId,
+            bonus: false,
+            inputType: "choice",
+            prompt: t.prompt,
+            spokenPrompt: t.spoken,
+            context: t.ctx,
+            options: shuffleArray(t.opts),
+            answer: t.ans,
+            explanation: t.exp,
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cp_sens") {
           const pairs = [
-            { word: "grand", opp: "petit", opts: ["petit", "haut", "rapide", "chaud"] },
-            { word: "chaud", opp: "froid", opts: ["froid", "doux", "lourd", "plein"] },
-            { word: "jour", opp: "nuit", opts: ["nuit", "matin", "soleil", "heure"] },
-            { word: "ouvrir", opp: "fermer", opts: ["fermer", "poser", "chercher", "marcher"] }
+            { word: "grand", pict: "🦒", opp: "petit", opts: [{ label: "petit", pict: "🐭" }, { label: "haut", pict: "🪜" }, { label: "rapide", pict: "🐆" }] },
+            { word: "chaud", pict: "☀️", opp: "froid", opts: [{ label: "froid", pict: "🧊" }, { label: "doux", pict: "🧸" }, { label: "lourd", pict: "🪨" }] },
+            { word: "jour", pict: "🌅", opp: "nuit", opts: [{ label: "nuit", pict: "🌙" }, { label: "soleil", pict: "☀️" }, { label: "matin", pict: "🐓" }] }
           ];
           const p = pickRandom(pairs);
           return {
@@ -936,21 +1344,22 @@
             subtopic: subtopicId,
             bonus: false,
             inputType: "choice",
-            prompt: "Quel est le contraire du mot « " + p.word + " » ?",
-            context: "Les contraires",
+            prompt: "Quel est le contraire de « " + p.word + " » ?",
+            spokenPrompt: "Quel est le contraire de " + p.word + " ?",
+            context: "🔄 " + p.pict + " " + p.word,
             options: shuffleArray(p.opts),
             answer: p.opp,
             explanation: "Le contraire de « " + p.word + " » est « " + p.opp + " ».",
-            funFact: "Deux mots de sens contraire sont appelés des antonymes en vocabulaire."
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cp_genre") {
           const items = [
-            { noun: "cartable", art: "le", opts: ["le", "la"] },
-            { noun: "table", art: "la", opts: ["le", "la"] },
-            { noun: "ardoise", art: "la", opts: ["le", "la"] },
-            { noun: "crayon", art: "le", opts: ["le", "la"] }
+            { noun: "cartable", pict: "🎒", art: "le" },
+            { noun: "table", pict: "🪑", art: "la" },
+            { noun: "tortue", pict: "🐢", art: "la" },
+            { noun: "bateau", pict: "⛵", art: "le" }
           ];
           const it = pickRandom(items);
           return {
@@ -961,17 +1370,21 @@
             subtopic: subtopicId,
             bonus: true,
             inputType: "choice",
-            prompt: "Choisis le bon petit mot devant « " + it.noun + " » :",
-            context: "Défi grammaire (+1)",
-            options: it.opts,
+            prompt: "On dit « le » ou « la » devant " + it.noun + " ?",
+            spokenPrompt: "Écoute bien : dit-on le " + it.noun + " ou la " + it.noun + " ?",
+            context: "🏷️ " + it.pict + " " + it.noun,
+            options: [
+              { label: "le", pict: "🔵" },
+              { label: "la", pict: "🟠" }
+            ],
             answer: it.art,
             explanation: "On dit « " + it.art + " " + it.noun + " ».",
-            funFact: "En français, « le » et « la » sont des articles définis qui indiquent le genre du nom."
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cm1_frac_dec") {
-          const choice = randInt(1, 3);
+          const choice = randInt(1, 2);
           if (choice === 1) {
             const denom = pickRandom([2, 4, 5]);
             const mult = randInt(2, 8);
@@ -985,10 +1398,10 @@
               bonus: false,
               inputType: "numeric",
               prompt: "Calcule 1/" + denom + " de " + whole + ".",
-              context: "Fraction d\'une quantité",
+              context: "Fraction d'une quantité",
               answer: String(mult),
-              explanation: "Prendre 1/" + denom + " de " + whole + ", c\'est partager " + whole + " en " + denom + " parts égales : " + whole + " ÷ " + denom + " = " + mult + ".",
-              funFact: "Les fractions ont longtemps servi à partager les mesures, les terres et les quantités avant l\'usage courant des décimaux."
+              explanation: "1/" + denom + " de " + whole + " correspond au partage en " + denom + " parts égales : " + whole + " ÷ " + denom + " = " + mult + ".",
+              funFact: funFact
             };
           } else {
             const tenths = randInt(1, 9);
@@ -997,15 +1410,16 @@
               id: "gen-" + mode + "-d-" + tenths,
               signature: mode + ":d:" + tenths,
               profile: profile,
-              subject: subjectId,              subtopic: subtopicId,
+              subject: subjectId,
+              subtopic: subtopicId,
               bonus: false,
               inputType: "choice",
               prompt: "Quelle écriture décimale correspond à la fraction " + tenths + "/10 ?",
               context: "Fractions décimales et nombres à virgule",
               options: shuffleArray([decStr, "0,0" + tenths, tenths + ",0", "1," + tenths]),
               answer: decStr,
-              explanation: tenths + "/10 signifie " + tenths + " dixième(s), qui s\'écrit " + decStr + " (premier chiffre après la virgule).",
-              funFact: "La virgule décimale a été popularisée en Europe à la fin du XVIe siècle, notamment par Simon Stevin."
+              explanation: tenths + "/10 représente " + tenths + " dixième(s), soit " + decStr + ".",
+              funFact: funFact
             };
           }
         }
@@ -1028,7 +1442,7 @@
               context: "Calcul multiplicatif",
               answer: String(ans),
               explanation: a + " × " + b + " = " + ans + ".",
-              funFact: "Pour multiplier par 9 un chiffre de 1 à 9, la somme des chiffres du produit vaut souvent 9 (ex. : 9 × 6 = 54 et 5 + 4 = 9)."
+              funFact: funFact
             };
           } else {
             const div = randInt(3, 9);
@@ -1044,31 +1458,77 @@
               bonus: false,
               inputType: "numeric",
               prompt: "Dans la division euclidienne de " + dividend + " par " + div + ", quel est le quotient entier ?",
-              context: "Division euclidienne (" + dividend + " = " + div + " × q + r, avec r < " + div + ")",
+              context: "Division euclidienne : " + dividend + " = " + div + " × q + r (avec r < " + div + ")",
               answer: String(quot),
-              explanation: dividend + " = (" + div + " × " + quot + ") + " + rem + ", avec reste " + rem + " < " + div + ". Le quotient entier est donc " + quot + ".",
-              funFact: "La division euclidienne porte le nom d\'Euclide, mathématicien grec de l\'Antiquité."
+              explanation: dividend + " = (" + div + " × " + quot + ") + " + rem + ", avec reste " + rem + " < " + div + ". Le quotient entier est " + quot + ".",
+              funFact: funFact
             };
           }
         }
 
         if (mode === "proc_cm1_mesures") {
-          const km = randInt(2, 15);
-          const meters = km * 1000;
-          return {
-            id: "gen-" + mode + "-km-" + km,
-            signature: mode + ":km:" + km,
-            profile: profile,
-            subject: subjectId,
-            subtopic: subtopicId,
-            bonus: false,
-            inputType: "numeric",
-            prompt: "Convertis " + km + " km en mètres (m).",
-            context: "Rappel : 1 km = 1 000 m",
-            answer: String(meters),
-            explanation: km + " × 1 000 = " + meters + " m.",
-            funFact: "Le mètre a été défini à la fin du XVIIIe siècle à partir d\'une fraction du méridien terrestre."
-          };
+          const kind = randInt(1, 3);
+          if (kind === 1) {
+            const km = randInt(2, 15);
+            const meters = km * 1000;
+            return {
+              id: "gen-" + mode + "-km-" + km,
+              signature: mode + ":km:" + km,
+              profile: profile,
+              subject: subjectId,
+              subtopic: subtopicId,
+              bonus: false,
+              inputType: "numeric",
+              prompt: "Convertis " + km + " km en mètres (m).",
+              context: "Longueurs : 1 km = 1 000 m",
+              answer: String(meters),
+              explanation: km + " × 1 000 = " + meters + " m.",
+              funFact: funFact
+            };
+          } else if (kind === 2) {
+            const side = randInt(3, 18);
+            const perim = side * 4;
+            return {
+              id: "gen-" + mode + "-perim-" + side,
+              signature: mode + ":perim:" + side,
+              profile: profile,
+              subject: subjectId,
+              subtopic: subtopicId,
+              bonus: false,
+              inputType: "numeric",
+              prompt: "Quel est le périmètre (en cm) d'un carré de " + side + " cm de côté ?",
+              context: "Périmètre d'un carré = 4 × côté",
+              answer: String(perim),
+              explanation: "4 × " + side + " cm = " + perim + " cm.",
+              funFact: funFact
+            };
+          } else {
+            const startH = randInt(8, 15);
+            const startM = pickRandom([10, 15, 20, 25, 30]);
+            const addM = pickRandom([20, 25, 35, 40]);
+            const endTotalMin = startH * 60 + startM + addM;
+            const endH = Math.floor(endTotalMin / 60);
+            const endM = endTotalMin % 60;
+            const endStr = String(endH) + "h" + String(endM).padStart(2, "0");
+            const wrong1 = String(endH) + "h" + String((endM + 10) % 60).padStart(2, "0");
+            const wrong2 = String((endH + 1) % 24) + "h" + String(endM).padStart(2, "0");
+            const wrong3 = String(startH) + "h" + String((startM + addM) % 60).padStart(2, "0");
+            return {
+              id: "gen-" + mode + "-dur-" + startH + "-" + startM + "-" + addM,
+              signature: mode + ":dur:" + startH + ":" + startM + ":" + addM,
+              profile: profile,
+              subject: subjectId,
+              subtopic: subtopicId,
+              bonus: false,
+              inputType: "choice",
+              prompt: "Une activité commence à " + startH + "h" + String(startM).padStart(2, "0") + " et dure " + addM + " minutes. À quelle heure se termine-t-elle ?",
+              context: "Calcul de durée (60 min = 1 h)",
+              options: shuffleArray([endStr, wrong1, wrong2, wrong3]),
+              answer: endStr,
+              explanation: startM + " min + " + addM + " min = " + (startM + addM) + " min, soit " + endStr + ".",
+              funFact: funFact
+            };
+          }
         }
 
         if (mode === "proc_cm1_defis") {
@@ -1088,44 +1548,64 @@
             bonus: true,
             inputType: "choice",
             prompt: "Quel nombre décimal est le plus grand entre " + n1 + " et " + n2 + " ?",
-            context: "Défi décimaux (+1) — compare d\'abord les dixièmes",
+            context: "Défi décimaux (+1)",
             options: shuffleArray([n1, n2]),
             answer: bigger,
-            explanation: "Les parties entières sont égales (" + a + "), on compare donc le chiffre des dixièmes : " + bigger + " est le plus grand.",
-            funFact: "Un nombre décimal n\'est pas plus grand parce qu\'il a plus de chiffres après la virgule : 4,5 est plus grand que 4,28."
+            explanation: "Les parties entières valent " + a + " : on compare le chiffre des dixièmes, donc " + bigger + " est le plus grand.",
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cm1_conj") {
-          const verbs = [
-            { inf: "chanter", t: "futur", p: "nous", ans: "chanterons", opts: ["chanterons", "chantons", "chantions", "avons chanté"] },
-            { inf: "finir", t: "imparfait", p: "ils", ans: "finissaient", opts: ["finissaient", "finiront", "finissent", "ont fini"] },
-            { inf: "aller", t: "présent", p: "tu", ans: "vas", opts: ["vas", "iras", "allais", "es allé"] },
-            { inf: "prendre", t: "passé composé", p: "elle", ans: "a pris", opts: ["a pris", "prenait", "prendra", "prend"] }
-          ];
-          const v = pickRandom(verbs);
+          const verbKeys = Object.keys(CONJUGATION_DATA);
+          const vObj = CONJUGATION_DATA[pickRandom(verbKeys)];
+          const tense = pickRandom(TENSE_NAMES);
+          const pronoun = pickRandom(SUBJECT_PRONOUNS);
+          const tenseMap = vObj.tenses[tense];
+          const rightEntry = tenseMap[pronoun];
+          const rightPhrase = formatSubjectPhrase(pronoun, rightEntry.form);
+
+          const candidates = [];
+          SUBJECT_PRONOUNS.forEach(function (otherP) {
+            if (otherP !== pronoun) {
+              candidates.push(formatSubjectPhrase(pronoun, tenseMap[otherP].form));
+            }
+          });
+          TENSE_NAMES.forEach(function (otherT) {
+            if (otherT !== tense) {
+              candidates.push(formatSubjectPhrase(pronoun, vObj.tenses[otherT][pronoun].form));
+            }
+          });
+
+          const uniqueDistractors = [];
+          shuffleArray(candidates).forEach(function (cand) {
+            if (cand !== rightPhrase && uniqueDistractors.indexOf(cand) === -1 && uniqueDistractors.length < 3) {
+              uniqueDistractors.push(cand);
+            }
+          });
+
           return {
-            id: "gen-" + mode + "-" + v.inf + "-" + v.t + "-" + v.p,
-            signature: mode + ":" + v.inf + ":" + v.t + ":" + v.p,
+            id: "gen-" + mode + "-" + vObj.infinitive + "-" + tense + "-" + pronoun,
+            signature: mode + ":" + vObj.infinitive + ":" + tense + ":" + pronoun,
             profile: profile,
             subject: subjectId,
             subtopic: subtopicId,
             bonus: false,
             inputType: "choice",
-            prompt: "Conjugue le verbe « " + v.inf + " » au " + v.t + " avec « " + v.p + " » :",
-            context: "Conjugaison · " + v.p + " + " + v.inf + " (" + v.t + ")",
-            options: shuffleArray(v.opts),
-            answer: v.ans,
-            explanation: "Au " + v.t + " avec « " + v.p + " », la forme correcte du verbe « " + v.inf + " » est « " + v.ans + " ».",
-            funFact: "Le passé composé est un temps composé : il associe un auxiliaire (être ou avoir) conjugué au présent et le participe passé."
+            prompt: "Choisis la forme juste pour conjuguer « " + vObj.infinitive + " » au " + tense + " avec « " + pronoun + " » :",
+            context: "Verbe : " + vObj.infinitive + " (" + vObj.group + ") · Temps : " + tense,
+            options: shuffleArray([rightPhrase].concat(uniqueDistractors)),
+            answer: rightPhrase,
+            explanation: "Au " + tense + " avec « " + pronoun + " », la forme correcte est « " + rightPhrase + " ».",
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cm1_gram") {
           const items = [
-            { sent: "Le renard roux traverse la forêt calme.", word: "roux", cls: "Adjectif qualificatif", opts: ["Adjectif qualificatif", "Verbe conjugué", "Déterminant", "Nom propre"] },
-            { sent: "Les élèves préparent leur exposé.", word: "préparent", cls: "Verbe conjugué", opts: ["Verbe conjugué", "Adjectif qualificatif", "Préposition", "Nom commun"] },
-            { sent: "Une nouvelle bibliothèque ouvre ce matin.", word: "bibliothèque", cls: "Nom commun", opts: ["Nom commun", "Verbe conjugué", "Adjectif qualificatif", "Pronom"] }
+            { sent: "Le renard roux traverse la forêt calme.", word: "roux", cls: "Adjectif qualificatif", opts: ["Adjectif qualificatif", "Verbe conjugué", "Déterminant", "Nom commun"] },
+            { sent: "Les élèves préparent leur exposé.", word: "préparent", cls: "Verbe conjugué", opts: ["Verbe conjugué", "Adjectif qualificatif", "Déterminant", "Nom commun"] },
+            { sent: "Une nouvelle bibliothèque ouvre ce matin.", word: "bibliothèque", cls: "Nom commun", opts: ["Nom commun", "Verbe conjugué", "Adjectif qualificatif", "Déterminant"] }
           ];
           const it = pickRandom(items);
           return {
@@ -1137,18 +1617,18 @@
             bonus: false,
             inputType: "choice",
             prompt: "Dans la phrase « " + it.sent + " », quelle est la nature du mot « " + it.word + " » ?",
-            context: "Analyse grammaticale",
+            context: "Nature des mots en contexte",
             options: shuffleArray(it.opts),
             answer: it.cls,
-            explanation: "Dans ce contexte, « " + it.word + " » a la nature : " + it.cls + ".",
-            funFact: "La nature d\'un mot indique sa catégorie dans la langue (nom, verbe, adjectif...), tandis que sa fonction indique son rôle dans la phrase."
+            explanation: "Dans cette phrase, « " + it.word + " » est un(e) : " + it.cls + ".",
+            funFact: funFact
           };
         }
 
         if (mode === "proc_cm1_homo") {
           const cases = [
-            { q: "Complète : « Il va ___ la piscine ___ vélo. »", ans: "à / à", opts: ["à / à", "a / a", "à / a", "a / à"], exp: "« à » est une préposition (on peut souvent remplacer par « vers » ou « chez »), contrairement au verbe avoir « a » (avait)." },
-            { q: "Complète : « Le chien ___ sa gamelle ___ son panier. »", ans: "a / et", opts: ["a / et", "à / est", "a / est", "à / et"], exp: "« a » = verbe avoir (avait) ; « et » = coordination (et puis)." }
+            { q: "Complète : « Il va ___ la piscine ___ vélo. »", ans: "à / à", opts: ["à / à", "a / a", "à / a", "a / à"], exp: "« à » est une préposition ; « a » est le verbe avoir (remplaçable par « avait »)." },
+            { q: "Complète : « Le chien ___ sa gamelle ___ son panier. »", ans: "a / et", opts: ["a / et", "à / est", "a / est", "à / et"], exp: "« a » = verbe avoir (avait) ; « et » = conjonction de coordination (et puis)." }
           ];
           const c = pickRandom(cases);
           return {
@@ -1164,7 +1644,7 @@
             options: shuffleArray(c.opts),
             answer: c.ans,
             explanation: c.exp,
-            funFact: "Tester le remplacement par un autre mot (comme « avait » pour « a » ou « et puis » pour « et ») est un réflexe fiable en orthographe."
+            funFact: funFact
           };
         }
 
@@ -1183,7 +1663,7 @@
             options: ["Fait vérifiable", "Opinion personnelle", "À vérifier", "Accroche commerciale"],
             answer: item.category,
             explanation: item.explanation,
-            funFact: item.funFact
+            funFact: funFact
           };
         }
 
@@ -1201,7 +1681,7 @@
           options: shuffleArray(civ.options),
           answer: civ.answer,
           explanation: civ.explanation,
-          funFact: civ.funFact
+          funFact: funFact
         };
       }
 
@@ -1214,6 +1694,8 @@
           bonusMode: false,
           darkCm1: false,
           voiceEnabled: true,
+          voiceStatusNote: "",
+          lastFunFactId: "",
           seenSignatures: [],
           masteryBySubtopic: {},
           pins: { CP: [], CM1: [] },
@@ -1249,7 +1731,8 @@
             bonusMode: state.bonusMode,
             darkCm1: state.darkCm1,
             voiceEnabled: state.voiceEnabled,
-            seenSignatures: (state.seenSignatures || []).slice(-300),
+            lastFunFactId: state.lastFunFactId || "",
+            seenSignatures: (state.seenSignatures || []).slice(-400),
             masteryBySubtopic: state.masteryBySubtopic || {},
             pins: state.pins || { CP: [], CM1: [] }
           }));
@@ -1261,17 +1744,82 @@
         document.body.classList.toggle("cp-mode", state.activeProfile === "CP");
       }
 
-      function speakFrench(text) {
-        if (!state.voiceEnabled || state.activeProfile !== "CP") return;
-        if (typeof window !== "undefined" && "speechSynthesis" in window) {
-          try {
-            window.speechSynthesis.cancel();
-            const utter = new SpeechSynthesisUtterance(String(text || ""));
-            utter.lang = "fr-FR";
-            utter.rate = 0.94;
-            window.speechSynthesis.speak(utter);
-          } catch (e) {}
+      function playSoftTone(kind) {
+        try {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (!AudioCtx) return;
+          const ctx = new AudioCtx();
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = "sine";
+          const now = ctx.currentTime;
+          if (kind === "ok") {
+            osc.frequency.setValueAtTime(523.25, now);
+            osc.frequency.setValueAtTime(659.25, now + 0.09);
+          } else {
+            osc.frequency.setValueAtTime(329.63, now);
+            osc.frequency.setValueAtTime(261.63, now + 0.1);
+          }
+          gain.gain.setValueAtTime(0.06, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } catch (e) {}
+      }
+
+      function getFrenchVoice() {
+        if (typeof window === "undefined" || !("speechSynthesis" in window)) return null;
+        const voices = window.speechSynthesis.getVoices() || [];
+        const frVoices = voices.filter(function (v) {
+          return String(v.lang || "").toLowerCase().indexOf("fr") === 0;
+        });
+        if (!frVoices.length) return null;
+        const localFr = frVoices.find(function (v) { return v.localService; });
+        return localFr || frVoices[0];
+      }
+
+      function speakFrench(text, forceSpeak) {
+        const cleanText = String(text || "").trim();
+        if (!cleanText) return;
+        if (!forceSpeak && (!state.voiceEnabled || state.activeProfile !== "CP")) return;
+
+        if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+          state.voiceStatusNote = "Voix non prise en charge sur cet appareil (lecture visuelle et pictogrammes actifs).";
+          render();
+          return;
         }
+
+        try {
+          window.speechSynthesis.cancel();
+          const utter = new SpeechSynthesisUtterance(cleanText);
+          utter.lang = "fr-FR";
+          utter.rate = 0.9;
+          utter.pitch = 1.05;
+          const frVoice = getFrenchVoice();
+          if (frVoice) {
+            utter.voice = frVoice;
+            state.voiceStatusNote = "";
+          } else {
+            state.voiceStatusNote = "Voix française système en attente : vérifie la synthèse vocale Android si aucun son ne sort.";
+          }
+          utter.onerror = function () {
+            state.voiceStatusNote = "Audio indisponible sur cet appareil : utilise les images et les grands boutons.";
+            render();
+          };
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          state.voiceStatusNote = "Audio indisponible sur cet appareil.";
+        }
+      }
+
+      if (typeof window !== "undefined" && "speechSynthesis" in window && typeof window.speechSynthesis.addEventListener === "function") {
+        window.speechSynthesis.addEventListener("voiceschanged", function () {
+          if (getFrenchVoice()) {
+            state.voiceStatusNote = "";
+          }
+        });
       }
 
       function getSubtopicMastery(subtopicId) {
@@ -1320,25 +1868,36 @@
         const isBonus = Boolean(bonusActive && (subObj.bonus || Math.random() < 0.45));
 
         if (subObj.mode.indexOf("proc_") === 0) {
-          for (let attempt = 0; attempt < 8; attempt++) {
+          for (let attempt = 0; attempt < 10; attempt++) {
             const ex = generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus);
             if ((state.seenSignatures || []).indexOf(ex.signature) === -1) {
-              state.seenSignatures = (state.seenSignatures || []).concat([ex.signature]).slice(-300);
+              state.seenSignatures = (state.seenSignatures || []).concat([ex.signature]).slice(-400);
               saveState();
               return ex;
             }
           }
-          return generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus);
+          return generateProceduralExercise(subObj.mode, profile, subjObj.id, subtopicId, isBonus);
         }
 
         const edMatches = EDITORIAL_BANK.filter(function (item) {
-          return item.profile === profile && item.subject === subjObj.id && item.subtopic === subObj.id;
+          return item.profile === profile && item.subject === subjObj.id && item.subtopic === subtopicId;
         });
         const chosen = pickRandom(edMatches.length ? edMatches : EDITORIAL_BANK);
         return Object.assign({}, chosen, {
           inputType: "choice",
-          options: shuffleArray(chosen.options || [])
+          options: shuffleArray(chosen.options || []),
+          funFact: pickFunFact(profile, subjObj.id, subObj.id)
         });
+      }
+
+      function optionLabel(opt) {
+        if (opt && typeof opt === "object") return opt.label;
+        return String(opt);
+      }
+
+      function optionPict(opt) {
+        if (opt && typeof opt === "object" && opt.pict) return opt.pict;
+        return "";
       }
 
       function startSession(profile, subjectId, subtopicId, length) {
@@ -1360,7 +1919,7 @@
         state.view = "exercise";
         saveState();
         render();
-        if (profile === "CP") speakFrench(firstEx.prompt);
+        if (profile === "CP") speakFrench(firstEx.spokenPrompt || firstEx.prompt, false);
       }
 
       function isPinned(ex) {
@@ -1381,6 +1940,7 @@
             subject: ex.subject,
             subtopic: ex.subtopic,
             prompt: ex.prompt,
+            spokenPrompt: ex.spokenPrompt || ex.prompt,
             context: ex.context || "",
             inputType: ex.inputType || "choice",
             options: ex.options || null,
@@ -1413,8 +1973,12 @@
         s.answered = true;
         s.isCorrect = correct;
         if (correct) s.score += 1;
+        playSoftTone(correct ? "ok" : "warn");
         recordMastery(ex.subtopic, correct);
         render();
+        if (s.profile === "CP") {
+          speakFrench((correct ? "Bravo ! " : "Regarde bien : ") + ex.explanation, false);
+        }
       }
 
       function nextExercise() {
@@ -1433,7 +1997,7 @@
         s.typedValue = "";
         s.isCorrect = null;
         render();
-        if (s.profile === "CP") speakFrench(nextEx.prompt);
+        if (s.profile === "CP") speakFrench(nextEx.spokenPrompt || nextEx.prompt, false);
       }
 
       function renderTopbar() {
@@ -1445,41 +2009,33 @@
           '    <div class="brand-mark">CE</div>',
           '    <div>',
           '      <div class="brand-title">Carnet d\'Exploration</div>',
-          '      <div class="brand-sub">Atelier éducatif · CP & CM1</div>',
+          '      <div class="brand-sub">CP & CM1</div>',
           '    </div>',
           '  </div>',
           '  <div class="topbar-actions">',
-          state.activeProfile ? '<button class="btn" data-action="open-pins">Épingles (' + escapeHtml(pinsCount) + ')</button>' : "",
+          state.activeProfile ? '<button class="btn" data-action="open-pins">📌 (' + escapeHtml(pinsCount) + ')</button>' : "",
           showDarkToggle ? '<button class="btn" data-action="toggle-dark">' + (state.darkCm1 ? "Mode clair" : "Mode sombre") + "</button>" : "",
-          '    <button class="btn" data-action="open-parent">Espace parents</button>',
+          '    <button class="btn" data-action="open-parent">Parents</button>',
           '  </div>',
           '</header>'
         ].join("\n");
       }
 
       function renderHome() {
-        const cpPins = ((state.pins && state.pins.CP) || []).length;
-        const cm1Pins = ((state.pins && state.pins.CM1) || []).length;
         return [
           '<section class="card">',
-          '  <div class="row-between">',
-          '    <div>',
-          '      <h1 style="margin:0;font-size:22px;">Choisis ton carnet d\'apprentissage</h1>',
-          '      <p class="muted mt-2" style="margin-bottom:0;">Deux profils adaptés au rythme de chacun, avec répétition espacée, pavé numérique, « Fun facts » et carnet d\'épingles.</p>',
-          '    </div>',
-          '  </div>',
+          '  <h1 style="margin:0;font-size:22px;">Qui joue aujourd\'hui ?</h1>',
+          '  <p class="muted mt-2" style="margin-bottom:0;">Choisis ton profil : grand écran audio et imagé pour le CP, atelier complet pour le CM1.</p>',
           '  <div class="profile-grid">',
           '    <button class="profile-card" data-action="select-profile" data-profile="CP">',
-          '      <span class="badge badge-cp">CP · 6–7 ans</span>',
-          '      <strong style="font-size:18px;">' + escapeHtml(CURRICULUM.CP.label) + '</strong>',
+          '      <div class="row-between"><span class="badge badge-cp">CP · Écoute & Images</span><span style="font-size:26px;">🔊🌱</span></div>',
+          '      <strong style="font-size:19px;">' + escapeHtml(CURRICULUM.CP.label) + '</strong>',
           '      <span class="small">' + escapeHtml(CURRICULUM.CP.description) + '</span>',
-          '      <span class="small mt-2">Épingles enregistrées : ' + escapeHtml(cpPins) + '</span>',
           '    </button>',
           '    <button class="profile-card" data-action="select-profile" data-profile="CM1">',
-          '      <span class="badge badge-cm1">CM1 · 9–10 ans</span>',
-          '      <strong style="font-size:18px;">' + escapeHtml(CURRICULUM.CM1.label) + '</strong>',
+          '      <div class="row-between"><span class="badge badge-cm1">CM1 · Atelier & Enquête</span><span style="font-size:26px;">📐🔎</span></div>',
+          '      <strong style="font-size:19px;">' + escapeHtml(CURRICULUM.CM1.label) + '</strong>',
           '      <span class="small">' + escapeHtml(CURRICULUM.CM1.description) + '</span>',
-          '      <span class="small mt-2">Épingles enregistrées : ' + escapeHtml(cm1Pins) + '</span>',
           '    </button>',
           '  </div>',
           '</section>'
@@ -1488,6 +2044,8 @@
 
       function renderDashboard() {
         const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
+        const isCp = state.activeProfile === "CP";
+
         const subjectsHtml = prof.subjects.map(function (subj) {
           let totalBox = 0;
           subj.subtopics.forEach(function (st) { totalBox += getSubtopicMastery(st.id).box; });
@@ -1496,10 +2054,10 @@
           return [
             '<button class="subject-tile" data-action="open-subject" data-subject="' + escapeHtml(subj.id) + '">',
             '  <div class="row-between">',
-            '    <span class="badge badge-leitner">' + escapeHtml(subj.icon) + " · " + escapeHtml(subj.subtopics.length) + ' thèmes</span>',
-            '    <span class="small">' + escapeHtml(pct) + '%</span>',
+            '    <div class="visual-pict">' + escapeHtml(subj.pict) + '</div>',
+            '    <span class="badge badge-leitner">' + escapeHtml(pct) + '%</span>',
             '  </div>',
-            '  <strong style="font-size:16px;margin-top:4px;">' + escapeHtml(subj.name) + '</strong>',
+            '  <strong style="font-size:17px;margin-top:4px;">' + escapeHtml(subj.name) + '</strong>',
             '  <div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%"></div></div>',
             '</button>'
           ].join("\n");
@@ -1509,24 +2067,30 @@
           '<section class="card">',
           '  <div class="row-between">',
           '    <div>',
-          '      <span class="badge ' + (state.activeProfile === "CP" ? "badge-cp" : "badge-cm1") + '">' + escapeHtml(prof.label) + '</span>',
-          '      <h2 style="margin:8px 0 4px;font-size:21px;">Matières et parcours</h2>',
-          '      <p class="muted" style="margin:0;">' + escapeHtml(prof.description) + '</p>',
+          '      <span class="badge ' + (isCp ? "badge-cp" : "badge-cm1") + '">' + escapeHtml(prof.label) + '</span>',
+          '      <h2 style="margin:8px 0 4px;font-size:21px;">Choisis une activité</h2>',
+          !isCp ? '<p class="muted" style="margin:0;">' + escapeHtml(prof.description) + '</p>' : "",
           '    </div>',
-          '    <button class="btn" data-action="go-home">Changer de profil</button>',
-          '  </div>',
-          '  <div class="row-between mt-4" style="padding:12px 14px;background:var(--bg-subtle);border-radius:var(--radius-md);">',
-          '    <div>',
-          '      <strong style="font-size:14px;">Mode Défi Bonus (+1)</strong>',
-          '      <div class="small">Ajoute des défis d\'ouverture et de réflexion un peu plus poussés.</div>',
+          '    <div style="display:flex;gap:8px;flex-wrap:wrap;">',
+          isCp ? '<button class="btn btn-audio" data-action="speak-dashboard">🔊 Écouter</button>' : "",
+          '      <button class="btn" data-action="go-home">Profils</button>',
           '    </div>',
-          '    <button class="btn ' + (state.bonusMode ? "btn-primary" : "") + '" data-action="toggle-bonus">' + (state.bonusMode ? "Activé" : "Désactivé") + '</button>',
           '  </div>',
+          !isCp ? [
+            '  <div class="row-between mt-4" style="padding:12px 14px;background:var(--bg-subtle);border-radius:var(--radius-md);">',
+            '    <div>',
+            '      <strong style="font-size:14px;">Mode Défi Bonus (+1)</strong>',
+            '      <div class="small">Ajoute des défis supplémentaires.</div>',
+            '    </div>',
+            '    <button class="btn ' + (state.bonusMode ? "btn-primary" : "") + '" data-action="toggle-bonus">' + (state.bonusMode ? "Activé" : "Désactivé") + '</button>',
+            '  </div>'
+          ].join("\n") : "",
           '  <div class="subjects-grid">' + subjectsHtml + '</div>',
           '  <div class="row-between mt-4">',
-          '    <button class="btn" data-action="open-pins">Voir mon carnet d\'épingles</button>',
-          '    <button class="btn btn-primary" data-action="quick-session">Session rapide (6 questions)</button>',
+          '    <button class="btn" data-action="open-pins">📌 Mes épingles</button>',
+          '    <button class="btn btn-primary" data-action="quick-session">▶ Jouer (6 questions)</button>',
           '  </div>',
+          state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
           '</section>'
         ].join("\n");
       }
@@ -1534,18 +2098,19 @@
       function renderSubjectExplorer() {
         const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
         const subj = prof.subjects.find(function (s) { return s.id === state.activeSubject; }) || prof.subjects[0];
+        const isCp = state.activeProfile === "CP";
 
         const cardsHtml = subj.subtopics.map(function (st, idx) {
           const m = getSubtopicMastery(st.id);
           return [
             '<button class="subtopic-card" data-action="start-subtopic" data-subject="' + escapeHtml(subj.id) + '" data-subtopic="' + escapeHtml(st.id) + '">',
             '  <div class="row-between">',
-            '    <span class="small">Thème ' + (idx + 1) + (st.bonus ? " · Bonus +1" : "") + '</span>',
+            '    <span style="font-size:24px;">' + escapeHtml(st.pict || "📘") + '</span>',
             '    <span class="badge badge-leitner">Boîte ' + escapeHtml(m.box) + '/4</span>',
             '  </div>',
-            '  <strong style="font-size:15px;">' + escapeHtml(st.name) + '</strong>',
+            '  <strong style="font-size:16px;">' + escapeHtml(st.name) + '</strong>',
             '  <span class="small">' + escapeHtml(st.desc) + '</span>',
-            '  <span class="small mt-2">Réussites : ' + escapeHtml(m.correct) + ' / ' + escapeHtml(m.attempts) + '</span>',
+            !isCp ? '<span class="small">Thème ' + (idx + 1) + ' · Réussites : ' + escapeHtml(m.correct) + '/' + escapeHtml(m.attempts) + '</span>' : "",
             '</button>'
           ].join("\n");
         }).join("\n");
@@ -1555,14 +2120,14 @@
           '  <div class="row-between">',
           '    <div>',
           '      <span class="small">' + escapeHtml(prof.label) + ' · ' + escapeHtml(subj.name) + '</span>',
-          '      <h2 style="margin:4px 0 0;font-size:20px;">Choisir une thématique</h2>',
+          '      <h2 style="margin:4px 0 0;font-size:20px;">Choisis un thème</h2>',
           '    </div>',
-          '    <button class="btn" data-action="back-dashboard">← Matières</button>',
+          '    <button class="btn" data-action="back-dashboard">← Retour</button>',
           '  </div>',
           '  <div class="subtopic-list">' + cardsHtml + '</div>',
           '  <div class="mt-4 row-between">',
-          '    <span class="small">La répétition espacée priorise automatiquement les boîtes basses.</span>',
-          '    <button class="btn btn-primary" data-action="start-mixed-subject" data-subject="' + escapeHtml(subj.id) + '">Mélanger tout le domaine</button>',
+          !isCp ? '<span class="small">La répétition espacée priorise automatiquement les notions en boîte 1.</span>' : '<span></span>',
+          '    <button class="btn btn-primary" data-action="start-mixed-subject" data-subject="' + escapeHtml(subj.id) + '">▶ Tout mélanger</button>',
           '  </div>',
           '</section>'
         ].join("\n");
@@ -1573,6 +2138,7 @@
         if (!s || !s.current) return renderDashboard();
         const ex = s.current;
         const pinned = isPinned(ex);
+        const isCp = state.activeProfile === "CP";
 
         let inputAreaHtml = "";
         if (ex.inputType === "numeric") {
@@ -1585,18 +2151,25 @@
           inputAreaHtml = [
             '<div class="num-display-box">',
             '  <span>Réponse : ' + escapeHtml(displayVal) + '</span>',
-            '  <button type="button" class="btn btn-primary" data-action="submit-numeric"' + (s.answered ? " disabled" : "") + '>Valider</button>',
+            '  <button type="button" class="btn btn-primary" data-action="submit-numeric"' + (s.answered ? " disabled" : "") + '>✓ Valider</button>',
             '</div>',
             '<div class="numpad">' + keysHtml + '</div>'
           ].join("\n");
         } else {
           const optsHtml = (ex.options || []).map(function (opt) {
+            const label = optionLabel(opt);
+            const pict = optionPict(opt);
             let cls = "option-btn";
             if (s.answered) {
-              if (String(opt) === String(ex.answer)) cls += " correct";
-              else if (String(opt) === String(s.selectedOption) && !s.isCorrect) cls += " wrong";
+              if (String(label) === String(ex.answer)) cls += " correct";
+              else if (String(label) === String(s.selectedOption) && !s.isCorrect) cls += " wrong";
             }
-            return '<button type="button" class="' + cls + '" data-action="choose-option" data-value="' + escapeHtml(opt) + '"' + (s.answered ? " disabled" : "") + ">" + escapeHtml(opt) + "</button>";
+            return [
+              '<button type="button" class="' + cls + '" data-action="choose-option" data-value="' + escapeHtml(label) + '"' + (s.answered ? " disabled" : "") + '>',
+              '  <span>' + escapeHtml(label) + '</span>',
+              pict ? '<span style="font-size:24px;">' + escapeHtml(pict) + '</span>' : "",
+              '</button>'
+            ].join("");
           }).join("\n");
           inputAreaHtml = '<div class="options-grid">' + optsHtml + "</div>";
         }
@@ -1605,16 +2178,19 @@
         if (s.answered) {
           const fbClass = s.isCorrect ? "feedback-box ok" : "feedback-box warn";
           const fbTitle = s.isCorrect
-            ? "Bien joué ! Réponse validée."
-            : "Pas tout à fait — la réponse attendue était : " + formatFrNumber(ex.answer);
+            ? "Bravo ! Bonne réponse."
+            : "Réponse attendue : " + formatFrNumber(ex.answer);
           feedbackHtml = [
             '<div class="' + fbClass + '">',
-            '  <strong>' + escapeHtml(fbTitle) + '</strong>',
+            '  <div class="row-between">',
+            '    <strong>' + escapeHtml(fbTitle) + '</strong>',
+            isCp ? '<button type="button" class="btn btn-audio" data-action="speak-feedback">🔊 Écouter</button>' : "",
+            '  </div>',
             '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(ex.explanation) + '</p>',
             ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
             '  <div class="mt-3 row-between">',
             '    <span></span>',
-            '    <button type="button" class="btn btn-primary" data-action="next-exercise">' + (s.index >= s.total ? "Voir le bilan" : "Question suivante →") + "</button>",
+            '    <button type="button" class="btn btn-primary" data-action="next-exercise">' + (s.index >= s.total ? "Bilan ✓" : "Suivant →") + "</button>",
             '  </div>',
             '</div>'
           ].join("\n");
@@ -1623,15 +2199,16 @@
         return [
           '<section class="card">',
           '  <div class="row-between">',
-          '    <button type="button" class="btn" data-action="back-dashboard">← Tableau de bord</button>',
-          '    <span class="small">Question ' + escapeHtml(s.index) + ' / ' + escapeHtml(s.total) + ' · Score : ' + escapeHtml(s.score) + '</span>',
-          '    <button type="button" class="btn btn-pin ' + (pinned ? "active" : "") + '" data-action="toggle-pin">' + (pinned ? "Épinglé" : "Épingler") + '</button>',
+          '    <button type="button" class="btn" data-action="back-dashboard">← Retour</button>',
+          '    <span class="small">' + escapeHtml(s.index) + ' / ' + escapeHtml(s.total) + ' · ⭐ ' + escapeHtml(s.score) + '</span>',
+          '    <button type="button" class="btn btn-pin ' + (pinned ? "active" : "") + '" data-action="toggle-pin">' + (pinned ? "📌 Épinglé" : "📌 Épingler") + '</button>',
           '  </div>',
           ex.context ? '<div class="context-quote">' + escapeHtml(ex.context) + '</div>' : "",
           '  <div class="row-between mt-3">',
           '    <p class="question-text" style="margin:0;font-size:17px;">' + escapeHtml(ex.prompt) + '</p>',
-          state.activeProfile === "CP" ? '<button type="button" class="btn" data-action="speak-prompt">Écouter</button>' : "",
+          isCp ? '<button type="button" class="btn btn-audio" data-action="speak-prompt">🔊 Écouter</button>' : "",
           '  </div>',
+          state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
           inputAreaHtml,
           feedbackHtml,
           '</section>'
@@ -1642,11 +2219,11 @@
         const s = state.session || { score: 0, total: 6 };
         return [
           '<section class="card">',
-          '  <h2 style="margin:0 0 8px;">Session terminée</h2>',
-          '  <p class="muted">Tu as obtenu <strong>' + escapeHtml(s.score) + ' / ' + escapeHtml(s.total) + '</strong> bonnes réponses. Les notions restent enregistrées dans ton carnet et ta répétition espacée.</p>',
+          '  <h2 style="margin:0 0 8px;">Bien joué ! Session terminée</h2>',
+          '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + escapeHtml(s.total) + '</strong>. Tes progrès et épingles sont enregistrés.</p>',
           '  <div class="row-between mt-4">',
-          '    <button class="btn" data-action="back-dashboard">Retour aux matières</button>',
-          '    <button class="btn btn-primary" data-action="quick-session">Nouvelle session rapide</button>',
+          '    <button class="btn" data-action="back-dashboard">← Thèmes</button>',
+          '    <button class="btn btn-primary" data-action="quick-session">▶ Rejouer</button>',
           '  </div>',
           '</section>'
         ].join("\n");
@@ -1661,7 +2238,7 @@
             '  <div class="row-between">',
             '    <span class="badge badge-leitner">' + escapeHtml(item.subject) + '</span>',
             '    <div style="display:flex;gap:8px;">',
-            '      <button class="btn" data-action="replay-pin" data-index="' + idx + '">Rejouer</button>',
+            '      <button class="btn" data-action="replay-pin" data-index="' + idx + '">▶ Rejouer</button>',
             '      <button class="btn" data-action="remove-pin" data-index="' + idx + '">Retirer</button>',
             '    </div>',
             '  </div>',
@@ -1671,15 +2248,12 @@
             item.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(item.funFact) + "</div>" : "",
             '</div>'
           ].join("\n");
-        }).join("\n") : '<p class="muted">Aucune affirmation épinglée pour ce profil pour le moment. Clique sur « Épingler » pendant un exercice pour garder une fiche ici.</p>';
+        }).join("\n") : '<p class="muted">Aucune fiche épinglée pour le moment.</p>';
 
         return [
           '<section class="card">',
           '  <div class="row-between">',
-          '    <div>',
-          '      <h2 style="margin:0;">Mon carnet d\'épingles (' + escapeHtml(prof) + ')</h2>',
-          '      <div class="small">Retrouve les affirmations, explications et fun facts mis de côté.</div>',
-          '    </div>',
+          '    <h2 style="margin:0;">📌 Mes épingles (' + escapeHtml(prof) + ')</h2>',
           '    <button class="btn" data-action="back-dashboard">← Retour</button>',
           '  </div>',
           '  <div class="mt-4">' + itemsHtml + '</div>',
@@ -1701,8 +2275,8 @@
             '    <h2 style="margin:0;">Espace parents</h2>',
             '    <button class="btn" data-action="go-home">Fermer</button>',
             '  </div>',
-            '  <p class="muted mt-2">Pour ouvrir les réglages et le suivi, résous ce calcul simple : <strong>' + escapeHtml(p.a) + ' + ' + escapeHtml(p.b) + ' = ?</strong></p>',
-            p.error ? '<p style="color:var(--warn-ink);font-size:13px;">Réponse incorrecte, réessaie.</p>' : "",
+            '  <p class="muted mt-2">Calcul de vérification : <strong>' + escapeHtml(p.a) + ' + ' + escapeHtml(p.b) + ' = ?</strong></p>',
+            p.error ? '<p style="color:var(--warn-ink);font-size:13px;">Réponse incorrecte.</p>' : "",
             '  <div style="display:flex;gap:10px;align-items:center;margin-top:12px;">',
             '    <input type="number" id="parent-answer-input" placeholder="Résultat" />',
             '    <button class="btn btn-primary" data-action="check-parent">Valider</button>',
@@ -1748,8 +2322,8 @@
           '  </div>',
           '  <div class="row-between mt-3" style="padding:12px;background:var(--bg-subtle);border-radius:var(--radius-md);">',
           '    <div>',
-          '      <strong>Synthèse vocale (profil CP)</strong>',
-          '      <div class="small">Lit les consignes à voix haute lorsque disponible sur l\'appareil.</div>',
+          '      <strong>Lecture vocale (profil CP)</strong>',
+          '      <div class="small">Lit automatiquement les consignes et explications pour le profil CP.</div>',
           '    </div>',
           '    <button class="btn ' + (state.voiceEnabled ? "btn-primary" : "") + '" data-action="toggle-voice">' + (state.voiceEnabled ? "Activée" : "Désactivée") + '</button>',
           '  </div>',
@@ -1759,7 +2333,7 @@
           '        <tr>',
           '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Profil</th>',
           '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Matière</th>',
-          '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Thématique</th>',
+          '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Thème</th>',
           '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Leitner</th>',
           '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Réussites</th>',
           '        </tr>',
@@ -1805,6 +2379,9 @@
           state.view = "dashboard";
           saveState();
           render();
+          if (state.activeProfile === "CP") {
+            speakFrench("Bienvenue dans ton carnet. Choisis une activité.", false);
+          }
         } else if (action === "back-dashboard") {
           state.view = "dashboard";
           render();
@@ -1892,9 +2469,18 @@
             };
             state.view = "exercise";
             render();
+            if (prof === "CP") speakFrench(item.spokenPrompt || item.prompt, false);
           }
         } else if (action === "speak-prompt") {
-          if (state.session && state.session.current) speakFrench(state.session.current.prompt);
+          if (state.session && state.session.current) {
+            speakFrench(state.session.current.spokenPrompt || state.session.current.prompt, true);
+          }
+        } else if (action === "speak-feedback") {
+          if (state.session && state.session.current) {
+            speakFrench(state.session.current.explanation, true);
+          }
+        } else if (action === "speak-dashboard") {
+          speakFrench("Choisis une activité : nombres et calculs, sons et mots, ou découvrir le monde.", true);
         } else if (action === "open-parent") {
           state.view = "parent";
           render();

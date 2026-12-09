@@ -1,0 +1,10 @@
+{
+  "name": "Carnet d'Exploration — CP & CM1",
+  "short_name": "Exploration",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#F8F6F1",
+  "theme_color": "#1E3A5F",
+  "orientation": "portrait",
+  "icons": []
+}

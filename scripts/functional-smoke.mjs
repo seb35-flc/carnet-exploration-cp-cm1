@@ -240,8 +240,9 @@ try {
   assert.ok(landscapeDimensions.content <= landscapeDimensions.viewport + 1,
     "L'affichage paysage ne doit pas provoquer de débordement horizontal.");
   await page.emulateMedia({ reducedMotion: "reduce" });
-  assert.match(await page.locator("body").evaluate((node) => getComputedStyle(node).transitionDuration),
-    /0\.01ms|0s/, "La préférence de réduction des animations doit être respectée.");
+  assert.ok(await page.locator("body").evaluate((node) =>
+    parseFloat(getComputedStyle(node).transitionDuration) <= 0.001),
+    "La préférence de réduction des animations doit être respectée.");
 
   assert.deepEqual(pageErrors, [], "Aucune erreur JavaScript ne doit apparaître pendant les parcours.");
   console.log("Tests fonctionnels réussis : profils CP/CM1, parcours de tous les ateliers, correction, progression, épingles, sauvegarde, espace parents, réglages, réinitialisation et affichage compact.");

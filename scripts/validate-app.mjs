@@ -721,3 +721,30 @@ for (const [mode, profile, subject, subtopic, count] of exhaustiveBanks) {
   }
 }
 console.log("Banques exhaustives réussies : 30 sons, 30 contraires, 52 déterminants et 24 phrases d'homophones.");
+ 
+// Phase 17 — moteur de répétition espacée Leitner.
+assert.ok(html.includes("const LEITNER_INTERVAL_DAYS = [1, 2, 4, 7, 21]"),
+  "Le moteur Leitner doit définir cinq intervalles espacés.");
+assert.ok(html.includes("if (streak >= 2 && box < 5)"),
+  "Deux réussites consécutives doivent faire progresser jusqu'à la cinquième boîte.");
+assert.ok(html.includes("nextReviewAt: getNextReviewTimestamp(box, now)"),
+  "Chaque réponse doit planifier la prochaine révision.");
+assert.ok(html.includes("box: Math.max(1, Math.min(5, Number(m.box) || 1))"),
+  "Les anciennes données doivent rester compatibles avec les cinq boîtes.");
+assert.ok(html.includes("Révisions intelligentes · méthode Leitner") &&
+  html.includes("À réviser maintenant") && html.includes("Prochaine révision"),
+  "L'espace parents doit présenter les révisions et leur échéance.");
+const leitnerStart = html.indexOf("const LEITNER_INTERVAL_DAYS =");
+const leitnerEnd = html.indexOf("function recordMastery", leitnerStart);
+assert.ok(leitnerStart >= 0 && leitnerEnd > leitnerStart, "Le calculateur d'intervalles Leitner doit être présent.");
+const leitnerSandbox = {};
+const leitnerValues = vm.runInNewContext(html.slice(leitnerStart, leitnerEnd) +
+  "\n({ intervals: LEITNER_INTERVAL_DAYS, next: getNextReviewTimestamp })", leitnerSandbox);
+assert.deepEqual(Array.from(leitnerValues.intervals), [1, 2, 4, 7, 21],
+  "Les cinq intervalles de révision doivent respecter la progression prévue.");
+const reviewBase = 1_800_000_000_000;
+[1, 2, 3, 4, 5].forEach((box, index) => {
+  assert.equal(leitnerValues.next(box, reviewBase), reviewBase + [1, 2, 4, 7, 21][index] * 86400000,
+    "Intervalle incorrect pour la boîte " + box + ".");
+});
+console.log("Moteur Leitner : cinq boîtes, planification et compatibilité vérifiées.");

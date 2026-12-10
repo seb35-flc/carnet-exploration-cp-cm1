@@ -31,10 +31,21 @@ async function answerChoiceUntilCorrect(page) {
   const labels = await options.allTextContents();
   assert.equal(new Set(labels.map((label) => label.trim().toLocaleLowerCase("fr"))).size, labels.length,
     "Les choix affichés ne doivent pas être dupliqués.");
+  const tried = new Set();
   for (let attempt = 0; attempt < count; attempt++) {
-    const available = page.locator(".option-btn:not(.wrong):not(:disabled)");
-    if (!(await available.count())) break;
-    await available.first().click();
+    const available = page.locator(".option-btn:not(:disabled)");
+    let candidate = null;
+    for (let index = 0; index < await available.count(); index++) {
+      const option = available.nth(index);
+      const value = await option.getAttribute("data-value");
+      if (!tried.has(value)) {
+        candidate = option;
+        tried.add(value);
+        break;
+      }
+    }
+    if (!candidate) break;
+    await candidate.click();
     const feedback = page.locator(".feedback-box");
     await feedback.waitFor({ state: "visible" });
     if (await feedback.evaluate((node) => node.classList.contains("ok"))) return;

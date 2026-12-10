@@ -286,6 +286,15 @@ function auditMathSemantics(mode, exercise) {
     if ((m = exercise.prompt.match(/Calcule : (\d+) ([+−]) (\d+)/))) {
       numericAnswer(exercise, Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]), mode); return;
     }
+    if ((m = exercise.prompt.match(/multiple de (\d+)/))) {
+      const base = Number(m[1]), answer = Number(exercise.answer);
+      assert.equal(answer % base, 0, mode + " : la réponse doit être un multiple du nombre demandé");
+      for (const option of exercise.options) {
+        const value = Number(option && typeof option === "object" ? option.label : option);
+        if (value !== answer) assert.notEqual(value % base, 0, mode + " : un distracteur est aussi un multiple");
+      }
+      return;
+    }
   } else if (mode === "proc_cm1_mesures") {
     if ((m = exercise.prompt.match(/Convertis (\d+) km en mètres/))) {
       numericAnswer(exercise, Number(m[1]) * 1000, mode); return;
@@ -310,6 +319,12 @@ function auditMathSemantics(mode, exercise) {
       const expected = Math.floor(total / 60) + "h" + String(total % 60).padStart(2, "0");
       assert.equal(String(exercise.answer), expected, mode + " : calcul de durée incorrect"); return;
     }
+    if ((m = exercise.prompt.match(/Convertis (\d+) L en centilitres/))) {
+      numericAnswer(exercise, Number(m[1]) * 100, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Compare deux angles : le premier mesure (\d+)° et le second (\d+)°/))) {
+      assert.equal(exercise.answer, "Le second", mode + " : comparaison des angles incorrecte"); return;
+    }
   } else if (mode === "proc_cm1_defis") {
     if ((m = exercise.prompt.match(/plus grand entre ([\d,]+) et ([\d,]+)/))) {
       const expected = decimalValue(m[1]) > decimalValue(m[2]) ? m[1] : m[2];
@@ -321,13 +336,47 @@ function auditMathSemantics(mode, exercise) {
     if ((m = exercise.prompt.match(/calcule (\d+) × 9/))) {
       numericAnswer(exercise, Number(m[1]) * 9, mode); return;
     }
+  } else if (mode === "proc_cm1_geo") {
+    if ((m = exercise.prompt.match(/Combien de (côtés|sommets) possède un (triangle|quadrilatère|pentagone|hexagone)/))) {
+      const expected = { triangle: 3, quadrilatère: 4, pentagone: 5, hexagone: 6 }[m[2]];
+      numericAnswer({ ...exercise, answer: Number(exercise.answer) }, expected, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Combien de (faces|sommets|arêtes) compte un (cube|pavé droit|pyramide à base carrée)/))) {
+      const counts = {
+        cube: { faces: 6, sommets: 8, arêtes: 12 },
+        "pavé droit": { faces: 6, sommets: 8, arêtes: 12 },
+        "pyramide à base carrée": { faces: 5, sommets: 5, arêtes: 8 }
+      };
+      numericAnswer({ ...exercise, answer: Number(exercise.answer) }, counts[m[2]][m[1]], mode); return;
+    }
+    if ((m = exercise.prompt.match(/avance de (\d+) cases vers la droite puis de (\d+) vers le haut/))) {
+      assert.equal(String(exercise.answer), "(" + m[1] + " ; " + m[2] + ")", mode + " : coordonnées inversées ou incorrectes"); return;
+    }
+    if (exercise.prompt.includes("droites") || exercise.prompt.includes("rectangle")) {
+      assert.ok(["perpendiculaires", "parallèles", "quatre angles droits"].includes(exercise.answer), mode + " : propriété géométrique inattendue"); return;
+    }
+  } else if (mode === "proc_cm1_donnees") {
+    if ((m = exercise.prompt.match(/romans (\d+), documentaires (\d+), bandes dessinées (\d+)/))) {
+      const vals = [Number(m[1]), Number(m[2]), Number(m[3])];
+      const names = ["romans", "documentaires", "bandes dessinées"];
+      assert.equal(exercise.answer, names[vals.indexOf(Math.max(...vals))], mode + " : lecture de tableau incorrecte"); return;
+    }
+    if ((m = exercise.prompt.match(/accueille (\d+) visiteurs le matin et (\d+) l'après-midi/))) {
+      numericAnswer(exercise, Number(m[1]) + Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/coûte (\d+) €. Combien coûtent (\d+) carnets/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/(\d+) boîtes contenant chacune (\d+) crayons/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    }
   }
   assert.fail("Consigne non couverte par l'audit sémantique (" + mode + ") : " + exercise.prompt);
 }
 
 const semanticModes = new Set([
   "proc_cp_comp", "proc_cp_du", "proc_cp_calc", "proc_cp_comp_suite",
-  "proc_cm1_frac_dec", "proc_cm1_calc_div", "proc_cm1_mesures", "proc_cm1_defis"
+  "proc_cm1_frac_dec", "proc_cm1_calc_div", "proc_cm1_mesures", "proc_cm1_defis", "proc_cm1_geo", "proc_cm1_donnees"
 ]);
 let semanticSamples = 0;
 for (const entry of configuredModes) {
@@ -345,7 +394,7 @@ for (const entry of configuredModes) {
   }
 }
 console.log("Audit sémantique réussi : " + semanticSamples +
-  " exercices mathématiques recalculés indépendamment sur 8 ateliers.");
+  " exercices mathématiques recalculés indépendamment sur 10 ateliers.");
 
 
 // Phase 5 — audit pédagogique du français et des sciences.

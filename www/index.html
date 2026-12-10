@@ -476,6 +476,7 @@
 <body>
   <div class="app-shell" id="app"></div>
 
+  <script src="native-plugins.js"></script>
   <script>
     (function () {
       const STORAGE_KEY = "carnet_exploration_v5_state";
@@ -2179,25 +2180,42 @@
         return localFr || frVoices[0];
       }
 
-      function speakFrench(text, forceSpeak) {
+      async function speakFrench(text, forceSpeak) {
         const cleanText = String(text || "").trim();
         if (!cleanText) return;
         if (!forceSpeak && (!state.voiceEnabled || state.activeProfile !== "CP")) return;
 
-        // 1. Pont natif éventuel si un plugin TTS Capacitor est exposé
-        try {
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech && typeof window.Capacitor.Plugins.TextToSpeech.speak === "function") {
-            window.Capacitor.Plugins.TextToSpeech.speak({
+        // 1. Plugin natif Android : indépendant de l'API speechSynthesis de la WebView.
+        const nativeTTS = window.CarnetTextToSpeech ||
+          (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.TextToSpeech);
+        if (nativeTTS && typeof nativeTTS.speak === "function") {
+          try {
+            if (typeof nativeTTS.stop === "function") {
+              await nativeTTS.stop();
+            }
+            if (typeof nativeTTS.isLanguageSupported === "function") {
+              const support = await nativeTTS.isLanguageSupported({ lang: "fr-FR" });
+              if (!support || !support.supported) {
+                state.voiceStatusNote = "Aucune voix française n'est installée dans Android. Installe une voix française dans les paramètres de synthèse vocale.";
+                render();
+                return;
+              }
+            }
+            await nativeTTS.speak({
               text: cleanText,
               lang: "fr-FR",
               rate: 0.92,
-              pitch: 1.0,
-              volume: 1.0
-            }).catch(function () {});
+              pitch: 1.02,
+              volume: 1.0,
+              queueStrategy: 0
+            });
             state.voiceStatusNote = "";
-            return;
+          } catch (error) {
+            state.voiceStatusNote = "La synthèse vocale Android n'a pas démarré. Vérifie le moteur de synthèse vocale et la voix française dans les réglages Android.";
+            render();
           }
-        } catch (e) {}
+          return;
+        }
 
         // 2. API Web Speech standard (Chrome / Android WebView / Safari)
         if (typeof window === "undefined" || !("speechSynthesis" in window) || typeof SpeechSynthesisUtterance === "undefined") {

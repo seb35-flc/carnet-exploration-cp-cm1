@@ -2462,6 +2462,7 @@
           pins: { CP: [], CM1: [] },
           masteryBySubtopic: {},
           sessionHistory: [],
+          parentProfileFilter: "ALL",
           session: null,
           parentUnlocked: false,
           parentPinPrompt: null
@@ -3061,7 +3062,14 @@
           total: Number(session.total) || exercises.length || 0,
           mode: session.smartSession ? "smart" : "standard",
           durationSeconds: Math.max(0, Math.round((Date.now() - new Date(session.startedAt || Date.now()).getTime()) / 1000)),
-          correctFirstTry: Number(session.score) || 0
+          correctFirstTry: Number(session.score) || 0,
+          results: (Array.isArray(session.results) ? session.results : []).map(function (result) {
+            return {
+              subject: result.subject || "",
+              subtopic: result.subtopic || "",
+              firstTry: Boolean(result.firstTry)
+            };
+          })
         };
         state.sessionHistory = [record].concat(state.sessionHistory || []).slice(0, 50);
         session.historySaved = true;
@@ -3426,30 +3434,27 @@
           ].join("\n");
         }
 
+        const profileFilter = state.parentProfileFilter || "ALL";
+        const isVisibleProfile = function (profile) { return profileFilter === "ALL" || profile === profileFilter; };
         const allSubtopics = [];
         Object.keys(CURRICULUM).forEach(function (pKey) {
           CURRICULUM[pKey].subjects.forEach(function (sObj) {
             sObj.subtopics.forEach(function (stObj) {
               const m = getSubtopicMastery(stObj.id);
               allSubtopics.push({
-                profile: pKey,
-                subjectId: sObj.id,
-                subject: sObj.name,
-                subtopicId: stObj.id,
-                name: stObj.name,
-                box: m.box,
-                correct: m.correct,
-                attempts: m.attempts,
-                nextReviewAt: m.nextReviewAt || 0,
-                lastReviewedAt: m.lastReviewedAt || 0,
+                profile: pKey, subjectId: sObj.id, subject: sObj.name,
+                subtopicId: stObj.id, name: stObj.name, box: m.box,
+                correct: m.correct, attempts: m.attempts,
+                nextReviewAt: m.nextReviewAt || 0, lastReviewedAt: m.lastReviewedAt || 0,
                 accuracy: m.attempts ? m.correct / m.attempts : null
               });
             });
           });
         });
-
-        const reviewedTopics = allSubtopics.filter(function (item) { return item.attempts > 0; });
+        const visibleSubtopics = allSubtopics.filter(function (item) { return isVisibleProfile(item.profile); });
+        const reviewedTopics = visibleSubtopics.filter(function (item) { return item.attempts > 0; });
         const now = Date.now();
+        const history = (state.sessionHistory || []).filter(function (item) { return isVisibleProfile(item.profile); });
         const dueTopics = reviewedTopics.filter(function (item) { return !item.nextReviewAt || item.nextReviewAt <= now; })
           .sort(function (a, b) { return (a.nextReviewAt || 0) - (b.nextReviewAt || 0); });
         const boxCounts = [1, 2, 3, 4, 5].map(function (box) {
@@ -3464,7 +3469,41 @@
             '<div class="small">Boîte ' + (index + 1) + '</div>' +
             '<div class="small muted">' + boxLabels[index] + '</div></div>';
         }).join("");
-        const weakTopics = allSubtopics
+
+        const totalSessions = history.length;
+        const totalQuestions = history.reduce(function (sum, item) { return sum + (Number(item.total) || 0); }, 0);
+        const totalCorrect = history.reduce(function (sum, item) {
+          return sum + (Number.isFinite(Number(item.correctFirstTry)) ? Number(item.correctFirstTry) : (Number(item.score) || 0));
+        }, 0);
+        const totalDuration = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.durationSeconds) || 0); }, 0);
+        const successRate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
+        const durationLabel = totalDuration >= 3600
+          ? Math.floor(totalDuration / 3600) + " h " + Math.round((totalDuration % 3600) / 60) + " min"
+          : Math.round(totalDuration / 60) + " min";
+        const metricCard = function (label, value, note) {
+          return '<div class="pin-card" style="min-width:0;"><div class="small muted">' + label + '</div><div style="font-size:25px;font-weight:800;line-height:1.25;">' + value + '</div><div class="small muted">' + note + '</div></div>';
+        };
+
+        const subjectStats = {};
+        visibleSubtopics.forEach(function (item) {
+          const key = item.profile + ":" + item.subjectId;
+          if (!subjectStats[key]) subjectStats[key] = { profile: item.profile, id: item.subjectId, name: item.subject, correct: 0, attempts: 0 };
+          subjectStats[key].correct += item.correct;
+          subjectStats[key].attempts += item.attempts;
+        });
+        const subjectStatsList = Object.keys(subjectStats).map(function (key) { return subjectStats[key]; })
+          .filter(function (item) { return item.attempts > 0; })
+          .sort(function (a, b) { return a.profile.localeCompare(b.profile) || a.name.localeCompare(b.name); });
+        const subjectStatsHtml = subjectStatsList.length ? subjectStatsList.map(function (item) {
+          const pct = Math.round(item.correct / Math.max(1, item.attempts) * 100);
+          return '<div class="pin-card" style="margin-bottom:8px;">' +
+            '<div class="row-between"><strong>' + escapeHtml(item.name) + '</strong><span class="badge badge-leitner">' + pct + '%</span></div>' +
+            '<div class="small muted">' + item.profile + ' · ' + item.correct + ' réussite(s) sur ' + item.attempts + ' réponse(s)</div>' +
+            '<div style="height:8px;background:var(--bg-subtle);border-radius:99px;overflow:hidden;margin-top:8px;"><div style="height:100%;width:' + pct + '%;background:var(--accent-sciences);border-radius:99px;"></div></div>' +
+            '</div>';
+        }).join("") : '<p class="muted">Les statistiques par matière apparaîtront après les premières réponses enregistrées.</p>';
+
+        const weakTopics = visibleSubtopics
           .filter(function (item) { return item.attempts >= 3 && item.accuracy !== null && item.accuracy < 0.7; })
           .sort(function (a, b) { return a.accuracy - b.accuracy || b.attempts - a.attempts; })
           .slice(0, 5);
@@ -3478,7 +3517,18 @@
           ].join("\n");
         }).join("\n") : '<p class="muted">Pas encore assez de réponses pour identifier un thème à retravailler. Les difficultés apparaîtront après quelques exercices.</p>';
 
-        const recentSessions = (state.sessionHistory || []).slice(0, 8);
+        const trendSessions = history.slice(0, 7).reverse();
+        const trendHtml = trendSessions.length ? trendSessions.map(function (item) {
+          const pct = Math.round((Number(item.correctFirstTry !== undefined ? item.correctFirstTry : item.score) || 0) / Math.max(1, Number(item.total) || 0) * 100);
+          const date = item.date ? new Date(item.date) : null;
+          const label = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "—";
+          return '<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center;margin:8px 0;">' +
+            '<span class="small muted">' + label + '</span>' +
+            '<div style="height:10px;background:var(--bg-subtle);border-radius:99px;overflow:hidden;"><div style="height:100%;width:' + Math.max(0, Math.min(100, pct)) + '%;background:var(--accent-maths);border-radius:99px;"></div></div>' +
+            '<strong class="small" style="text-align:right;">' + pct + '%</strong></div>';
+        }).join("") : '<p class="muted">Le graphique apparaîtra après la première séance terminée.</p>';
+
+        const recentSessions = history.slice(0, 12);
         const historyHtml = recentSessions.length ? recentSessions.map(function (item) {
           const date = item.date ? new Date(item.date) : null;
           const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }) : "Date inconnue";
@@ -3487,10 +3537,16 @@
             const found = p && p.subjects.find(function (subject) { return subject.id === id; });
             return found ? found.name : id;
           });
-          return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(item.total) + '</td></tr>';
-        }).join("\n") : '<tr><td colspan="4" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
+          const duration = Number(item.durationSeconds) > 0 ? Math.max(1, Math.round(item.durationSeconds / 60)) + " min" : "—";
+          const mode = item.mode === "smart" ? "Séance du jour" : "Séance libre";
+          return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '<div class="small muted">' + mode + '</div></td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(item.total) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + duration + '</td></tr>';
+        }).join("\n") : '<tr><td colspan="5" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
 
-        const rowsHtml = allSubtopics.map(function (item) {
+        const rowsHtml = visibleSubtopics.map(function (item) {
           const reviewLabel = item.attempts && item.nextReviewAt
             ? (item.nextReviewAt <= Date.now() ? "À réviser" : "Le " + new Date(item.nextReviewAt).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }))
             : "À planifier";
@@ -3506,13 +3562,30 @@
           ].join("\n");
         }).join("\n");
 
+        const filterButton = function (value, label) {
+          return '<button class="btn ' + (profileFilter === value ? 'btn-primary' : '') + '" data-action="filter-parent-profile" data-profile="' + value + '">' + label + '</button>';
+        };
         return [
           '<section class="card">',
           '  <div class="row-between">',
           '    <h2 style="margin:0;">Espace parents · Suivi & réglages</h2>',
           '    <button class="btn" data-action="lock-parent">Verrouiller</button>',
           '  </div>',
-          '  <h3 class="mt-3">Révisions intelligentes · méthode Leitner</h3>',
+          '  <h3 class="mt-3">Vue des progrès</h3>',
+          '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;">' + filterButton("ALL", "Les deux profils") + filterButton("CP", "CP") + filterButton("CM1", "CM1") + '</div>',
+          '  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;">' +
+            metricCard("Séances terminées", totalSessions, profileFilter === "ALL" ? "CP + CM1" : "Profil " + profileFilter) +
+            metricCard("Réussite au premier essai", successRate + "%", totalCorrect + " / " + totalQuestions + " questions") +
+            metricCard("Temps d’apprentissage", durationLabel, "Durée cumulée") +
+            metricCard("Thèmes travaillés", reviewedTopics.length, "Compétences avec réponses") +
+          '</div>',
+          '  <h3 class="mt-4">Évolution des résultats</h3>',
+          '  <p class="small muted">Score de premier essai sur les sept dernières séances.</p>',
+          '  <div class="pin-card">' + trendHtml + '</div>',
+          '  <h3 class="mt-4">Résultats par matière</h3>',
+          '  <p class="small muted">Calculés à partir des réponses enregistrées pour chaque thème.</p>',
+          '  <div>' + subjectStatsHtml + '</div>',
+          '  <h3 class="mt-4">Révisions intelligentes · méthode Leitner</h3>',
           '  <p class="small">Chaque compétence progresse selon les réussites. Les révisions sont espacées automatiquement : 1, 2, 4, 7 puis 21 jours. Une erreur ramène la compétence dans la première boîte.</p>',
           '  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0;">' + boxCardsHtml + '</div>',
           '  <div class="pin-card" style="margin-bottom:14px;">',
@@ -3524,7 +3597,7 @@
           '  <p class="small">Les thèmes sont proposés à partir des réponses enregistrées (au moins 3 réponses par thème). Les résultats restent enregistrés sur cet appareil.</p>',
           '  <div>' + weakHtml + '</div>',
           '  <h3 class="mt-4">Historique des séances</h3>',
-          '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Profil</th><th style="text-align:left;padding:8px;">Matière(s)</th><th style="text-align:left;padding:8px;">Score</th></tr></thead><tbody>' + historyHtml + '</tbody></table></div>',
+          '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Profil</th><th style="text-align:left;padding:8px;">Matière(s)</th><th style="text-align:left;padding:8px;">Score</th><th style="text-align:left;padding:8px;">Durée</th></tr></thead><tbody>' + historyHtml + '</tbody></table></div>',
           '  <h3 class="mt-4">Progression par thème</h3>',
           '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">',
           '    <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Profil</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Matière</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Thème</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Leitner</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Réussites</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Prochaine révision</th></tr></thead>',
@@ -3702,7 +3775,13 @@
           render();
         } else if (action === "settings-parent") {
           if (state.view !== "settings" || !state.parentUnlocked) return;
+          state.parentProfileFilter = "ALL";
           state.view = "parent";
+          render();
+        } else if (action === "filter-parent-profile") {
+          if (state.view !== "parent" || !state.parentUnlocked) return;
+          const selectedProfile = target.getAttribute("data-profile");
+          state.parentProfileFilter = ["ALL", "CP", "CM1"].includes(selectedProfile) ? selectedProfile : "ALL";
           render();
         } else if (action === "toggle-dark") {
           if (state.view !== "settings" || !state.parentUnlocked) return;

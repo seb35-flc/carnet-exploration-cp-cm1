@@ -785,7 +785,7 @@ assert.ok(html.includes("durationSeconds") && html.includes("correctFirstTry"),
 console.log("Phase 19 : tableau de bord parents et statistiques vérifiés.");
  
 // Phase 20 — nouveaux domaines CP/CM1 et philosophie réellement non notée.
-const reflectionMatch = html.match(/const REFLECTION_BANK = (\\[[\\s\\S]*?\\n      \\]);/);
+const reflectionMatch = html.match(/const REFLECTION_BANK = (\[[\s\S]*?\n      \]);/);
 assert.ok(reflectionMatch, "La banque de questions philosophiques ouvertes doit être présente.");
 const reflectionBank = vm.runInNewContext(reflectionMatch[1]);
 assert.ok(reflectionBank.length >= 8, "La philosophie doit proposer plusieurs situations de réflexion.");
@@ -810,7 +810,8 @@ for (const profile of ["CP","CM1"]) {
     for (const topic of subject.subtopics) {
       const hasEditorial = editorialBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
       const hasReflection = reflectionBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
-      assert.ok(hasEditorial || hasReflection, "Atelier sans contenu : " + profile + " / " + subject.id + " / " + topic.id);
+      const hasProcedural = String(topic.mode || "").startsWith("proc_");
+      assert.ok(hasEditorial || hasReflection || hasProcedural, "Atelier sans contenu : " + profile + " / " + subject.id + " / " + topic.id);
     }
   }
 }

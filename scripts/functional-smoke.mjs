@@ -150,7 +150,7 @@ try {
     .flatMap((selector) => [...document.querySelectorAll(selector)].filter((node) => {
       const rect = node.getBoundingClientRect();
       return rect.width > 0 && rect.height > 0;
-    }).map((node) => node.getBoundingClientRect().height));
+    }).map((node) => node.getBoundingClientRect().height)));
   assert.ok(targetHeights.length > 0 && Math.min(...targetHeights) >= 44,
     "Les commandes visibles doivent avoir une zone tactile d'au moins 44 px.");
   await clickAction(page, "toggle-pin");

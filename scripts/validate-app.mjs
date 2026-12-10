@@ -330,21 +330,17 @@ const semanticModes = new Set([
   "proc_cm1_frac_dec", "proc_cm1_calc_div", "proc_cm1_mesures", "proc_cm1_defis"
 ]);
 let semanticSamples = 0;
-for (const [profile, profileData] of Object.entries(semanticSandbox.CURRICULUM)) {
-  for (const subject of profileData.subjects) {
-    for (const subtopic of subject.subtopics) {
-      const mode = subtopic.mode;
-      if (!semanticModes.has(mode)) continue;
-      for (const bonus of [false, true]) {
-        for (let sample = 0; sample < 500; sample++) {
-          const exercise = semanticSandbox.generateProceduralExercise(
-            mode, profile, subject.id, subtopic.id, bonus, []
-          );
-          assert.ok(exercise, "Le générateur n'a rien produit pour " + mode);
-          auditMathSemantics(mode, exercise);
-          semanticSamples++;
-        }
-      }
+for (const entry of configuredModes) {
+  const { profile, subject, subtopic, mode } = entry;
+  if (!semanticModes.has(mode)) continue;
+  for (const bonus of [false, true]) {
+    for (let sample = 0; sample < 500; sample++) {
+      const exercise = semanticSandbox.generateProceduralExercise(
+        mode, profile, subject, subtopic, bonus, []
+      );
+      assert.ok(exercise, "Le générateur n'a rien produit pour " + mode);
+      auditMathSemantics(mode, exercise);
+      semanticSamples++;
     }
   }
 }

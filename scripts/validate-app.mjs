@@ -310,6 +310,12 @@ function auditMathSemantics(mode, exercise) {
       const expected = Math.floor(total / 60) + "h" + String(total % 60).padStart(2, "0");
       assert.equal(String(exercise.answer), expected, mode + " : calcul de durée incorrect"); return;
     }
+    if ((m = exercise.prompt.match(/Convertis (\d+) L en centilitres/))) {
+      numericAnswer(exercise, Number(m[1]) * 100, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Compare deux angles : le premier mesure (\d+)° et le second (\d+)°/))) {
+      assert.equal(exercise.answer, "Le second", mode + " : comparaison des angles incorrecte"); return;
+    }
   } else if (mode === "proc_cm1_defis") {
     if ((m = exercise.prompt.match(/plus grand entre ([\d,]+) et ([\d,]+)/))) {
       const expected = decimalValue(m[1]) > decimalValue(m[2]) ? m[1] : m[2];

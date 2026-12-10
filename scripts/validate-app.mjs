@@ -765,6 +765,8 @@ assert.ok(html.includes('data-action="quick-smart-session"') && html.includes("s
   "Le tableau de bord doit proposer une séance quotidienne de huit questions.");
 assert.ok(html.includes("Séance du jour terminée") && html.includes("Matières travaillées") && html.includes("subjectStatsHtml"),
   "Le bilan doit détailler les matières et les résultats de la séance.");
+assert.ok(html.includes('Boîte \' + escapeHtml(m.box) + \'/5</span>'),
+  "Les thèmes doivent afficher les cinq boîtes Leitner comme le suivi Parents.");
 assert.ok(html.includes('const maxBox = subj.subtopics.length * 5;'),
   "Le pourcentage de progression doit utiliser les cinq boîtes Leitner.");
 console.log("Phase 18 : moteur de séance mixte, priorités adaptatives, anti-doublons et bilan vérifiés.");

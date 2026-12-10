@@ -263,7 +263,7 @@ function auditMathSemantics(mode, exercise) {
     if ((m = exercise.prompt.match(/Calcule (\d+)\/(\d+) de (\d+)/))) {
       numericAnswer(exercise, Number(m[1]) * Number(m[3]) / Number(m[2]), mode); return;
     }
-    if ((m = exercise.prompt.match(/fraction (\d+)\/10/))) {
+    if ((m = exercise.prompt.match(/fraction (\d+)\/10(?!0)/))) {
       assert.equal(decimalValue(exercise.answer), Number(m[1]) / 10, mode + " : conversion en dixièmes incorrecte"); return;
     }
     if ((m = exercise.prompt.match(/fraction (\d+)\/100/))) {

@@ -1009,7 +1009,7 @@
         CM1: {
           label: "Atelier — CM1",
           ageLabel: "9–10 ans · Cycle 3",
-          description: "Nombres jusqu’à 6 chiffres, fractions et décimaux, calcul, mesures, géométrie, données et proportionnalité, problèmes et raisonnement.",
+          description: "Fractions et décimaux, calculs, mesures, géométrie, données et proportionnalité, problèmes et raisonnement.",
           subjects: [
             {
               id: "maths",
@@ -1798,7 +1798,7 @@
 
         // 10. CM1 — Calculs et divisions (4 500+ combinaisons vs 459 initiales)
         if (mode === "proc_cm1_calc_div") {
-          const kind = randInt(1, 4);
+          const kind = randInt(1, 5);
           if (kind === 1) {
             const a = randInt(4, 19);
             const b = randInt(3, 15);
@@ -1848,7 +1848,7 @@
               explanation: base + " × " + factor + " = " + ans + ".",
               funFact: funFact
             };
-          } else {
+          } else if (kind === 4) {
             const a = randInt(120, 850);
             const b = randInt(45, 390);
             const isAdd = Math.random() < 0.5;
@@ -1862,6 +1862,21 @@
               context: "Calcul posé ou réfléchi",
               answer: String(ans),
               explanation: isAdd ? a + " + " + b + " = " + ans + "." : a + " − " + b + " = " + ans + ".",
+              funFact: funFact
+            };
+          } else {
+            const base = randInt(3, 12);
+            const factor = randInt(2, 12);
+            const multiple = base * factor;
+            return {
+              id: "gen-" + mode + "-multiple-" + base + "-" + factor,
+              signature: mode + ":multiple:" + base + ":" + factor,
+              profile: profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
+              prompt: "Lequel de ces nombres est un multiple de " + base + " ?",
+              context: "Un multiple de " + base + " s'obtient en multipliant " + base + " par un nombre entier.",
+              options: shuffleArray([String(multiple), String(multiple + 1), String(multiple + 2), String(multiple - 1)]),
+              answer: String(multiple),
+              explanation: base + " × " + factor + " = " + multiple + " : " + multiple + " est donc un multiple de " + base + ".",
               funFact: funFact
             };
           }

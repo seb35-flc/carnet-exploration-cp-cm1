@@ -181,6 +181,7 @@ try {
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
   await openProfile(page, "CM1");
   await checkParentGate(page);
+  await page.evaluate(() => { window.__ttsCalls.length = 0; });
   await clickAction(page, "test-voice");
   await page.waitForFunction(() => window.__ttsCalls && window.__ttsCalls.length > 0);
   const nativeSpeechCall = await page.evaluate(() => window.__ttsCalls[0]);

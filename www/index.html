@@ -1303,6 +1303,184 @@
         return chosen.text;
       }
 
+      // Questions ouvertes : elles ne sont jamais notées comme justes ou fausses.
+      const REFLECTION_BANK = [
+  {
+    "id": "philo-01",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Lina a deux amis qui ne se ressemblent pas du tout. Elle aime chacun pour des raisons différentes.",
+    "prompt": "Peut-on être ami avec quelqu'un qui ne pense pas comme nous ?",
+    "perspectives": [
+      "Qu'est-ce qui peut rapprocher deux personnes différentes ?",
+      "Faut-il aimer les mêmes choses pour partager de bons moments ?",
+      "Peut-on être en désaccord et rester amis ?"
+    ],
+    "explanation": "Il n'existe pas une seule réponse attendue. Essaie de donner un exemple, de justifier ton point de vue et d'imaginer ce qu'un autre enfant pourrait répondre."
+  },
+  {
+    "id": "philo-02",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Noé veut décider seul de toutes les règles d'un jeu auquel ses amis jouent ensemble.",
+    "prompt": "Être libre, est-ce pouvoir faire tout ce que l'on veut ?",
+    "perspectives": [
+      "Ma liberté s'arrête-t-elle parfois là où commence celle des autres ?",
+      "Pourquoi choisit-on des règles pour jouer ensemble ?",
+      "Peut-on être libre tout en respectant des règles ?"
+    ],
+    "explanation": "Il n'existe pas une seule réponse attendue. Justifie ton point de vue et écoute les autres."
+  },
+  {
+    "id": "philo-03",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Maya découvre qu'une vérité peut faire de la peine à son amie, mais qu'un mensonge pourrait éviter une dispute.",
+    "prompt": "Faut-il toujours dire la vérité ?",
+    "perspectives": [
+      "Pourquoi la vérité est-elle importante ?",
+      "Existe-t-il une différence entre être honnête et être blessant ?",
+      "Comment dire une chose difficile avec délicatesse ?"
+    ],
+    "explanation": "Cherche des exemples où dire la vérité aide, et d'autres où la manière de la dire compte beaucoup."
+  },
+  {
+    "id": "philo-04",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Deux enfants reçoivent le même goûter, mais l'un n'a pas mangé depuis le matin.",
+    "prompt": "Est-ce toujours juste de donner exactement la même chose à tout le monde ?",
+    "perspectives": [
+      "Quelle différence entre égalité et équité ?",
+      "Faut-il tenir compte des besoins de chacun ?",
+      "Comment décider sans favoriser injustement quelqu'un ?"
+    ],
+    "explanation": "La justice est une question complexe. Construis un argument et imagine une objection possible."
+  },
+  {
+    "id": "philo-05",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Adam a peur de monter sur scène, mais il décide de participer au spectacle malgré tout.",
+    "prompt": "Le courage, est-ce ne jamais avoir peur ?",
+    "perspectives": [
+      "Peut-on être courageux tout en ayant peur ?",
+      "Quelle différence entre courage et imprudence ?",
+      "Pourquoi demander de l'aide peut-il aussi demander du courage ?"
+    ],
+    "explanation": "Un bon raisonnement s'appuie sur des exemples et peut évoluer lorsqu'on découvre un autre point de vue."
+  },
+  {
+    "id": "philo-06",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Zoé possède beaucoup de jouets, mais elle préfère les moments passés avec ses proches.",
+    "prompt": "De quoi a-t-on besoin pour être heureux ?",
+    "perspectives": [
+      "Les objets rendent-ils toujours heureux ?",
+      "Les relations et les souvenirs ont-ils une valeur particulière ?",
+      "Le bonheur signifie-t-il la même chose pour tout le monde ?"
+    ],
+    "explanation": "Il n'y a pas de réponse modèle. Explique ce qui compte pour toi et pourquoi quelqu'un pourrait penser autrement."
+  },
+  {
+    "id": "philo-07",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_debats",
+    "context": "Un camarade affirme que les animaux ne ressentent rien parce qu'ils ne parlent pas comme les humains.",
+    "prompt": "Comment peut-on savoir ce que ressent un être vivant ?",
+    "perspectives": [
+      "Quels comportements peuvent donner des indices ?",
+      "Peut-on comprendre quelqu'un sans parler la même langue ?",
+      "Quelles précautions prendre avant d'affirmer ce que l'autre ressent ?"
+    ],
+    "explanation": "Distingue ce que tu observes, ce que tu supposes et ce que tu peux réellement savoir."
+  },
+  {
+    "id": "philo-08",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_debats",
+    "context": "Après une discussion, Sami entend un argument qui lui fait voir le problème autrement.",
+    "prompt": "Changer d'avis, est-ce un signe de faiblesse ?",
+    "perspectives": [
+      "Pourquoi est-il parfois difficile de changer d'avis ?",
+      "Reconnaître une erreur peut-il être courageux ?",
+      "Comment savoir si un nouvel argument est convaincant ?"
+    ],
+    "explanation": "La pensée progresse quand on examine les raisons, pas quand on cherche à gagner à tout prix."
+  }
+];
+      const CREATIVE_BANK = [
+  {
+    "id": "crea-01",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Tu dois inventer un objet qui aide à économiser l'eau à la maison.",
+    "prompt": "Imagine ton invention : à quoi ressemble-t-elle et comment fonctionne-t-elle ?",
+    "perspectives": [
+      "Quel problème précis veux-tu résoudre ?",
+      "Quels matériaux ou mécanismes pourrais-tu utiliser ?",
+      "Comment vérifierais-tu que ton invention fonctionne ?"
+    ],
+    "explanation": "Il n'y a pas de réponse unique. Dessine ton idée ou explique-la, puis imagine comment l'améliorer."
+  },
+  {
+    "id": "crea-02",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Un personnage trouve une clé étrange dans la cour de l'école.",
+    "prompt": "Invente une histoire en trois étapes : découverte, problème et résolution.",
+    "perspectives": [
+      "Qui trouve la clé et que ressent-il ?",
+      "Quelle porte ou quel mystère la clé ouvre-t-elle ?",
+      "Comment ton personnage résout-il le problème ?"
+    ],
+    "explanation": "Construis un récit cohérent, mais laisse libre cours à ton imagination. Tu peux proposer plusieurs fins."
+  },
+  {
+    "id": "crea-03",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Tu dois imaginer une aire de jeux accessible à des enfants aux besoins différents.",
+    "prompt": "Comment concevoir un espace de jeu où chacun peut participer ?",
+    "perspectives": [
+      "Quels jeux permettent de jouer ensemble ?",
+      "Comment rendre les déplacements faciles et sûrs ?",
+      "Comment demander l'avis des futurs utilisateurs ?"
+    ],
+    "explanation": "Pense à plusieurs solutions et explique comment elles rendent le lieu accueillant pour tous."
+  },
+  {
+    "id": "crea-04",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Tu as trois objets ordinaires : une boîte, une ficelle et une cuillère.",
+    "prompt": "Imagine trois utilisations originales de ces objets, seuls ou assemblés.",
+    "perspectives": [
+      "Peux-tu détourner leur usage habituel ?",
+      "Peux-tu créer un jeu ou un outil ?",
+      "Quelle idée serait la plus utile et pourquoi ?"
+    ],
+    "explanation": "Cherche plusieurs possibilités. La créativité consiste aussi à regarder les objets autrement."
+  }
+];
+
       // Générateur procédural massivement étoffé (x10+ combinaisons sur tous les thèmes)
       function generateProceduralExercise(mode, profile, subjectId, subtopicId, bonusActive, sessionUsedFacts) {
         const funFact = pickFunFact(profile, subjectId, subtopicId, sessionUsedFacts);
@@ -2883,6 +3061,15 @@
 
         const isBonus = Boolean(bonusActive && (subObj.bonus || Math.random() < 0.45));
 
+        if (subObj.mode === "reflection" || subObj.mode === "open_activity") {
+          const openBank = subObj.mode === "reflection" ? REFLECTION_BANK : CREATIVE_BANK;
+          const candidates = openBank.filter(function (item) { return item.profile === profile && item.subtopic === subObj.id; });
+          const prefix = subObj.mode === "reflection" ? "reflection:" : "open:";
+          const chosen = selectUniqueCandidate(candidates, function (item) { return prefix + item.id; }, sessionSignatures, state.seenSignatures);
+          if (!chosen) return null;
+          return Object.assign({}, chosen, { signature: prefix + chosen.id, inputType: subObj.mode === "reflection" ? "reflection" : "open_activity" });
+        }
+
         if (subObj.mode.indexOf("proc_") === 0) {
           const candidates = [];
           for (let attempt = 0; attempt < 60; attempt++) {
@@ -3090,6 +3277,8 @@
             answer: ex.answer,
             explanation: ex.explanation,
             funFact: ex.funFact || "",
+            perspectives: ex.perspectives || [],
+            activityLabel: ex.activityLabel || "",
             pinnedAt: new Date().toISOString()
           });
         }
@@ -3160,12 +3349,11 @@
           mode: session.smartSession ? "smart" : "standard",
           durationSeconds: Math.max(0, Math.round((Date.now() - new Date(session.startedAt || Date.now()).getTime()) / 1000)),
           correctFirstTry: Number(session.score) || 0,
+          evaluatedTotal: (Array.isArray(session.results) ? session.results : []).filter(function (result) { return result.firstTry !== null; }).length,
+          reflectionCount: (Array.isArray(session.results) ? session.results : []).filter(function (result) { return result.reflection; }).length,
+          openActivityCount: (Array.isArray(session.results) ? session.results : []).filter(function (result) { return result.openActivity; }).length,
           results: (Array.isArray(session.results) ? session.results : []).map(function (result) {
-            return {
-              subject: result.subject || "",
-              subtopic: result.subtopic || "",
-              firstTry: Boolean(result.firstTry)
-            };
+            return { subject: result.subject || "", subtopic: result.subtopic || "", firstTry: result.firstTry === null ? null : Boolean(result.firstTry), reflection: Boolean(result.reflection), openActivity: Boolean(result.openActivity) };
           })
         };
         state.sessionHistory = [record].concat(state.sessionHistory || []).slice(0, 50);
@@ -3345,7 +3533,12 @@
         const isCp = state.activeProfile === "CP";
 
         let inputAreaHtml = "";
-        if (ex.inputType === "numeric") {
+        if (ex.inputType === "reflection" || ex.inputType === "open_activity") {
+          inputAreaHtml = '<div class="pin-card mt-3"><strong>Quelques pistes pour réfléchir ou créer</strong><ul class="mt-2">' +
+            (ex.perspectives || []).map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") +
+            '</ul><p class="small muted">Tu peux expliquer ton idée à voix haute ou en discuter avec un adulte.</p>' +
+            '<button class="btn btn-primary" data-action="finish-reflection" style="width:100%;">J\'ai terminé cette activité</button></div>';
+        } else if (ex.inputType === "numeric") {
           const displayVal = s.typedValue ? formatFrNumber(s.typedValue) : "—";
           const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"];
           const keysHtml = keys.map(function (k) {
@@ -3378,16 +3571,17 @@
 
         let feedbackHtml = "";
         if (s.answered || s.feedbackShown) {
-          const fbClass = s.isCorrect ? "feedback-box ok" : "feedback-box warn";
-          const fbTitle = s.isCorrect ? "Bravo ! Bonne réponse." : "Pas tout à fait. Essaie encore.";
+          const isOpenActivity = ex.inputType === "reflection" || ex.inputType === "open_activity";
+          const fbClass = isOpenActivity ? "feedback-box" : (s.isCorrect ? "feedback-box ok" : "feedback-box warn");
+          const fbTitle = isOpenActivity ? (ex.inputType === "open_activity" ? "Ton idée est prête à être partagée." : "Ta réflexion est terminée.") : (s.isCorrect ? "Bravo ! Bonne réponse." : "Pas tout à fait. Essaie encore.");
           feedbackHtml = [
             '<div class="' + fbClass + '" role="status" aria-live="polite">',
             '  <div class="row-between">',
             '    <strong>' + escapeHtml(fbTitle) + '</strong>',
             s.isCorrect ? '<button type="button" class="btn btn-audio" data-action="speak-feedback">🔊 Écouter</button>' : "",
             '  </div>',
-            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(s.isCorrect ? ex.explanation : "Ta réponse a été prise en compte. Relis la consigne et choisis une autre réponse.") + '</p>',
-            s.isCorrect && ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
+            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(isOpenActivity ? ex.explanation : (s.isCorrect ? ex.explanation : "Ta réponse a été prise en compte. Relis la consigne et choisis une autre réponse.")) + '</p>',
+            !isOpenActivity && s.isCorrect && ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
             s.answered ? [
               '  <div class="mt-3 row-between">',
               '    <span></span>',
@@ -3426,7 +3620,7 @@
           return found ? found.name : id;
         });
         const statsBySubject = {};
-        (s.results || []).forEach(function (result) {
+        (s.results || []).filter(function (result) { return result.firstTry !== null; }).forEach(function (result) {
           if (!statsBySubject[result.subject]) statsBySubject[result.subject] = { total: 0, firstTry: 0 };
           statsBySubject[result.subject].total += 1;
           if (result.firstTry) statsBySubject[result.subject].firstTry += 1;
@@ -3436,12 +3630,17 @@
           const stats = statsBySubject[id] || { total: 0, firstTry: 0 };
           return '<div class="small">' + escapeHtml(found ? found.name : id) + ' : ' + stats.firstTry + ' / ' + stats.total + ' du premier coup</div>';
         }).join("");
+        const evaluatedCount = (s.results || []).filter(function (result) { return result.firstTry !== null; }).length;
+        const reflectionCount = (s.results || []).filter(function (result) { return result.reflection; }).length;
+        const creativeCount = (s.results || []).filter(function (result) { return result.openActivity; }).length;
         const elapsed = Math.max(0, Math.round((Date.now() - new Date(s.startedAt || Date.now()).getTime()) / 60000));
         return [
           '<section class="card">',
           '  <h2 style="margin:0 0 8px;">Bien joué ! Session terminée</h2>',
           s.smartSession ? '  <p class="badge badge-leitner">Séance du jour terminée</p>' : '',
-          '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + escapeHtml(s.total) + '</strong> bonnes réponses du premier coup.</p>',
+          '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + evaluatedCount + '</strong> bonnes réponses du premier coup.</p>',
+          reflectionCount ? '  <p class="small">' + reflectionCount + ' question(s) philosophique(s) explorée(s), sans note ni réponse imposée.</p>' : '',
+          creativeCount ? '  <p class="small">' + creativeCount + ' défi(s) créatif(s) réalisé(s), sans note.</p>' : '',
           s.smartSession ? '  <div class="pin-card mt-3"><strong>Matières travaillées</strong><p class="small mt-2">' + escapeHtml(subjectLabels.join(" · ") || "Plusieurs matières") + '</p>' + subjectStatsHtml + '<p class="small mt-2">Durée : environ ' + elapsed + ' min</p></div>' : '',
           '  <p class="small muted mt-2">Tes progrès et tes révisions sont enregistrés.</p>',
           '  <div class="row-between mt-4" style="flex-wrap:wrap;">',
@@ -3568,11 +3767,13 @@
         }).join("");
 
         const totalSessions = history.length;
-        const totalQuestions = history.reduce(function (sum, item) { return sum + (Number(item.total) || 0); }, 0);
+        const totalQuestions = history.reduce(function (sum, item) { return sum + (Number.isFinite(Number(item.evaluatedTotal)) ? Number(item.evaluatedTotal) : (Number(item.total) || 0)); }, 0);
         const totalCorrect = history.reduce(function (sum, item) {
           return sum + (Number.isFinite(Number(item.correctFirstTry)) ? Number(item.correctFirstTry) : (Number(item.score) || 0));
         }, 0);
         const totalDuration = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.durationSeconds) || 0); }, 0);
+        const totalReflections = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.reflectionCount) || 0); }, 0);
+        const totalCreative = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.openActivityCount) || 0); }, 0);
         const successRate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
         const durationLabel = totalDuration >= 3600
           ? Math.floor(totalDuration / 3600) + " h " + Math.round((totalDuration % 3600) / 60) + " min"
@@ -3616,7 +3817,8 @@
 
         const trendSessions = history.slice(0, 7).reverse();
         const trendHtml = trendSessions.length ? trendSessions.map(function (item) {
-          const pct = Math.round((Number(item.correctFirstTry !== undefined ? item.correctFirstTry : item.score) || 0) / Math.max(1, Number(item.total) || 0) * 100);
+          const denominator = Number.isFinite(Number(item.evaluatedTotal)) ? Number(item.evaluatedTotal) : (Number(item.total) || 0);
+          const pct = denominator ? Math.round((Number(item.correctFirstTry !== undefined ? item.correctFirstTry : item.score) || 0) / denominator * 100) : 0;
           const date = item.date ? new Date(item.date) : null;
           const label = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "—";
           return '<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center;margin:8px 0;">' +
@@ -3639,7 +3841,7 @@
           return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td>' +
             '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td>' +
             '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '<div class="small muted">' + mode + '</div></td>' +
-            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(item.total) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(Number.isFinite(Number(item.evaluatedTotal)) ? item.evaluatedTotal : item.total) + '</td>' +
             '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + duration + '</td></tr>';
         }).join("\n") : '<tr><td colspan="5" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
 
@@ -3675,6 +3877,8 @@
             metricCard("Réussite au premier essai", successRate + "%", totalCorrect + " / " + totalQuestions + " questions") +
             metricCard("Temps d’apprentissage", durationLabel, "Durée cumulée") +
             metricCard("Thèmes travaillés", reviewedTopics.length, "Compétences avec réponses") +
+            metricCard("Réflexions menées", totalReflections, "Questions ouvertes explorées") +
+            metricCard("Défis créatifs", totalCreative, "Activités sans note") +
           '</div>',
           '  <h3 class="mt-4">Évolution des résultats</h3>',
           '  <p class="small muted">Score de premier essai sur les sept dernières séances.</p>',
@@ -3891,6 +4095,13 @@
           render();
         } else if (action === "test-voice") {
           speakFrench("Bonjour ! La synthèse vocale française fonctionne bien.", true);
+        } else if (action === "finish-reflection") {
+          const s = state.session;
+          if (!s || s.answered || !s.current || (s.current.inputType !== "reflection" && s.current.inputType !== "open_activity")) return;
+          s.answered = true; s.feedbackShown = true; s.isCorrect = null;
+          if (!Array.isArray(s.results)) s.results = [];
+          s.results.push({ subject:s.current.subject, subtopic:s.current.subtopic, firstTry:null, reflection:s.current.inputType === "reflection", openActivity:s.current.inputType === "open_activity" });
+          render();
         } else if (action === "choose-option") {
           submitAnswer(target.getAttribute("data-value"));
         } else if (action === "numpad-key") {

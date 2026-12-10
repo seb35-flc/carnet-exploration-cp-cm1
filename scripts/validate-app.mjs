@@ -563,6 +563,7 @@ assert.match(factById.get("ff-cm1-s-12").text, /très grande diversité/);
 assert.match(factById.get("ff-cm1-s-9").text, /année bissextile/);
 const editorialByIdPhase6 = new Map(editorialBank.map((item) => [item.id, item]));
 assert.match(editorialByIdPhase6.get("cp-sci-9").explanation, /branchies/);
+assert.equal(editorialByIdPhase6.get("cp-sci-10").answer, "De l'herbe et du foin");
 assert.match(editorialByIdPhase6.get("cp-sci-13").explanation, /réduit le risque/);
 assert.match(editorialByIdPhase6.get("cp-sci-4").prompt, /refroidit suffisamment/);
 assert.match(editorialByIdPhase6.get("cp-sci-21").explanation, /moins dense/);

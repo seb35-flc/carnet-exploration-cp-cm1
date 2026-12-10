@@ -379,6 +379,40 @@
     .numpad-key:hover:not(:disabled) { background: var(--bg-subtle); }
     .numpad-key:active:not(:disabled) { transform: scale(0.97); }
 
+
+    /* Exercise view: keep answer feedback and the next action on the same screen. */
+    #main-content:has(.exercise-card) {
+      height: calc(100dvh - 76px);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    .exercise-card {
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: clamp(10px, 2vh, 18px);
+    }
+    .exercise-card .question-text { line-height: 1.2; }
+    .exercise-card .options-grid { gap: 7px; }
+    .exercise-card .option-btn {
+      min-height: clamp(42px, 6.5vh, 58px);
+      padding: clamp(7px, 1.2vh, 12px);
+    }
+    .exercise-card .feedback-box {
+      margin-top: 6px;
+      padding: clamp(8px, 1.4vh, 12px);
+    }
+    .exercise-card .feedback-box p { margin-top: 5px !important; }
+    .exercise-card .funfact-box { display: none; }
+    @media (max-height: 700px) {
+      .exercise-card .question-text { font-size: 16px !important; }
+      .exercise-card .cp-mode .option-btn { min-height: 42px; }
+      .exercise-card .context-quote { display: none; }
+    }
     .feedback-box {
       margin-top: 18px;
       padding: 16px;
@@ -2825,7 +2859,7 @@
         }
 
         return [
-          '<section class="card">',
+          '<section class="card exercise-card">',
           '  <div class="row-between">',
           '    <button type="button" class="btn" data-action="back-dashboard">← Retour</button>',
           '    <span class="small">' + escapeHtml(s.index) + ' / ' + escapeHtml(s.total) + ' · ⭐ ' + escapeHtml(s.score) + '</span>',
@@ -2910,6 +2944,7 @@
           '<p class="muted">Réglages réservés aux adultes.</p>',
           '<div class="row-between mt-3"><strong>Thème de l’application</strong><button class="btn btn-primary" data-action="toggle-dark">' + (state.darkCm1 ? "Passer au thème clair" : "Passer au thème sombre") + '</button></div>',
           '<button class="btn btn-primary mt-3" data-action="settings-parent">Ouvrir l’espace parents</button>',
+          '<button class="btn mt-3" data-action="exit-app">Quitter l’application</button>',
           '<button class="btn mt-3" data-action="go-home">Fermer les paramètres</button></section>'
         ].join("\\n");
       }
@@ -3025,6 +3060,37 @@
         root.innerHTML = renderTopbar() + "\n" + '<main id="main-content">' + mainHtml + '</main>';
       }
 
+
+      function handleAppBack() {
+        if (state.view === "home") {
+          state.view = "settings";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
+        } else if (state.view === "settings") {
+          state.view = "home";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
+        } else if (state.view === "parent") {
+          state.view = "settings";
+        } else if (state.view === "exercise") {
+          state.view = "subject";
+        } else if (state.view === "subject" || state.view === "pins" || state.view === "summary") {
+          state.view = "dashboard";
+        } else {
+          state.view = "home";
+        }
+        render();
+      }
+
+      if (window.CarnetApp && typeof window.CarnetApp.addListener === "function") {
+        window.CarnetApp.addListener("backButton", function () { handleAppBack(); });
+      }
+      window.addEventListener("popstate", function () {
+        handleAppBack();
+        window.history.pushState({ carnet: true }, "", "#carnet");
+      });
+      window.history.pushState({ carnet: true }, "", "#carnet");
+
       document.addEventListener("click", function (ev) {
         const target = ev.target.closest("[data-action]");
         if (!target) return;
@@ -3070,6 +3136,15 @@
           state.bonusMode = !state.bonusMode;
           saveState();
           render();
+        } else if (action === "exit-app") {
+          if (state.parentUnlocked && window.CarnetApp && typeof window.CarnetApp.exitApp === "function") {
+            window.CarnetApp.exitApp();
+          } else {
+            state.view = "settings";
+            state.parentUnlocked = false;
+            state.parentPinPrompt = null;
+            render();
+          }
         } else if (action === "open-settings") {
           state.view = "settings";
           state.parentUnlocked = false;

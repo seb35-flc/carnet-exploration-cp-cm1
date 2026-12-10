@@ -3231,12 +3231,7 @@
         let correct = false;
         const submitted = chosenOrNumber !== undefined ? chosenOrNumber : s.typedValue;
 
-        if (ex.inputType === "reflection") {
-          inputAreaHtml = '<div class="pin-card mt-3"><strong>Quelques pistes pour réfléchir</strong><ul class="mt-2">' +
-            (ex.perspectives || []).map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") +
-            '</ul><p class="small muted">Tu peux expliquer ton idée à voix haute ou en discuter avec un adulte.</p>' +
-            '<button class="btn btn-primary" data-action="finish-reflection" style="width:100%;">J\'ai pris le temps de réfléchir</button></div>';
-        } else if (ex.inputType === "numeric") {
+        if (ex.inputType === "numeric") {
           const userNum = parseFrNumber(submitted);
           const expectedNum = parseFrNumber(ex.answer);
           correct = !Number.isNaN(userNum) && !Number.isNaN(expectedNum) && Math.abs(userNum - expectedNum) < 0.0001;
@@ -3467,7 +3462,12 @@
         const isCp = state.activeProfile === "CP";
 
         let inputAreaHtml = "";
-        if (ex.inputType === "numeric") {
+        if (ex.inputType === "reflection") {
+          inputAreaHtml = '<div class="pin-card mt-3"><strong>Quelques pistes pour réfléchir</strong><ul class="mt-2">' +
+            (ex.perspectives || []).map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") +
+            '</ul><p class="small muted">Tu peux expliquer ton idée à voix haute ou en discuter avec un adulte.</p>' +
+            '<button class="btn btn-primary" data-action="finish-reflection" style="width:100%;">J\'ai pris le temps de réfléchir</button></div>';
+        } else if (ex.inputType === "numeric") {
           const displayVal = s.typedValue ? formatFrNumber(s.typedValue) : "—";
           const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"];
           const keysHtml = keys.map(function (k) {
@@ -3549,7 +3549,7 @@
           return found ? found.name : id;
         });
         const statsBySubject = {};
-        (s.results || []).forEach(function (result) {
+        (s.results || []).filter(function (result) { return result.firstTry !== null; }).forEach(function (result) {
           if (!statsBySubject[result.subject]) statsBySubject[result.subject] = { total: 0, firstTry: 0 };
           statsBySubject[result.subject].total += 1;
           if (result.firstTry) statsBySubject[result.subject].firstTry += 1;
@@ -3559,6 +3559,8 @@
           const stats = statsBySubject[id] || { total: 0, firstTry: 0 };
           return '<div class="small">' + escapeHtml(found ? found.name : id) + ' : ' + stats.firstTry + ' / ' + stats.total + ' du premier coup</div>';
         }).join("");
+        const evaluatedCount = (s.results || []).filter(function (result) { return result.firstTry !== null; }).length;
+        const reflectionCount = (s.results || []).filter(function (result) { return result.reflection; }).length;
         const elapsed = Math.max(0, Math.round((Date.now() - new Date(s.startedAt || Date.now()).getTime()) / 60000));
         return [
           '<section class="card">',

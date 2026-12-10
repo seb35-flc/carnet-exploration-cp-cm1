@@ -127,14 +127,32 @@ try {
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
 
+  // Repères d'accessibilité clavier et structure de page.
+  assert.equal(await page.getByRole("main").count(), 1, "La page doit exposer un repère principal.");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(".brand").evaluate((node) => node === document.activeElement),
+    true, "Le bouton d'accueil doit être accessible au clavier.");
+  assert.equal(await page.locator(".brand").evaluate((node) => getComputedStyle(node).outlineStyle !== "none"),
+    true, "Le focus clavier doit être visuellement identifiable.");
+
   // Accueil, profils et parcours CP avec validation, épingle et persistance.
   await page.getByText("Qui joue aujourd'hui ?").waitFor({ state: "visible" });
   assert.equal(await page.locator('[data-action="select-profile"]').count(), 2,
     "Les profils CP et CM1 doivent être proposés.");
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
   await page.locator(".subject-tile").first().click();
+  const progress = page.locator('.progress-wrap[role="progressbar"]').first();
+  assert.ok(Number(await progress.getAttribute("aria-valuenow")) >= 0,
+    "La progression visuelle doit aussi être annoncée aux lecteurs d'écran.");
   await page.locator(".subtopic-card").first().click();
   await inspectExercise(page);
+  const targetHeights = await page.evaluate(() => [".btn", ".option-btn", ".numpad-key"]
+    .flatMap((selector) => [...document.querySelectorAll(selector)].filter((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    }).map((node) => node.getBoundingClientRect().height));
+  assert.ok(targetHeights.length > 0 && Math.min(...targetHeights) >= 44,
+    "Les commandes visibles doivent avoir une zone tactile d'au moins 44 px.");
   await clickAction(page, "toggle-pin");
   await page.locator('[data-action="toggle-pin"].active').waitFor({ state: "visible" });
 
@@ -213,6 +231,17 @@ try {
     assert.ok(dimensions.content <= dimensions.viewport + 1,
       `Débordement horizontal à ${width}px : ${dimensions.content}px de contenu pour ${dimensions.viewport}px.`);
   }
+
+  await page.setViewportSize({ width: 720, height: 360 });
+  const landscapeDimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  assert.ok(landscapeDimensions.content <= landscapeDimensions.viewport + 1,
+    "L'affichage paysage ne doit pas provoquer de débordement horizontal.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.match(await page.locator("body").evaluate((node) => getComputedStyle(node).transitionDuration),
+    /0\.01ms|0s/, "La préférence de réduction des animations doit être respectée.");
 
   assert.deepEqual(pageErrors, [], "Aucune erreur JavaScript ne doit apparaître pendant les parcours.");
   console.log("Tests fonctionnels réussis : profils CP/CM1, parcours de tous les ateliers, correction, progression, épingles, sauvegarde, espace parents, réglages, réinitialisation et affichage compact.");

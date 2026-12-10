@@ -340,6 +340,12 @@
       color: var(--warn-ink);
     }
 
+    .guided-activity { padding: 16px; }
+    .guided-step-prompt { font-size: 17px; line-height: 1.35; margin: 14px 0; }
+    .guided-scale-wrap { padding: 12px; background: var(--bg-subtle); border-radius: var(--radius-md); }
+    .guided-range { width: 100%; min-height: 44px; accent-color: var(--accent-civisme); cursor: pointer; }
+    .guided-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
+    .guided-actions .btn { flex: 1 1 150px; }
     .num-display-box {
       display: flex;
       align-items: center;
@@ -3097,16 +3103,39 @@
 
         if (subObj.mode === "reflection" || subObj.mode === "open_activity") {
           const openBank = subObj.mode === "reflection" ? REFLECTION_BANK : CREATIVE_BANK;
-          const candidates = openBank.filter(function (item) { return item.profile === profile && item.subtopic === subObj.id; });
           const prefix = subObj.mode === "reflection" ? "reflection:" : "open:";
-          const chosen = selectUniqueCandidate(candidates, function (item) { return prefix + item.id; }, sessionSignatures, state.seenSignatures);
+          const signatureOf = function (item) { return prefix + item.id; };
+          let candidates = openBank.filter(function (item) { return item.profile === profile && item.subtopic === subObj.id; });
+          let chosen = selectUniqueCandidate(candidates, signatureOf, sessionSignatures, state.seenSignatures);
+          // Si un sous-thème ouvert est court, compléter avec les autres activités du même domaine.
+          if (!chosen) {
+            candidates = openBank.filter(function (item) { return item.profile === profile && item.subject === subjObj.id; });
+            chosen = selectUniqueCandidate(candidates, signatureOf, sessionSignatures, state.seenSignatures);
+          }
+          // Dernier recours : proposer une activité du même profil plutôt que raccourcir la séance.
+          if (!chosen) {
+            candidates = openBank.filter(function (item) { return item.profile === profile; });
+            chosen = selectUniqueCandidate(candidates, signatureOf, sessionSignatures, state.seenSignatures);
+          }
           if (!chosen) return null;
-          return Object.assign({}, chosen, { signature: prefix + chosen.id, inputType: subObj.mode === "reflection" ? "reflection" : "open_activity" });
+          const guidedSteps = [{
+            type: "scale",
+            prompt: subObj.mode === "reflection" ? "Quelle est ta première impression ?" : "À quel point cette idée te plaît-elle ?",
+            lowLabel: subObj.mode === "reflection" ? "Pas du tout d’accord" : "Un peu",
+            highLabel: subObj.mode === "reflection" ? "Tout à fait d’accord" : "Beaucoup"
+          }].concat((chosen.perspectives || []).map(function (question) {
+            return { type: "discussion", prompt: question };
+          }));
+          return Object.assign({}, chosen, {
+            signature: signatureOf(chosen),
+            inputType: subObj.mode === "reflection" ? "reflection" : "open_activity",
+            guidedSteps: guidedSteps
+          });
         }
 
         if (subObj.mode.indexOf("proc_") === 0) {
           const candidates = [];
-          for (let attempt = 0; attempt < 60; attempt++) {
+          for (let attempt = 0; attempt < 500; attempt++) {
             const ex = generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus, sessionUsedFacts);
             if (sessionSignatures.indexOf(getExerciseSignature(ex)) === -1) candidates.push(ex);
           }
@@ -3132,6 +3161,11 @@
             return item.profile === profile && item.subject === subjObj.id;
           });
           chosen = selectUniqueCandidate(subjectPool, signatureOf, sessionSignatures, state.seenSignatures);
+        }
+        // Un petit sous-thème ne doit pas bloquer : élargir au niveau du profil en gardant la matière affichée dans chaque question.
+        if (!chosen) {
+          const profilePool = EDITORIAL_BANK.filter(function (item) { return item.profile === profile; });
+          chosen = selectUniqueCandidate(profilePool, signatureOf, sessionSignatures, state.seenSignatures);
         }
         if (!chosen) return null;
 
@@ -3568,10 +3602,24 @@
 
         let inputAreaHtml = "";
         if (ex.inputType === "reflection" || ex.inputType === "open_activity") {
-          inputAreaHtml = '<div class="pin-card mt-3"><strong>Quelques pistes pour réfléchir ou créer</strong><ul class="mt-2">' +
-            (ex.perspectives || []).map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") +
-            '</ul><p class="small muted">Tu peux expliquer ton idée à voix haute ou en discuter avec un adulte.</p>' +
-            '<button class="btn btn-primary" data-action="finish-reflection" style="width:100%;">J\'ai terminé cette activité</button></div>';
+          const guidedSteps = ex.guidedSteps || (ex.perspectives || []).map(function (prompt) { return { type: "discussion", prompt: prompt }; });
+          const stepIndex = Math.min(Number(s.guidedStepIndex) || 0, Math.max(0, guidedSteps.length - 1));
+          const step = guidedSteps[stepIndex] || { type: "discussion", prompt: ex.prompt };
+          const progress = guidedSteps.length ? (stepIndex + 1) + " / " + guidedSteps.length : "1 / 1";
+          const adultHelpHtml = s.guidedAdultHelp
+            ? '<div class="feedback-box mt-2"><strong>Quelques questions à poser ensemble</strong><ul><li>Peux-tu expliquer ce qui te fait penser cela ?</li><li>Peux-tu imaginer un exemple différent ?</li><li>Est-ce qu’un autre point de vue pourrait aussi se défendre ?</li></ul><p class="small">L’adulte accompagne la discussion : il n’a pas besoin de donner la réponse.</p></div>'
+            : '';
+          let stepControlHtml = '';
+          if (step.type === "scale") {
+            const scaleValue = Number.isFinite(Number(s.guidedScale)) ? Number(s.guidedScale) : 2;
+            stepControlHtml = '<div class="guided-scale-wrap"><div class="row-between"><span class="small">' + escapeHtml(step.lowLabel || "Pas du tout") + '</span><strong data-role="guided-scale-value">' + (scaleValue + 1) + ' / 5</strong><span class="small">' + escapeHtml(step.highLabel || "Tout à fait") + '</span></div><input class="guided-range" type="range" min="0" max="4" step="1" value="' + scaleValue + '" data-action="guided-scale" aria-label="Déplacer le curseur pour exprimer ton avis"><p class="small muted">Il n’y a pas de bonne ou de mauvaise position. Tu peux changer d’avis.</p></div>';
+          } else {
+            stepControlHtml = '<p class="small muted">Prends quelques secondes pour réfléchir. Tu peux donner un exemple, raconter une situation ou simplement expliquer ton idée.</p>';
+          }
+          const nextButton = stepIndex >= guidedSteps.length - 1
+            ? '<button class="btn btn-primary" data-action="finish-reflection" style="flex:1;">Terminer l’activité</button>'
+            : '<button class="btn btn-primary" data-action="guided-next" style="flex:1;">Question suivante →</button>';
+          inputAreaHtml = '<div class="pin-card mt-3 guided-activity"><div class="row-between"><strong>Étape ' + progress + '</strong><span class="badge badge-leitner">' + (ex.inputType === "reflection" ? "Je réfléchis" : "Je crée") + '</span></div><div class="progress-wrap"><div class="progress-bar" style="width:' + Math.round((stepIndex + 1) / Math.max(1, guidedSteps.length) * 100) + '%"></div></div><h3 class="guided-step-prompt">' + escapeHtml(step.prompt) + '</h3>' + stepControlHtml + adultHelpHtml + '<div class="guided-actions"><button class="btn" data-action="guided-adult-help">' + (s.guidedAdultHelp ? "Masquer les pistes adultes" : "En discuter avec un adulte") + '</button>' + nextButton + '</div><p class="small muted">Ton avis t’appartient : l’application ne cherche pas à te dire quoi penser.</p></div>';
         } else if (ex.inputType === "numeric") {
           const displayVal = s.typedValue ? formatFrNumber(s.typedValue) : "—";
           const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"];
@@ -4030,6 +4078,16 @@
       });
       window.history.pushState({ carnet: true }, "", "#carnet");
 
+      document.addEventListener("input", function (ev) {
+        const target = ev.target;
+        if (!target || target.getAttribute("data-action") !== "guided-scale") return;
+        const s = state.session;
+        if (!s || s.answered) return;
+        s.guidedScale = Math.max(0, Math.min(4, Number(target.value) || 0));
+        const value = target.parentElement && target.parentElement.querySelector('[data-role="guided-scale-value"]');
+        if (value) value.textContent = (s.guidedScale + 1) + " / 5";
+      });
+
       document.addEventListener("click", function (ev) {
         const target = ev.target.closest("[data-action]");
         if (!target) return;
@@ -4130,6 +4188,18 @@
           render();
         } else if (action === "test-voice") {
           speakFrench("Bonjour ! La synthèse vocale française fonctionne bien.", true);
+        } else if (action === "guided-next") {
+          const s = state.session;
+          if (!s || s.answered || !s.current || (s.current.inputType !== "reflection" && s.current.inputType !== "open_activity")) return;
+          const steps = s.current.guidedSteps || s.current.perspectives || [];
+          s.guidedStepIndex = Math.min((Number(s.guidedStepIndex) || 0) + 1, Math.max(0, steps.length - 1));
+          s.guidedAdultHelp = false;
+          render();
+        } else if (action === "guided-adult-help") {
+          const s = state.session;
+          if (!s || s.answered) return;
+          s.guidedAdultHelp = !s.guidedAdultHelp;
+          render();
         } else if (action === "finish-reflection") {
           const s = state.session;
           if (!s || s.answered || !s.current || (s.current.inputType !== "reflection" && s.current.inputType !== "open_activity")) return;

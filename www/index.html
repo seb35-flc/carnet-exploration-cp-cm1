@@ -995,7 +995,7 @@
             },
             {
               id: "sciences",
-              name: "Découvrir le monde",
+              name: "Sciences · Le vivant et la matière",
               pict: "🌱",
               accentVar: "--accent-sciences",
               bgVar: "--accent-sciences-bg",
@@ -1003,7 +1003,22 @@
                 { id: "cp_vivant_corps", name: "Plantes, animaux et sens", pict: "🐞", desc: "Le vivant, les animaux, les saisons et les cinq sens.", mode: "ed_cp_vivant", bonus: false },
                 { id: "cp_matiere_temps", name: "Eau, glace, temps et espace", pict: "❄️", desc: "États de l'eau, jours, saisons et jour/nuit.", mode: "ed_cp_monde", bonus: true }
               ]
-            }
+            },
+            {
+              id:"histoire", name:"Histoire · Le temps et le passé", pict:"⏳", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg",
+              subtopics:[
+                {id:"cp_hist_temps_naturel",name:"Les rythmes naturels du temps",pict:"🌞",desc:"Jour et nuit, saisons, météo et changements observables dans la nature.",mode:"ed_cp_history",bonus:false},
+                {id:"cp_hist_representations",name:"Comment représenter le temps ?",pict:"🗓️",desc:"Calendriers, horloges, photographies et autres façons de mesurer ou raconter le temps.",mode:"ed_cp_history",bonus:false},
+                {id:"cp_hist_chronologie",name:"Situer des événements dans le temps",pict:"⏳",desc:"Avant, après, en même temps ; remettre des événements vécus dans l'ordre.",mode:"ed_cp_history",bonus:false}
+              ]
+            },
+            {
+              id:"geographie", name:"Géographie · L'espace autour de nous", pict:"🌍", accentVar:"--accent-sciences", bgVar:"--accent-sciences-bg",
+              subtopics:[
+                {id:"cp_geo_ecole",name:"Autour de l'école",pict:"🏫",desc:"Se repérer dans l'école et le quartier, suivre un trajet et lire un plan simple.",mode:"ed_cp_geography",bonus:false},
+                {id:"cp_geo_monde",name:"Des représentations du monde",pict:"🌐",desc:"Découvrir le globe, les cartes, les continents et les océans.",mode:"ed_cp_geography",bonus:false}
+              ]
+            },
           ]
         },
         CM1: {
@@ -1049,6 +1064,45 @@
                 { id: "cm1_matiere_energie", name: "Matière, énergie et objets techniques", pict: "⚡", desc: "Conducteurs, circuits, mélanges, changements d'état et énergies.", mode: "ed_cm1_sciences_2", bonus: true }
               ]
             },
+            { id:"histoire", name:"Histoire · Du Moyen Âge à la Révolution", pict:"🏛️", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg", subtopics:[
+              {id:"cm1_hist_moyen_age",name:"La vie quotidienne au Moyen Âge",pict:"🏰",desc:"Seigneuries, châteaux, paysans, villes, métiers et rôle de l'Église aux XIe-XIIIe siècles.",mode:"ed_history",bonus:false},
+              {id:"cm1_hist_monarchie",name:"La monarchie en France (XVIe-XVIIe siècles)",pict:"👑",desc:"Rois, pouvoir royal, Renaissance, François Ier, Henri IV et Louis XIV.",mode:"ed_history",bonus:false},
+              {id:"cm1_hist_explorations",name:"Explorations et conquêtes européennes",pict:"⛵",desc:"Voyages des XVe-XVIIe siècles, navigation, échanges et conséquences des conquêtes.",mode:"ed_history",bonus:false},
+              {id:"cm1_hist_1789",name:"1789, une année révolutionnaire",pict:"📜",desc:"États généraux, prise de la Bastille, fin des privilèges et Déclaration des droits.",mode:"ed_history",bonus:true}
+            ]},
+            { id:"geographie", name:"Géographie · Les modes de vie dans le monde", pict:"🌍", accentVar:"--accent-sciences", bgVar:"--accent-sciences-bg", subtopics:[
+              {id:"cm1_geo_nourrir",name:"Se nourrir dans le monde",pict:"🥕",desc:"Pratiques alimentaires, origine des aliments, produits agricoles et produits transformés.",mode:"ed_geography",bonus:false},
+              {id:"cm1_geo_inegalites",name:"Les inégalités dans le monde",pict:"💧",desc:"Accès inégal à l'eau, à la santé et à l'éducation ; repères sur les grandes régions du monde.",mode:"ed_geography",bonus:false},
+              {id:"cm1_geo_deplacements",name:"Se déplacer dans le monde",pict:"🚆",desc:"Modes de transport, infrastructures et déplacements à différentes échelles.",mode:"ed_geography",bonus:false},
+              {id:"cm1_geo_internet",name:"Communiquer avec Internet",pict:"🌐",desc:"Réseaux, câbles sous-marins, satellites, 5G et inégalités d'accès au numérique.",mode:"ed_geography",bonus:true}
+            ]},
+            { id:"philosophie", name:"Philosophie · Les petits penseurs", pict:"💭", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg", subtopics:[
+              {id:"cm1_philo_grandes_questions",name:"Les grandes questions",pict:"❓",desc:"Amitié, liberté, vérité, bonheur, courage, justice et identité. Pas de réponse unique.",mode:"reflection",bonus:false},
+              {id:"cm1_philo_debats",name:"Débattre et changer d'avis",pict:"🗣️",desc:"Donner une raison, écouter un autre point de vue et construire un contre-argument.",mode:"reflection",bonus:true}
+            ]},
+            { id:"logique", name:"Logique · Enquêtes et énigmes", pict:"🧩", accentVar:"--accent-maths", bgVar:"--accent-maths-bg", subtopics:[
+              {id:"cm1_logique_deductions",name:"Déductions et indices",pict:"🔍",desc:"Croiser plusieurs indices, éliminer les possibilités et expliquer son raisonnement.",mode:"ed_logic",bonus:false},
+              {id:"cm1_logique_sequences",name:"Suites et stratégies",pict:"🔢",desc:"Suites logiques, intrus, classements et problèmes à plusieurs étapes.",mode:"ed_logic",bonus:true}
+            ]},
+            { id:"creativite", name:"Créativité · Inventer et imaginer", pict:"🎨", accentVar:"--accent-francais", bgVar:"--accent-francais-bg", subtopics:[
+              {id:"cm1_crea_imagination",name:"Histoires et inventions",pict:"💡",desc:"Imaginer plusieurs solutions, inventer des objets et construire des récits originaux.",mode:"open_activity",bonus:false}
+            ]},
+            { id:"medias", name:"Esprit critique · Médias et numérique", pict:"📰", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg", subtopics:[
+              {id:"cm1_medias_infos",name:"Info, intox et sources",pict:"🕵️",desc:"Vérifier une information, identifier une source et distinguer fait, opinion et rumeur.",mode:"ed_media",bonus:false},
+              {id:"cm1_medias_pub_ia",name:"Publicité, images et IA",pict:"🤖",desc:"Comprendre les intentions d'une publicité, les images retouchées et les limites de l'IA.",mode:"ed_media",bonus:true}
+            ]},
+            { id:"relations", name:"Émotions · Vivre avec les autres", pict:"❤️", accentVar:"--accent-francais", bgVar:"--accent-francais-bg", subtopics:[
+              {id:"cm1_emotions",name:"Reconnaître et exprimer ses émotions",pict:"😊",desc:"Mettre des mots sur ses émotions et trouver des façons adaptées de les exprimer.",mode:"ed_emotions",bonus:false},
+              {id:"cm1_relations",name:"Écoute, entraide et désaccords",pict:"🤝",desc:"Comprendre le point de vue d'autrui, coopérer et résoudre un conflit sans violence.",mode:"ed_emotions",bonus:false}
+            ]},
+            { id:"sciences_quotidien", name:"Sciences du quotidien", pict:"🧪", accentVar:"--accent-sciences", bgVar:"--accent-sciences-bg", subtopics:[
+              {id:"cm1_science_experiences",name:"Observer et expérimenter",pict:"🔬",desc:"Formuler une hypothèse, prévoir un résultat, observer et tirer une conclusion.",mode:"ed_everyday_science",bonus:false},
+              {id:"cm1_science_maison",name:"Les sciences autour de nous",pict:"🏠",desc:"Lumière, sons, air, eau, cuisine, énergie et objets du quotidien.",mode:"ed_everyday_science",bonus:true}
+            ]},
+            { id:"culture", name:"Culture générale · Curiosités", pict:"✨", accentVar:"--accent-sciences", bgVar:"--accent-sciences-bg", subtopics:[
+              {id:"cm1_culture_inventions",name:"Grandes inventions et découvertes",pict:"🚀",desc:"Personnages, inventions, explorations, arts et découvertes qui ont changé le monde.",mode:"ed_culture",bonus:false},
+              {id:"cm1_culture_monde",name:"Cultures et merveilles du monde",pict:"🗺️",desc:"Monuments, œuvres, langues, traditions et diversité des cultures.",mode:"ed_culture",bonus:true}
+            ]},
             {
               id: "citoyennete",
               name: "Esprit critique & Citoyenneté",
@@ -1120,7 +1174,84 @@
         { id: "cm1-sci-21", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", bonus: false, prompt: "Quelle technique permet de séparer du sable mélangé à de l'eau ?", context: "Séparation des mélanges", options: ["La filtration (avec un filtre)", "L'aimantation", "La congélation rapide", "Le soufflage"], answer: "La filtration (avec un filtre)", explanation: "Le filtre retient les grains de sable, mais laisse passer l'eau. Il ne permet pas de retenir le sel dissous dans l'eau." },
         { id: "cm1-sci-22", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", bonus: false, prompt: "Quel instrument mesure la température d'un liquide ou de l'air ?", context: "Mesures physiques", options: ["Un thermomètre", "Une balance", "Un chronomètre", "Une boussole"], answer: "Un thermomètre", explanation: "Le thermomètre mesure la température, exprimée en degrés Celsius (°C) en France." },
         { id: "cm1-sci-23", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", bonus: true, prompt: "Pourquoi les lignes à haute tension utilisent-elles des câbles métalliques portés par des isolateurs en verre ou céramique ?", context: "Défi technologie (+1)", options: ["Le métal conduit le courant et l'isolateur empêche le courant de fuir vers le pylône", "Le verre produit l'électricité", "Le métal bloque tout courant", "Pour décorer le paysage"], answer: "Le métal conduit le courant et l'isolateur empêche le courant de fuir vers le pylône", explanation: "On associe un conducteur (métal) pour transporter le courant et un isolant (verre/céramique) pour la sécurité." },
-        { id: "cm1-sci-24", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", bonus: false, prompt: "Dans une bicyclette, quel élément transmet le mouvement du pédalier à la roue arrière ?", context: "Objets techniques et transmission", options: ["La chaîne et les pignons", "Le guidon", "La sonnette", "Le catadioptre"], answer: "La chaîne et les pignons", explanation: "La chaîne relie le plateau du pédalier au pignon de la roue arrière pour entraîner la roue." }
+        { id: "cm1-sci-24", profile: "CM1", subject: "sciences", subtopic: "cm1_matiere_energie", bonus: false, prompt: "Dans une bicyclette, quel élément transmet le mouvement du pédalier à la roue arrière ?", context: "Objets techniques et transmission", options: ["La chaîne et les pignons", "Le guidon", "La sonnette", "Le catadioptre"], answer: "La chaîne et les pignons", explanation: "La chaîne relie le plateau du pédalier au pignon de la roue arrière pour entraîner la roue." },
+        // Programme officiel CM1 2026-2027 et repères CP 2026-2027.
+        {"id":"hist26-01","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_moyen_age","bonus":false,"prompt":"Au Moyen Âge, une seigneurie est…","spokenPrompt":"Au Moyen Âge, une seigneurie est…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["un territoire dominé par un seigneur","une école pour les chevaliers","un marché réservé aux rois","un bateau de commerce"],"answer":"un territoire dominé par un seigneur","explanation":"Une seigneurie est un territoire sur lequel un seigneur exerce son autorité."},
+        {"id":"hist26-02","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_moyen_age","bonus":false,"prompt":"À quoi sert notamment un château fort ?","spokenPrompt":"À quoi sert notamment un château fort ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["à protéger le territoire et à montrer le pouvoir du seigneur","à fabriquer des trains","à produire de l'électricité","à accueillir des avions"],"answer":"à protéger le territoire et à montrer le pouvoir du seigneur","explanation":"Le château est un lieu de défense, de vie et un symbole de puissance."},
+        {"id":"hist26-03","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_moyen_age","bonus":false,"prompt":"Quel travail occupe une grande partie de l'année des paysans médiévaux ?","spokenPrompt":"Quel travail occupe une grande partie de l'année des paysans médiévaux ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["les travaux agricoles selon les saisons","la conduite des locomotives","la fabrication d'ordinateurs","la navigation spatiale"],"answer":"les travaux agricoles selon les saisons","explanation":"Les semailles, les récoltes et l'élevage rythment l'année paysanne."},
+        {"id":"hist26-04","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_moyen_age","bonus":false,"prompt":"Au Moyen Âge, les marchés et les foires servent surtout à…","spokenPrompt":"Au Moyen Âge, les marchés et les foires servent surtout à…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["échanger des produits et vendre des marchandises","élire le roi","construire des châteaux","mesurer les saisons"],"answer":"échanger des produits et vendre des marchandises","explanation":"Les marchés et les foires sont des lieux importants de commerce."},
+        {"id":"hist26-05","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_monarchie","bonus":false,"prompt":"Quel roi de France est associé à la Renaissance et au château de Chambord ?","spokenPrompt":"Quel roi de France est associé à la Renaissance et au château de Chambord ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["François Ier","Louis XIV","Henri IV","Charlemagne"],"answer":"François Ier","explanation":"François Ier règne au XVIe siècle et soutient les arts de la Renaissance."},
+        {"id":"hist26-06","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_monarchie","bonus":false,"prompt":"Quel roi est surnommé le Roi-Soleil ?","spokenPrompt":"Quel roi est surnommé le Roi-Soleil ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["Louis XIV","François Ier","Henri IV","Louis XVI"],"answer":"Louis XIV","explanation":"Louis XIV règne au XVIIe siècle et fait de Versailles le centre du pouvoir royal."},
+        {"id":"hist26-07","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_monarchie","bonus":false,"prompt":"Quel grand château devient le centre du pouvoir de Louis XIV ?","spokenPrompt":"Quel grand château devient le centre du pouvoir de Louis XIV ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["Versailles","Chambord","Carcassonne","Le Mont-Saint-Michel"],"answer":"Versailles","explanation":"Louis XIV installe sa cour et son gouvernement à Versailles."},
+        {"id":"hist26-08","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_monarchie","bonus":false,"prompt":"Sous la monarchie, qui détient le pouvoir royal ?","spokenPrompt":"Sous la monarchie, qui détient le pouvoir royal ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["le roi ou la reine","les maires de chaque village","les marchands réunis","les habitants élus au suffrage universel"],"answer":"le roi ou la reine","explanation":"Dans une monarchie, le pouvoir est exercé par un monarque."},
+        {"id":"hist26-09","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_explorations","bonus":false,"prompt":"Quel instrument aide les navigateurs à repérer le nord ?","spokenPrompt":"Quel instrument aide les navigateurs à repérer le nord ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["la boussole","le thermomètre","le microscope","le sablier"],"answer":"la boussole","explanation":"La boussole indique une direction grâce à son aiguille aimantée."},
+        {"id":"hist26-10","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_explorations","bonus":false,"prompt":"Pourquoi les Européens entreprennent-ils de longs voyages maritimes aux XVe-XVIIe siècles ?","spokenPrompt":"Pourquoi les Européens entreprennent-ils de longs voyages maritimes aux XVe-XVIIe siècles ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["pour explorer, commercer et conquérir des territoires","pour construire des chemins de fer","pour observer les satellites","pour inventer l'imprimerie"],"answer":"pour explorer, commercer et conquérir des territoires","explanation":"Ces voyages répondent à des objectifs commerciaux et politiques, et entraînent aussi des conquêtes."},
+        {"id":"hist26-11","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_explorations","bonus":false,"prompt":"Quel changement facilite la diffusion des livres et des idées en Europe à partir du XVe siècle ?","spokenPrompt":"Quel changement facilite la diffusion des livres et des idées en Europe à partir du XVe siècle ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["l'imprimerie à caractères mobiles","la télévision","Internet","le téléphone portable"],"answer":"l'imprimerie à caractères mobiles","explanation":"L'imprimerie permet de reproduire des textes en plus grand nombre."},
+        {"id":"hist26-12","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_explorations","bonus":false,"prompt":"Les conquêtes européennes ont notamment entraîné…","spokenPrompt":"Les conquêtes européennes ont notamment entraîné…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["des violences, des bouleversements et des résistances pour les peuples conquis","la disparition de tous les échanges","une égalité immédiate entre les peuples","la fin des voyages en mer"],"answer":"des violences, des bouleversements et des résistances pour les peuples conquis","explanation":"Il faut étudier les conséquences des conquêtes du point de vue des populations concernées."},
+        {"id":"hist26-13","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_1789","bonus":false,"prompt":"En 1789, le roi convoque une assemblée appelée…","spokenPrompt":"En 1789, le roi convoque une assemblée appelée…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["les États généraux","le Parlement européen","le conseil municipal","l'Assemblée nationale de 1958"],"answer":"les États généraux","explanation":"Les États généraux se réunissent en 1789 dans un contexte de crise du royaume."},
+        {"id":"hist26-14","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_1789","bonus":false,"prompt":"Que symbolise la prise de la Bastille, le 14 juillet 1789 ?","spokenPrompt":"Que symbolise la prise de la Bastille, le 14 juillet 1789 ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["un événement majeur de la Révolution et la contestation de l'autorité royale","la fin de la Première Guerre mondiale","le couronnement de Louis XIV","la création de l'Union européenne"],"answer":"un événement majeur de la Révolution et la contestation de l'autorité royale","explanation":"La prise de la Bastille devient un symbole fort de la Révolution française."},
+        {"id":"hist26-15","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_1789","bonus":false,"prompt":"Quel texte affirme des droits et des libertés en août 1789 ?","spokenPrompt":"Quel texte affirme des droits et des libertés en août 1789 ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["La Déclaration des droits de l'homme et du citoyen","Le Code de la route","La Constitution de 1958","Le traité de Rome"],"answer":"La Déclaration des droits de l'homme et du citoyen","explanation":"Ce texte affirme notamment la liberté et l'égalité en droits."},
+        {"id":"hist26-16","profile":"CM1","subject":"histoire","subtopic":"cm1_hist_1789","bonus":false,"prompt":"La nuit du 4 août 1789 est associée à…","spokenPrompt":"La nuit du 4 août 1789 est associée à…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["l'abolition des privilèges","la construction du château de Versailles","la découverte de l'Amérique","la proclamation du Premier Empire"],"answer":"l'abolition des privilèges","explanation":"Les privilèges liés à l'Ancien Régime sont abolis pendant la Révolution."},
+        {"id":"geo26-01","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_nourrir","bonus":false,"prompt":"Un produit agricole est…","spokenPrompt":"Un produit agricole est…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["un produit issu de l'agriculture ou de l'élevage","un objet fabriqué uniquement en usine","un moyen de transport","un réseau informatique"],"answer":"un produit issu de l'agriculture ou de l'élevage","explanation":"Les céréales, les fruits, le lait ou les œufs sont des produits agricoles."},
+        {"id":"geo26-02","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_nourrir","bonus":false,"prompt":"La farine utilisée pour fabriquer du pain provient principalement…","spokenPrompt":"La farine utilisée pour fabriquer du pain provient principalement…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["des grains de céréales moulus","du lait séché","du poisson broyé","du bois"],"answer":"des grains de céréales moulus","explanation":"Le blé est récolté puis transformé en farine."},
+        {"id":"geo26-03","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_nourrir","bonus":false,"prompt":"Quelle proposition décrit une chaîne de production alimentaire ?","spokenPrompt":"Quelle proposition décrit une chaîne de production alimentaire ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["blé, farine, pâte, pain","pain, sable, métal, vélo","eau, pétrole, ordinateur, papier","lait, pierre, verre, tissu"],"answer":"blé, farine, pâte, pain","explanation":"Un aliment transformé passe par plusieurs étapes entre la matière première et le produit consommé."},
+        {"id":"geo26-04","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_nourrir","bonus":false,"prompt":"Pourquoi les habitudes alimentaires diffèrent-elles selon les régions du monde ?","spokenPrompt":"Pourquoi les habitudes alimentaires diffèrent-elles selon les régions du monde ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["elles dépendent du climat, des ressources, des cultures et des revenus","tout le monde mange les mêmes aliments","les aliments poussent partout pareil","les transports n'existent pas"],"answer":"elles dépendent du climat, des ressources, des cultures et des revenus","explanation":"Les pratiques alimentaires sont diverses et liées à plusieurs facteurs."},
+        {"id":"geo26-05","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_inegalites","bonus":false,"prompt":"Une inégalité d'accès à l'eau potable signifie que…","spokenPrompt":"Une inégalité d'accès à l'eau potable signifie que…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["certaines populations ont plus de difficultés que d'autres à obtenir une eau sûre","tous les habitants ont exactement la même quantité d'eau","l'eau potable n'existe nulle part","seules les villes utilisent de l'eau"],"answer":"certaines populations ont plus de difficultés que d'autres à obtenir une eau sûre","explanation":"L'accès à l'eau potable varie selon les territoires et les équipements."},
+        {"id":"geo26-06","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_inegalites","bonus":false,"prompt":"Quel exemple montre une inégalité d'accès à l'éducation ?","spokenPrompt":"Quel exemple montre une inégalité d'accès à l'éducation ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["des enfants ne peuvent pas aller régulièrement à l'école faute d'établissement proche","tous les enfants disposent d'une école accessible","chaque enfant possède un cartable","une école possède une bibliothèque"],"answer":"des enfants ne peuvent pas aller régulièrement à l'école faute d'établissement proche","explanation":"La distance, les moyens disponibles et les conditions de vie peuvent limiter l'accès à l'école."},
+        {"id":"geo26-07","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_inegalites","bonus":false,"prompt":"Pour comparer l'accès aux soins dans plusieurs pays, il faut…","spokenPrompt":"Pour comparer l'accès aux soins dans plusieurs pays, il faut…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["chercher des données comparables et situer les pays","se fier uniquement à une rumeur","juger un pays à son drapeau","supposer que tous les territoires sont identiques"],"answer":"chercher des données comparables et situer les pays","explanation":"Les géographes utilisent des cartes et des données pour décrire les inégalités."},
+        {"id":"geo26-08","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_inegalites","bonus":false,"prompt":"Les inégalités peuvent-elles exister à l'intérieur d'un même pays ?","spokenPrompt":"Les inégalités peuvent-elles exister à l'intérieur d'un même pays ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["Oui, entre régions, villes et campagnes","Non, jamais","Seulement entre continents","Uniquement dans le passé"],"answer":"Oui, entre régions, villes et campagnes","explanation":"Les conditions de vie et l'accès aux services peuvent varier à l'intérieur d'un pays."},
+        {"id":"geo26-09","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_deplacements","bonus":false,"prompt":"Quel équipement est associé au transport ferroviaire ?","spokenPrompt":"Quel équipement est associé au transport ferroviaire ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["une gare","un port","un aéroport","une station-service"],"answer":"une gare","explanation":"Les trains circulent sur des voies ferrées et desservent des gares."},
+        {"id":"geo26-10","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_deplacements","bonus":false,"prompt":"Quel mode de transport est adapté pour traverser un océan avec des marchandises ?","spokenPrompt":"Quel mode de transport est adapté pour traverser un océan avec des marchandises ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["un bateau","un vélo","un tramway","une trottinette"],"answer":"un bateau","explanation":"Les navires transportent de grandes quantités de marchandises entre les ports."},
+        {"id":"geo26-11","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_deplacements","bonus":false,"prompt":"Pourquoi construit-on des routes, des voies ferrées et des pistes cyclables ?","spokenPrompt":"Pourquoi construit-on des routes, des voies ferrées et des pistes cyclables ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["pour organiser et faciliter différents déplacements","pour empêcher les habitants de bouger","pour remplacer les logements","pour modifier les saisons"],"answer":"pour organiser et faciliter différents déplacements","explanation":"Les infrastructures permettent différents modes de déplacement."},
+        {"id":"geo26-12","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_deplacements","bonus":false,"prompt":"Pour un trajet court en ville, quel déplacement peut limiter la pollution ?","spokenPrompt":"Pour un trajet court en ville, quel déplacement peut limiter la pollution ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["marcher ou utiliser un vélo si le trajet le permet","prendre systématiquement un avion","utiliser une voiture seul pour quelques mètres","faire tourner un moteur sans avancer"],"answer":"marcher ou utiliser un vélo si le trajet le permet","explanation":"Le choix du mode de transport dépend de la distance, de la sécurité et des possibilités."},
+        {"id":"geo26-13","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_internet","bonus":false,"prompt":"Une grande partie des échanges de données entre continents passe par…","spokenPrompt":"Une grande partie des échanges de données entre continents passe par…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["des câbles sous-marins","des tuyaux d'eau potable","des rails de chemin de fer","des routes de montagne"],"answer":"des câbles sous-marins","explanation":"Des câbles posés au fond des océans relient les réseaux des différents continents."},
+        {"id":"geo26-14","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_internet","bonus":false,"prompt":"À quoi servent les satellites dans les communications ?","spokenPrompt":"À quoi servent les satellites dans les communications ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["à transmettre des signaux sur de grandes distances","à remplacer tous les câbles","à produire de l'eau potable","à stocker les aliments"],"answer":"à transmettre des signaux sur de grandes distances","explanation":"Les satellites participent à certaines communications, notamment dans les zones éloignées."},
+        {"id":"geo26-15","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_internet","bonus":false,"prompt":"L'accès à Internet est-il identique partout dans le monde ?","spokenPrompt":"L'accès à Internet est-il identique partout dans le monde ?","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["Non, il varie selon les territoires et les équipements","Oui, chacun a exactement le même accès","Internet fonctionne uniquement dans les capitales","Aucun pays n'a de connexion"],"answer":"Non, il varie selon les territoires et les équipements","explanation":"Les réseaux et les équipements ne sont pas répartis de manière égale."},
+        {"id":"geo26-16","profile":"CM1","subject":"geographie","subtopic":"cm1_geo_internet","bonus":false,"prompt":"La 5G est…","spokenPrompt":"La 5G est…","context":"Lis la situation et appuie-toi sur les connaissances du programme de CM1.","options":["une technologie de réseau mobile","un type de câble sous-marin uniquement","un satellite naturel","un moyen de transport"],"answer":"une technologie de réseau mobile","explanation":"La 5G est une génération de réseau mobile qui permet des échanges de données."},
+        {"id":"cp26-01","profile":"CP","subject":"histoire","subtopic":"cp_hist_temps_naturel","bonus":false,"prompt":"Quel phénomène naturel explique l'alternance du jour et de la nuit ?","spokenPrompt":"Quel phénomène naturel explique l'alternance du jour et de la nuit ?","context":"Observe les repères et découvre le monde.","options":["la rotation de la Terre","la pluie","les marées","les saisons"],"answer":"la rotation de la Terre","explanation":"La Terre tourne sur elle-même : une partie est éclairée tandis que l'autre est dans la nuit."},
+        {"id":"cp26-02","profile":"CP","subject":"histoire","subtopic":"cp_hist_temps_naturel","bonus":false,"prompt":"Quelle saison vient après l'hiver ?","spokenPrompt":"Quelle saison vient après l'hiver ?","context":"Observe les repères et découvre le monde.","options":["le printemps","l'automne","l'été","l'hiver"],"answer":"le printemps","explanation":"Dans l'ordre habituel des saisons, le printemps suit l'hiver."},
+        {"id":"cp26-03","profile":"CP","subject":"histoire","subtopic":"cp_hist_temps_naturel","bonus":false,"prompt":"Quel outil permet d'observer le temps qu'il fait chaque jour ?","spokenPrompt":"Quel outil permet d'observer le temps qu'il fait chaque jour ?","context":"Observe les repères et découvre le monde.","options":["un relevé météo","une carte routière","un dictionnaire","une horloge"],"answer":"un relevé météo","explanation":"On peut noter la température, la pluie, le vent et les nuages."},
+        {"id":"cp26-04","profile":"CP","subject":"histoire","subtopic":"cp_hist_temps_naturel","bonus":false,"prompt":"Une année correspond environ au temps que met la Terre pour…","spokenPrompt":"Une année correspond environ au temps que met la Terre pour…","context":"Observe les repères et découvre le monde.","options":["faire le tour du Soleil","faire un tour sur elle-même","traverser un océan","changer de saison chaque jour"],"answer":"faire le tour du Soleil","explanation":"Une année dure environ 365 jours."},
+        {"id":"cp26-05","profile":"CP","subject":"histoire","subtopic":"cp_hist_representations","bonus":false,"prompt":"Quel outil montre les jours, les semaines et les mois ?","spokenPrompt":"Quel outil montre les jours, les semaines et les mois ?","context":"Observe les repères et découvre le monde.","options":["un calendrier","une boussole","une règle","un thermomètre"],"answer":"un calendrier","explanation":"Le calendrier permet de repérer les dates et de prévoir des événements."},
+        {"id":"cp26-06","profile":"CP","subject":"histoire","subtopic":"cp_hist_representations","bonus":false,"prompt":"Quelle horloge permet de lire l'heure avec des aiguilles ?","spokenPrompt":"Quelle horloge permet de lire l'heure avec des aiguilles ?","context":"Observe les repères et découvre le monde.","options":["une horloge à aiguilles","un planisphère","un sablier cassé","un calendrier"],"answer":"une horloge à aiguilles","explanation":"Les aiguilles indiquent les heures et les minutes."},
+        {"id":"cp26-07","profile":"CP","subject":"histoire","subtopic":"cp_hist_representations","bonus":false,"prompt":"Une vieille photographie de famille peut être…","spokenPrompt":"Une vieille photographie de famille peut être…","context":"Observe les repères et découvre le monde.","options":["une trace du passé","une prévision météo","une carte du monde","un instrument de musique"],"answer":"une trace du passé","explanation":"Les photographies aident à découvrir comment les personnes vivaient autrefois."},
+        {"id":"cp26-08","profile":"CP","subject":"histoire","subtopic":"cp_hist_representations","bonus":false,"prompt":"Quel objet mesure une durée en laissant s'écouler du sable ?","spokenPrompt":"Quel objet mesure une durée en laissant s'écouler du sable ?","context":"Observe les repères et découvre le monde.","options":["un sablier","une boussole","un globe","un calendrier"],"answer":"un sablier","explanation":"Le sable qui s'écoule permet de mesurer une durée."},
+        {"id":"cp26-09","profile":"CP","subject":"histoire","subtopic":"cp_hist_chronologie","bonus":false,"prompt":"Quel mot indique ce qui se passe avant un autre événement ?","spokenPrompt":"Quel mot indique ce qui se passe avant un autre événement ?","context":"Observe les repères et découvre le monde.","options":["auparavant","ensuite","demain","plus tard"],"answer":"auparavant","explanation":"Auparavant signifie avant, dans le temps."},
+        {"id":"cp26-10","profile":"CP","subject":"histoire","subtopic":"cp_hist_chronologie","bonus":false,"prompt":"Dans une journée, que fait-on généralement avant de se coucher ?","spokenPrompt":"Dans une journée, que fait-on généralement avant de se coucher ?","context":"Observe les repères et découvre le monde.","options":["on dîne ou on se prépare pour la nuit","on se réveille","on prend son petit-déjeuner","on part à l'école le matin"],"answer":"on dîne ou on se prépare pour la nuit","explanation":"Remettre des moments de la journée dans l'ordre aide à se repérer dans le temps."},
+        {"id":"cp26-11","profile":"CP","subject":"histoire","subtopic":"cp_hist_chronologie","bonus":false,"prompt":"Si mardi vient après lundi, quel jour vient après mardi ?","spokenPrompt":"Si mardi vient après lundi, quel jour vient après mardi ?","context":"Observe les repères et découvre le monde.","options":["mercredi","dimanche","jeudi","samedi"],"answer":"mercredi","explanation":"Les jours de la semaine se suivent dans un ordre régulier."},
+        {"id":"cp26-12","profile":"CP","subject":"histoire","subtopic":"cp_hist_chronologie","bonus":false,"prompt":"Sur une frise, les événements sont placés…","spokenPrompt":"Sur une frise, les événements sont placés…","context":"Observe les repères et découvre le monde.","options":["dans l'ordre où ils se sont produits","par ordre alphabétique","selon leur couleur","au hasard"],"answer":"dans l'ordre où ils se sont produits","explanation":"Une frise chronologique montre l'ordre des événements."},
+        {"id":"cp26-13","profile":"CP","subject":"geographie","subtopic":"cp_geo_ecole","bonus":false,"prompt":"Sur un plan de l'école, la classe est représentée…","spokenPrompt":"Sur un plan de l'école, la classe est représentée…","context":"Observe les repères et découvre le monde.","options":["par un dessin ou un symbole vu de dessus","comme une photographie de face","par une chanson","par une date"],"answer":"par un dessin ou un symbole vu de dessus","explanation":"Un plan représente un lieu vu de dessus avec des symboles."},
+        {"id":"cp26-14","profile":"CP","subject":"geographie","subtopic":"cp_geo_ecole","bonus":false,"prompt":"Quel repère peut aider à retrouver la bibliothèque de l'école ?","spokenPrompt":"Quel repère peut aider à retrouver la bibliothèque de l'école ?","context":"Observe les repères et découvre le monde.","options":["un couloir ou une salle connue","la couleur du ciel","la date de naissance","le nom d'un continent"],"answer":"un couloir ou une salle connue","explanation":"Les repères familiers aident à décrire un trajet."},
+        {"id":"cp26-15","profile":"CP","subject":"geographie","subtopic":"cp_geo_ecole","bonus":false,"prompt":"Pour expliquer un trajet de la classe à la cour, il faut…","spokenPrompt":"Pour expliquer un trajet de la classe à la cour, il faut…","context":"Observe les repères et découvre le monde.","options":["décrire les étapes dans l'ordre","raconter une histoire sans lieu","donner uniquement la météo","changer les noms des salles"],"answer":"décrire les étapes dans l'ordre","explanation":"Décrire un itinéraire consiste à donner les étapes et les repères utiles."},
+        {"id":"cp26-16","profile":"CP","subject":"geographie","subtopic":"cp_geo_ecole","bonus":false,"prompt":"Sur un plan simple, une flèche peut indiquer…","spokenPrompt":"Sur un plan simple, une flèche peut indiquer…","context":"Observe les repères et découvre le monde.","options":["une direction ou un trajet","la température","le nombre d'élèves","la date"],"answer":"une direction ou un trajet","explanation":"Les flèches et les symboles rendent les plans plus faciles à lire."},
+        {"id":"cp26-17","profile":"CP","subject":"geographie","subtopic":"cp_geo_monde","bonus":false,"prompt":"Quel objet représente la Terre sous forme de boule ?","spokenPrompt":"Quel objet représente la Terre sous forme de boule ?","context":"Observe les repères et découvre le monde.","options":["un globe","un calendrier","un sablier","un thermomètre"],"answer":"un globe","explanation":"Le globe représente la Terre en trois dimensions."},
+        {"id":"cp26-18","profile":"CP","subject":"geographie","subtopic":"cp_geo_monde","bonus":false,"prompt":"Sur beaucoup de cartes, quelle couleur représente l'eau ?","spokenPrompt":"Sur beaucoup de cartes, quelle couleur représente l'eau ?","context":"Observe les repères et découvre le monde.","options":["le bleu","le rouge","le noir","le rose"],"answer":"le bleu","explanation":"Le bleu est souvent utilisé pour représenter les mers, les océans et les lacs."},
+        {"id":"cp26-19","profile":"CP","subject":"geographie","subtopic":"cp_geo_monde","bonus":false,"prompt":"Comment appelle-t-on une carte qui représente toute la Terre ?","spokenPrompt":"Comment appelle-t-on une carte qui représente toute la Terre ?","context":"Observe les repères et découvre le monde.","options":["un planisphère","un plan de classe","un calendrier","une photographie"],"answer":"un planisphère","explanation":"Un planisphère représente la surface du globe sur une carte plane."},
+        {"id":"cp26-20","profile":"CP","subject":"geographie","subtopic":"cp_geo_monde","bonus":false,"prompt":"Sur un globe, les grandes étendues d'eau salée sont…","spokenPrompt":"Sur un globe, les grandes étendues d'eau salée sont…","context":"Observe les repères et découvre le monde.","options":["les océans","les montagnes","les déserts","les forêts"],"answer":"les océans","explanation":"Les océans couvrent une grande partie de la surface de la Terre."},
+        // Autres ateliers transversaux : logique, médias, relations, sciences et culture.
+        {"id":"extra-01","profile":"CM1","subject":"logique","subtopic":"cm1_logique_deductions","bonus":false,"prompt":"Léa arrive avant Sami. Sami arrive avant Inès. Qui arrive en premier ?","spokenPrompt":"Léa arrive avant Sami. Sami arrive avant Inès. Qui arrive en premier ?","context":"Lis la situation et prends le temps de réfléchir.","options":["Léa","Sami","Inès","Impossible à savoir"],"answer":"Léa","explanation":"Si Léa précède Sami et Sami précède Inès, Léa arrive avant les deux autres."},
+        {"id":"extra-02","profile":"CM1","subject":"logique","subtopic":"cm1_logique_deductions","bonus":false,"prompt":"Tous les vélos ont deux roues. Cet objet a deux roues. Peut-on être certain que c'est un vélo ?","spokenPrompt":"Tous les vélos ont deux roues. Cet objet a deux roues. Peut-on être certain que c'est un vélo ?","context":"Lis la situation et prends le temps de réfléchir.","options":["Non, d'autres objets ont deux roues","Oui, forcément","C'est une voiture","Il manque la couleur"],"answer":"Non, d'autres objets ont deux roues","explanation":"Une propriété commune ne suffit pas toujours à identifier un objet."},
+        {"id":"extra-03","profile":"CM1","subject":"logique","subtopic":"cm1_logique_sequences","bonus":false,"prompt":"Quelle est la suite : 3, 6, 12, 24… ?","spokenPrompt":"Quelle est la suite : 3, 6, 12, 24… ?","context":"Lis la situation et prends le temps de réfléchir.","options":["48","30","36","42"],"answer":"48","explanation":"Chaque nombre est multiplié par deux."},
+        {"id":"extra-04","profile":"CM1","subject":"logique","subtopic":"cm1_logique_sequences","bonus":false,"prompt":"Quel est l'intrus : carré, triangle, cercle, cube ?","spokenPrompt":"Quel est l'intrus : carré, triangle, cercle, cube ?","context":"Lis la situation et prends le temps de réfléchir.","options":["Cube","Carré","Triangle","Cercle"],"answer":"Cube","explanation":"Le cube est un solide en trois dimensions ; les autres sont des figures planes."},
+        {"id":"extra-05","profile":"CM1","subject":"medias","subtopic":"cm1_medias_infos","bonus":false,"prompt":"Tu lis une information étonnante sur un site inconnu. Que faire d'abord ?","spokenPrompt":"Tu lis une information étonnante sur un site inconnu. Que faire d'abord ?","context":"Lis la situation et prends le temps de réfléchir.","options":["chercher l'auteur, la date et d'autres sources fiables","la partager immédiatement","croire le titre sans lire","supposer que c'est vrai si l'image est jolie"],"answer":"chercher l'auteur, la date et d'autres sources fiables","explanation":"Vérifier l'origine et comparer plusieurs sources aide à évaluer une information."},
+        {"id":"extra-06","profile":"CM1","subject":"medias","subtopic":"cm1_medias_infos","bonus":false,"prompt":"« Je trouve ce film magnifique » est surtout…","spokenPrompt":"« Je trouve ce film magnifique » est surtout…","context":"Lis la situation et prends le temps de réfléchir.","options":["une opinion","un fait mesurable","une date","une règle scientifique"],"answer":"une opinion","explanation":"Cette phrase exprime un jugement personnel."},
+        {"id":"extra-07","profile":"CM1","subject":"medias","subtopic":"cm1_medias_infos","bonus":false,"prompt":"Une photo publiée en ligne peut être trompeuse parce que…","spokenPrompt":"Une photo publiée en ligne peut être trompeuse parce que…","context":"Lis la situation et prends le temps de réfléchir.","options":["elle peut être recadrée ou retouchée","une photo montre toujours toute la scène","la date est toujours visible","les images ne peuvent pas être modifiées"],"answer":"elle peut être recadrée ou retouchée","explanation":"Il faut chercher le contexte et la source d'une image avant de tirer une conclusion."},
+        {"id":"extra-08","profile":"CM1","subject":"medias","subtopic":"cm1_medias_pub_ia","bonus":false,"prompt":"Un outil d'intelligence artificielle peut parfois…","spokenPrompt":"Un outil d'intelligence artificielle peut parfois…","context":"Lis la situation et prends le temps de réfléchir.","options":["produire une réponse fausse avec assurance","garantir que tout est vrai","remplacer toutes les vérifications","comprendre parfaitement chaque situation"],"answer":"produire une réponse fausse avec assurance","explanation":"Une IA peut se tromper ou inventer des informations. Il faut vérifier les réponses importantes."},
+        {"id":"extra-09","profile":"CM1","subject":"medias","subtopic":"cm1_medias_pub_ia","bonus":false,"prompt":"Quel est le but fréquent d'une publicité ?","spokenPrompt":"Quel est le but fréquent d'une publicité ?","context":"Lis la situation et prends le temps de réfléchir.","options":["donner envie d'acheter ou d'utiliser quelque chose","présenter toujours une information neutre","remplacer un cours","garantir qu'un produit est parfait"],"answer":"donner envie d'acheter ou d'utiliser quelque chose","explanation":"La publicité cherche souvent à attirer l'attention et à influencer un choix."},
+        {"id":"extra-10","profile":"CM1","subject":"relations","subtopic":"cm1_emotions","bonus":false,"prompt":"Tu sens la colère monter pendant un jeu. Quelle réaction peut aider ?","spokenPrompt":"Tu sens la colère monter pendant un jeu. Quelle réaction peut aider ?","context":"Lis la situation et prends le temps de réfléchir.","options":["faire une pause et mettre des mots sur ce que tu ressens","frapper immédiatement","insulter l'autre joueur","tout garder en soi sans jamais en parler"],"answer":"faire une pause et mettre des mots sur ce que tu ressens","explanation":"Identifier l'émotion et prendre un temps calme aide à choisir une réaction adaptée."},
+        {"id":"extra-11","profile":"CM1","subject":"relations","subtopic":"cm1_emotions","bonus":false,"prompt":"Deux personnes peuvent-elles ressentir des émotions différentes dans la même situation ?","spokenPrompt":"Deux personnes peuvent-elles ressentir des émotions différentes dans la même situation ?","context":"Lis la situation et prends le temps de réfléchir.","options":["Oui, chacun a son histoire et son point de vue","Non, tout le monde ressent toujours pareil","Seuls les adultes ont des émotions","Les émotions sont toujours choisies"],"answer":"Oui, chacun a son histoire et son point de vue","explanation":"Une même situation peut être vécue différemment selon les personnes."},
+        {"id":"extra-12","profile":"CM1","subject":"relations","subtopic":"cm1_relations","bonus":false,"prompt":"Un désaccord apparaît dans un travail de groupe. Quelle démarche aide le plus ?","spokenPrompt":"Un désaccord apparaît dans un travail de groupe. Quelle démarche aide le plus ?","context":"Lis la situation et prends le temps de réfléchir.","options":["écouter les idées de chacun et chercher un compromis","parler plus fort que les autres","refuser toute discussion","laisser une seule personne tout décider"],"answer":"écouter les idées de chacun et chercher un compromis","explanation":"L'écoute et la recherche d'un accord permettent de coopérer."},
+        {"id":"extra-13","profile":"CM1","subject":"relations","subtopic":"cm1_relations","bonus":false,"prompt":"Un camarade est mis à l'écart. Que peux-tu faire ?","spokenPrompt":"Un camarade est mis à l'écart. Que peux-tu faire ?","context":"Lis la situation et prends le temps de réfléchir.","options":["lui proposer de rejoindre l'activité et demander de l'aide si besoin","te moquer avec les autres","faire comme si tu ne voyais rien","décider seul de le punir"],"answer":"lui proposer de rejoindre l'activité et demander de l'aide si besoin","explanation":"Un geste d'inclusion et l'aide d'un adulte peuvent faire cesser une situation d'exclusion."},
+        {"id":"extra-14","profile":"CM1","subject":"sciences_quotidien","subtopic":"cm1_science_experiences","bonus":false,"prompt":"Pour savoir si une plante pousse mieux à la lumière, que faut-il faire ?","spokenPrompt":"Pour savoir si une plante pousse mieux à la lumière, que faut-il faire ?","context":"Lis la situation et prends le temps de réfléchir.","options":["comparer deux plantes en ne changeant qu'une condition","changer toutes les conditions en même temps","observer une plante une seule seconde","choisir le résultat avant l'expérience"],"answer":"comparer deux plantes en ne changeant qu'une condition","explanation":"Une expérience utile ne fait varier qu'un facteur à la fois lorsque c'est possible."},
+        {"id":"extra-15","profile":"CM1","subject":"sciences_quotidien","subtopic":"cm1_science_experiences","bonus":false,"prompt":"Dans une expérience, une hypothèse est…","spokenPrompt":"Dans une expérience, une hypothèse est…","context":"Lis la situation et prends le temps de réfléchir.","options":["une explication possible que l'on va tester","un résultat forcément vrai","une décoration","une conclusion sans observation"],"answer":"une explication possible que l'on va tester","explanation":"Une hypothèse est une idée que l'on confronte à des observations ou à une expérience."},
+        {"id":"extra-16","profile":"CM1","subject":"sciences_quotidien","subtopic":"cm1_science_maison","bonus":false,"prompt":"Pourquoi voit-on parfois son reflet dans une vitre ?","spokenPrompt":"Pourquoi voit-on parfois son reflet dans une vitre ?","context":"Lis la situation et prends le temps de réfléchir.","options":["La lumière est réfléchie par la vitre","La vitre fabrique une image toute seule","Le son dessine un visage","L'air devient un miroir solide"],"answer":"La lumière est réfléchie par la vitre","explanation":"Une partie de la lumière peut être réfléchie par la surface vitrée."},
+        {"id":"extra-17","profile":"CM1","subject":"sciences_quotidien","subtopic":"cm1_science_maison","bonus":false,"prompt":"Quel geste économise de l'énergie à la maison ?","spokenPrompt":"Quel geste économise de l'énergie à la maison ?","context":"Lis la situation et prends le temps de réfléchir.","options":["éteindre une lumière inutile","laisser toutes les lampes allumées","ouvrir le réfrigérateur longtemps","laisser les appareils fonctionner sans raison"],"answer":"éteindre une lumière inutile","explanation":"Éteindre les éclairages inutiles réduit la consommation d'électricité."},
+        {"id":"extra-18","profile":"CM1","subject":"culture","subtopic":"cm1_culture_inventions","bonus":false,"prompt":"Qui a peint La Joconde ?","spokenPrompt":"Qui a peint La Joconde ?","context":"Lis la situation et prends le temps de réfléchir.","options":["Léonard de Vinci","Claude Monet","Pablo Picasso","Auguste Rodin"],"answer":"Léonard de Vinci","explanation":"Léonard de Vinci est un artiste et inventeur italien de la Renaissance."},
+        {"id":"extra-19","profile":"CM1","subject":"culture","subtopic":"cm1_culture_inventions","bonus":false,"prompt":"Quel instrument permet d'observer des objets très éloignés dans le ciel ?","spokenPrompt":"Quel instrument permet d'observer des objets très éloignés dans le ciel ?","context":"Lis la situation et prends le temps de réfléchir.","options":["Un télescope","Un microscope","Un thermomètre","Une boussole"],"answer":"Un télescope","explanation":"Un télescope collecte la lumière des astres lointains."},
+        {"id":"extra-20","profile":"CM1","subject":"culture","subtopic":"cm1_culture_inventions","bonus":false,"prompt":"À quoi sert principalement une boussole ?","spokenPrompt":"À quoi sert principalement une boussole ?","context":"Lis la situation et prends le temps de réfléchir.","options":["à indiquer une direction grâce au champ magnétique terrestre","à mesurer la température","à prévoir les séismes","à mesurer la vitesse"],"answer":"à indiquer une direction grâce au champ magnétique terrestre","explanation":"L'aiguille aimantée s'oriente approximativement selon l'axe nord-sud."},
+        {"id":"extra-21","profile":"CM1","subject":"culture","subtopic":"cm1_culture_monde","bonus":false,"prompt":"La tour de Pise se trouve en…","spokenPrompt":"La tour de Pise se trouve en…","context":"Lis la situation et prends le temps de réfléchir.","options":["Italie","Espagne","Grèce","Portugal"],"answer":"Italie","explanation":"La tour penchée est un monument célèbre de Pise, en Italie."},
+        {"id":"extra-22","profile":"CM1","subject":"culture","subtopic":"cm1_culture_monde","bonus":false,"prompt":"Le mont Everest appartient à la chaîne de…","spokenPrompt":"Le mont Everest appartient à la chaîne de…","context":"Lis la situation et prends le temps de réfléchir.","options":["l'Himalaya","des Alpes","des Pyrénées","des Andes"],"answer":"l'Himalaya","explanation":"L'Everest se trouve dans l'Himalaya, à la frontière entre le Népal et la Chine."},
+        {"id":"extra-23","profile":"CM1","subject":"culture","subtopic":"cm1_culture_monde","bonus":false,"prompt":"Pourquoi est-il intéressant de découvrir d'autres cultures ?","spokenPrompt":"Pourquoi est-il intéressant de découvrir d'autres cultures ?","context":"Lis la situation et prends le temps de réfléchir.","options":["pour comprendre différentes façons de vivre et de penser","pour décider qu'une culture est supérieure","pour effacer les langues","pour éviter les rencontres"],"answer":"pour comprendre différentes façons de vivre et de penser","explanation":"Découvrir la diversité culturelle développe la curiosité et le respect."}
       ];
       // Esprit critique : 32 affirmations vérifiées
       const EC_FACTS_VERIFIED = [
@@ -1205,6 +1336,184 @@
         state.lastFunFactId = chosen.id;
         return chosen.text;
       }
+
+      // Questions ouvertes : elles ne sont jamais notées comme justes ou fausses.
+      const REFLECTION_BANK = [
+  {
+    "id": "philo-01",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Lina a deux amis qui ne se ressemblent pas du tout. Elle aime chacun pour des raisons différentes.",
+    "prompt": "Peut-on être ami avec quelqu'un qui ne pense pas comme nous ?",
+    "perspectives": [
+      "Qu'est-ce qui peut rapprocher deux personnes différentes ?",
+      "Faut-il aimer les mêmes choses pour partager de bons moments ?",
+      "Peut-on être en désaccord et rester amis ?"
+    ],
+    "explanation": "Il n'existe pas une seule réponse attendue. Essaie de donner un exemple, de justifier ton point de vue et d'imaginer ce qu'un autre enfant pourrait répondre."
+  },
+  {
+    "id": "philo-02",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Noé veut décider seul de toutes les règles d'un jeu auquel ses amis jouent ensemble.",
+    "prompt": "Être libre, est-ce pouvoir faire tout ce que l'on veut ?",
+    "perspectives": [
+      "Ma liberté s'arrête-t-elle parfois là où commence celle des autres ?",
+      "Pourquoi choisit-on des règles pour jouer ensemble ?",
+      "Peut-on être libre tout en respectant des règles ?"
+    ],
+    "explanation": "Il n'existe pas une seule réponse attendue. Justifie ton point de vue et écoute les autres."
+  },
+  {
+    "id": "philo-03",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Maya découvre qu'une vérité peut faire de la peine à son amie, mais qu'un mensonge pourrait éviter une dispute.",
+    "prompt": "Faut-il toujours dire la vérité ?",
+    "perspectives": [
+      "Pourquoi la vérité est-elle importante ?",
+      "Existe-t-il une différence entre être honnête et être blessant ?",
+      "Comment dire une chose difficile avec délicatesse ?"
+    ],
+    "explanation": "Cherche des exemples où dire la vérité aide, et d'autres où la manière de la dire compte beaucoup."
+  },
+  {
+    "id": "philo-04",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Deux enfants reçoivent le même goûter, mais l'un n'a pas mangé depuis le matin.",
+    "prompt": "Est-ce toujours juste de donner exactement la même chose à tout le monde ?",
+    "perspectives": [
+      "Quelle différence entre égalité et équité ?",
+      "Faut-il tenir compte des besoins de chacun ?",
+      "Comment décider sans favoriser injustement quelqu'un ?"
+    ],
+    "explanation": "La justice est une question complexe. Construis un argument et imagine une objection possible."
+  },
+  {
+    "id": "philo-05",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Adam a peur de monter sur scène, mais il décide de participer au spectacle malgré tout.",
+    "prompt": "Le courage, est-ce ne jamais avoir peur ?",
+    "perspectives": [
+      "Peut-on être courageux tout en ayant peur ?",
+      "Quelle différence entre courage et imprudence ?",
+      "Pourquoi demander de l'aide peut-il aussi demander du courage ?"
+    ],
+    "explanation": "Un bon raisonnement s'appuie sur des exemples et peut évoluer lorsqu'on découvre un autre point de vue."
+  },
+  {
+    "id": "philo-06",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_grandes_questions",
+    "context": "Zoé possède beaucoup de jouets, mais elle préfère les moments passés avec ses proches.",
+    "prompt": "De quoi a-t-on besoin pour être heureux ?",
+    "perspectives": [
+      "Les objets rendent-ils toujours heureux ?",
+      "Les relations et les souvenirs ont-ils une valeur particulière ?",
+      "Le bonheur signifie-t-il la même chose pour tout le monde ?"
+    ],
+    "explanation": "Il n'y a pas de réponse modèle. Explique ce qui compte pour toi et pourquoi quelqu'un pourrait penser autrement."
+  },
+  {
+    "id": "philo-07",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_debats",
+    "context": "Un camarade affirme que les animaux ne ressentent rien parce qu'ils ne parlent pas comme les humains.",
+    "prompt": "Comment peut-on savoir ce que ressent un être vivant ?",
+    "perspectives": [
+      "Quels comportements peuvent donner des indices ?",
+      "Peut-on comprendre quelqu'un sans parler la même langue ?",
+      "Quelles précautions prendre avant d'affirmer ce que l'autre ressent ?"
+    ],
+    "explanation": "Distingue ce que tu observes, ce que tu supposes et ce que tu peux réellement savoir."
+  },
+  {
+    "id": "philo-08",
+    "profile": "CM1",
+    "subject": "philosophie",
+    "subtopic": "cm1_philo_debats",
+    "context": "Après une discussion, Sami entend un argument qui lui fait voir le problème autrement.",
+    "prompt": "Changer d'avis, est-ce un signe de faiblesse ?",
+    "perspectives": [
+      "Pourquoi est-il parfois difficile de changer d'avis ?",
+      "Reconnaître une erreur peut-il être courageux ?",
+      "Comment savoir si un nouvel argument est convaincant ?"
+    ],
+    "explanation": "La pensée progresse quand on examine les raisons, pas quand on cherche à gagner à tout prix."
+  }
+];
+      const CREATIVE_BANK = [
+  {
+    "id": "crea-01",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Tu dois inventer un objet qui aide à économiser l'eau à la maison.",
+    "prompt": "Imagine ton invention : à quoi ressemble-t-elle et comment fonctionne-t-elle ?",
+    "perspectives": [
+      "Quel problème précis veux-tu résoudre ?",
+      "Quels matériaux ou mécanismes pourrais-tu utiliser ?",
+      "Comment vérifierais-tu que ton invention fonctionne ?"
+    ],
+    "explanation": "Il n'y a pas de réponse unique. Dessine ton idée ou explique-la, puis imagine comment l'améliorer."
+  },
+  {
+    "id": "crea-02",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Un personnage trouve une clé étrange dans la cour de l'école.",
+    "prompt": "Invente une histoire en trois étapes : découverte, problème et résolution.",
+    "perspectives": [
+      "Qui trouve la clé et que ressent-il ?",
+      "Quelle porte ou quel mystère la clé ouvre-t-elle ?",
+      "Comment ton personnage résout-il le problème ?"
+    ],
+    "explanation": "Construis un récit cohérent, mais laisse libre cours à ton imagination. Tu peux proposer plusieurs fins."
+  },
+  {
+    "id": "crea-03",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Tu dois imaginer une aire de jeux accessible à des enfants aux besoins différents.",
+    "prompt": "Comment concevoir un espace de jeu où chacun peut participer ?",
+    "perspectives": [
+      "Quels jeux permettent de jouer ensemble ?",
+      "Comment rendre les déplacements faciles et sûrs ?",
+      "Comment demander l'avis des futurs utilisateurs ?"
+    ],
+    "explanation": "Pense à plusieurs solutions et explique comment elles rendent le lieu accueillant pour tous."
+  },
+  {
+    "id": "crea-04",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi créatif",
+    "context": "Tu as trois objets ordinaires : une boîte, une ficelle et une cuillère.",
+    "prompt": "Imagine trois utilisations originales de ces objets, seuls ou assemblés.",
+    "perspectives": [
+      "Peux-tu détourner leur usage habituel ?",
+      "Peux-tu créer un jeu ou un outil ?",
+      "Quelle idée serait la plus utile et pourquoi ?"
+    ],
+    "explanation": "Cherche plusieurs possibilités. La créativité consiste aussi à regarder les objets autrement."
+  }
+];
 
       // Générateur procédural massivement étoffé (x10+ combinaisons sur tous les thèmes)
       function generateProceduralExercise(mode, profile, subjectId, subtopicId, bonusActive, sessionUsedFacts) {
@@ -2462,6 +2771,7 @@
           pins: { CP: [], CM1: [] },
           masteryBySubtopic: {},
           sessionHistory: [],
+          parentProfileFilter: "ALL",
           session: null,
           parentUnlocked: false,
           parentPinPrompt: null
@@ -2785,6 +3095,15 @@
 
         const isBonus = Boolean(bonusActive && (subObj.bonus || Math.random() < 0.45));
 
+        if (subObj.mode === "reflection" || subObj.mode === "open_activity") {
+          const openBank = subObj.mode === "reflection" ? REFLECTION_BANK : CREATIVE_BANK;
+          const candidates = openBank.filter(function (item) { return item.profile === profile && item.subtopic === subObj.id; });
+          const prefix = subObj.mode === "reflection" ? "reflection:" : "open:";
+          const chosen = selectUniqueCandidate(candidates, function (item) { return prefix + item.id; }, sessionSignatures, state.seenSignatures);
+          if (!chosen) return null;
+          return Object.assign({}, chosen, { signature: prefix + chosen.id, inputType: subObj.mode === "reflection" ? "reflection" : "open_activity" });
+        }
+
         if (subObj.mode.indexOf("proc_") === 0) {
           const candidates = [];
           for (let attempt = 0; attempt < 60; attempt++) {
@@ -2992,6 +3311,8 @@
             answer: ex.answer,
             explanation: ex.explanation,
             funFact: ex.funFact || "",
+            perspectives: ex.perspectives || [],
+            activityLabel: ex.activityLabel || "",
             pinnedAt: new Date().toISOString()
           });
         }
@@ -3061,7 +3382,13 @@
           total: Number(session.total) || exercises.length || 0,
           mode: session.smartSession ? "smart" : "standard",
           durationSeconds: Math.max(0, Math.round((Date.now() - new Date(session.startedAt || Date.now()).getTime()) / 1000)),
-          correctFirstTry: Number(session.score) || 0
+          correctFirstTry: Number(session.score) || 0,
+          evaluatedTotal: (Array.isArray(session.results) ? session.results : []).filter(function (result) { return result.firstTry !== null; }).length,
+          reflectionCount: (Array.isArray(session.results) ? session.results : []).filter(function (result) { return result.reflection; }).length,
+          openActivityCount: (Array.isArray(session.results) ? session.results : []).filter(function (result) { return result.openActivity; }).length,
+          results: (Array.isArray(session.results) ? session.results : []).map(function (result) {
+            return { subject: result.subject || "", subtopic: result.subtopic || "", firstTry: result.firstTry === null ? null : Boolean(result.firstTry), reflection: Boolean(result.reflection), openActivity: Boolean(result.openActivity) };
+          })
         };
         state.sessionHistory = [record].concat(state.sessionHistory || []).slice(0, 50);
         session.historySaved = true;
@@ -3240,7 +3567,12 @@
         const isCp = state.activeProfile === "CP";
 
         let inputAreaHtml = "";
-        if (ex.inputType === "numeric") {
+        if (ex.inputType === "reflection" || ex.inputType === "open_activity") {
+          inputAreaHtml = '<div class="pin-card mt-3"><strong>Quelques pistes pour réfléchir ou créer</strong><ul class="mt-2">' +
+            (ex.perspectives || []).map(function (item) { return '<li>' + escapeHtml(item) + '</li>'; }).join("") +
+            '</ul><p class="small muted">Tu peux expliquer ton idée à voix haute ou en discuter avec un adulte.</p>' +
+            '<button class="btn btn-primary" data-action="finish-reflection" style="width:100%;">J\'ai terminé cette activité</button></div>';
+        } else if (ex.inputType === "numeric") {
           const displayVal = s.typedValue ? formatFrNumber(s.typedValue) : "—";
           const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"];
           const keysHtml = keys.map(function (k) {
@@ -3273,16 +3605,17 @@
 
         let feedbackHtml = "";
         if (s.answered || s.feedbackShown) {
-          const fbClass = s.isCorrect ? "feedback-box ok" : "feedback-box warn";
-          const fbTitle = s.isCorrect ? "Bravo ! Bonne réponse." : "Pas tout à fait. Essaie encore.";
+          const isOpenActivity = ex.inputType === "reflection" || ex.inputType === "open_activity";
+          const fbClass = isOpenActivity ? "feedback-box" : (s.isCorrect ? "feedback-box ok" : "feedback-box warn");
+          const fbTitle = isOpenActivity ? (ex.inputType === "open_activity" ? "Ton idée est prête à être partagée." : "Ta réflexion est terminée.") : (s.isCorrect ? "Bravo ! Bonne réponse." : "Pas tout à fait. Essaie encore.");
           feedbackHtml = [
             '<div class="' + fbClass + '" role="status" aria-live="polite">',
             '  <div class="row-between">',
             '    <strong>' + escapeHtml(fbTitle) + '</strong>',
             s.isCorrect ? '<button type="button" class="btn btn-audio" data-action="speak-feedback">🔊 Écouter</button>' : "",
             '  </div>',
-            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(s.isCorrect ? ex.explanation : "Ta réponse a été prise en compte. Relis la consigne et choisis une autre réponse.") + '</p>',
-            s.isCorrect && ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
+            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(isOpenActivity ? ex.explanation : (s.isCorrect ? ex.explanation : "Ta réponse a été prise en compte. Relis la consigne et choisis une autre réponse.")) + '</p>',
+            !isOpenActivity && s.isCorrect && ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
             s.answered ? [
               '  <div class="mt-3 row-between">',
               '    <span></span>',
@@ -3321,7 +3654,7 @@
           return found ? found.name : id;
         });
         const statsBySubject = {};
-        (s.results || []).forEach(function (result) {
+        (s.results || []).filter(function (result) { return result.firstTry !== null; }).forEach(function (result) {
           if (!statsBySubject[result.subject]) statsBySubject[result.subject] = { total: 0, firstTry: 0 };
           statsBySubject[result.subject].total += 1;
           if (result.firstTry) statsBySubject[result.subject].firstTry += 1;
@@ -3329,14 +3662,20 @@
         const subjectStatsHtml = subjects.map(function (id) {
           const found = profile.subjects.find(function (subject) { return subject.id === id; });
           const stats = statsBySubject[id] || { total: 0, firstTry: 0 };
+          if (!stats.total) return "";
           return '<div class="small">' + escapeHtml(found ? found.name : id) + ' : ' + stats.firstTry + ' / ' + stats.total + ' du premier coup</div>';
         }).join("");
+        const evaluatedCount = (s.results || []).filter(function (result) { return result.firstTry !== null; }).length;
+        const reflectionCount = (s.results || []).filter(function (result) { return result.reflection; }).length;
+        const creativeCount = (s.results || []).filter(function (result) { return result.openActivity; }).length;
         const elapsed = Math.max(0, Math.round((Date.now() - new Date(s.startedAt || Date.now()).getTime()) / 60000));
         return [
           '<section class="card">',
           '  <h2 style="margin:0 0 8px;">Bien joué ! Session terminée</h2>',
           s.smartSession ? '  <p class="badge badge-leitner">Séance du jour terminée</p>' : '',
-          '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + escapeHtml(s.total) + '</strong> bonnes réponses du premier coup.</p>',
+          evaluatedCount ? '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + evaluatedCount + '</strong> bonnes réponses du premier coup.</p>' : '  <p class="muted">Cette séance contient uniquement des activités ouvertes, sans note.</p>',
+          reflectionCount ? '  <p class="small">' + reflectionCount + ' question(s) philosophique(s) explorée(s), sans note ni réponse imposée.</p>' : '',
+          creativeCount ? '  <p class="small">' + creativeCount + ' défi(s) créatif(s) réalisé(s), sans note.</p>' : '',
           s.smartSession ? '  <div class="pin-card mt-3"><strong>Matières travaillées</strong><p class="small mt-2">' + escapeHtml(subjectLabels.join(" · ") || "Plusieurs matières") + '</p>' + subjectStatsHtml + '<p class="small mt-2">Durée : environ ' + elapsed + ' min</p></div>' : '',
           '  <p class="small muted mt-2">Tes progrès et tes révisions sont enregistrés.</p>',
           '  <div class="row-between mt-4" style="flex-wrap:wrap;">',
@@ -3426,30 +3765,27 @@
           ].join("\n");
         }
 
+        const profileFilter = state.parentProfileFilter || "ALL";
+        const isVisibleProfile = function (profile) { return profileFilter === "ALL" || profile === profileFilter; };
         const allSubtopics = [];
         Object.keys(CURRICULUM).forEach(function (pKey) {
           CURRICULUM[pKey].subjects.forEach(function (sObj) {
             sObj.subtopics.forEach(function (stObj) {
               const m = getSubtopicMastery(stObj.id);
               allSubtopics.push({
-                profile: pKey,
-                subjectId: sObj.id,
-                subject: sObj.name,
-                subtopicId: stObj.id,
-                name: stObj.name,
-                box: m.box,
-                correct: m.correct,
-                attempts: m.attempts,
-                nextReviewAt: m.nextReviewAt || 0,
-                lastReviewedAt: m.lastReviewedAt || 0,
+                profile: pKey, subjectId: sObj.id, subject: sObj.name,
+                subtopicId: stObj.id, name: stObj.name, box: m.box,
+                correct: m.correct, attempts: m.attempts,
+                nextReviewAt: m.nextReviewAt || 0, lastReviewedAt: m.lastReviewedAt || 0,
                 accuracy: m.attempts ? m.correct / m.attempts : null
               });
             });
           });
         });
-
-        const reviewedTopics = allSubtopics.filter(function (item) { return item.attempts > 0; });
+        const visibleSubtopics = allSubtopics.filter(function (item) { return isVisibleProfile(item.profile); });
+        const reviewedTopics = visibleSubtopics.filter(function (item) { return item.attempts > 0; });
         const now = Date.now();
+        const history = (state.sessionHistory || []).filter(function (item) { return isVisibleProfile(item.profile); });
         const dueTopics = reviewedTopics.filter(function (item) { return !item.nextReviewAt || item.nextReviewAt <= now; })
           .sort(function (a, b) { return (a.nextReviewAt || 0) - (b.nextReviewAt || 0); });
         const boxCounts = [1, 2, 3, 4, 5].map(function (box) {
@@ -3464,7 +3800,43 @@
             '<div class="small">Boîte ' + (index + 1) + '</div>' +
             '<div class="small muted">' + boxLabels[index] + '</div></div>';
         }).join("");
-        const weakTopics = allSubtopics
+
+        const totalSessions = history.length;
+        const totalQuestions = history.reduce(function (sum, item) { return sum + (Number.isFinite(Number(item.evaluatedTotal)) ? Number(item.evaluatedTotal) : (Number(item.total) || 0)); }, 0);
+        const totalCorrect = history.reduce(function (sum, item) {
+          return sum + (Number.isFinite(Number(item.correctFirstTry)) ? Number(item.correctFirstTry) : (Number(item.score) || 0));
+        }, 0);
+        const totalDuration = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.durationSeconds) || 0); }, 0);
+        const totalReflections = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.reflectionCount) || 0); }, 0);
+        const totalCreative = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.openActivityCount) || 0); }, 0);
+        const successRate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
+        const durationLabel = totalDuration >= 3600
+          ? Math.floor(totalDuration / 3600) + " h " + Math.round((totalDuration % 3600) / 60) + " min"
+          : Math.round(totalDuration / 60) + " min";
+        const metricCard = function (label, value, note) {
+          return '<div class="pin-card" style="min-width:0;"><div class="small muted">' + label + '</div><div style="font-size:25px;font-weight:800;line-height:1.25;">' + value + '</div><div class="small muted">' + note + '</div></div>';
+        };
+
+        const subjectStats = {};
+        visibleSubtopics.forEach(function (item) {
+          const key = item.profile + ":" + item.subjectId;
+          if (!subjectStats[key]) subjectStats[key] = { profile: item.profile, id: item.subjectId, name: item.subject, correct: 0, attempts: 0 };
+          subjectStats[key].correct += item.correct;
+          subjectStats[key].attempts += item.attempts;
+        });
+        const subjectStatsList = Object.keys(subjectStats).map(function (key) { return subjectStats[key]; })
+          .filter(function (item) { return item.attempts > 0; })
+          .sort(function (a, b) { return a.profile.localeCompare(b.profile) || a.name.localeCompare(b.name); });
+        const subjectStatsHtml = subjectStatsList.length ? subjectStatsList.map(function (item) {
+          const pct = Math.round(item.correct / Math.max(1, item.attempts) * 100);
+          return '<div class="pin-card" style="margin-bottom:8px;">' +
+            '<div class="row-between"><strong>' + escapeHtml(item.name) + '</strong><span class="badge badge-leitner">' + pct + '%</span></div>' +
+            '<div class="small muted">' + item.profile + ' · ' + item.correct + ' réussite(s) sur ' + item.attempts + ' réponse(s)</div>' +
+            '<div style="height:8px;background:var(--bg-subtle);border-radius:99px;overflow:hidden;margin-top:8px;"><div style="height:100%;width:' + pct + '%;background:var(--accent-sciences);border-radius:99px;"></div></div>' +
+            '</div>';
+        }).join("") : '<p class="muted">Les statistiques par matière apparaîtront après les premières réponses enregistrées.</p>';
+
+        const weakTopics = visibleSubtopics
           .filter(function (item) { return item.attempts >= 3 && item.accuracy !== null && item.accuracy < 0.7; })
           .sort(function (a, b) { return a.accuracy - b.accuracy || b.attempts - a.attempts; })
           .slice(0, 5);
@@ -3478,7 +3850,19 @@
           ].join("\n");
         }).join("\n") : '<p class="muted">Pas encore assez de réponses pour identifier un thème à retravailler. Les difficultés apparaîtront après quelques exercices.</p>';
 
-        const recentSessions = (state.sessionHistory || []).slice(0, 8);
+        const trendSessions = history.slice(0, 7).reverse();
+        const trendHtml = trendSessions.length ? trendSessions.map(function (item) {
+          const denominator = Number.isFinite(Number(item.evaluatedTotal)) ? Number(item.evaluatedTotal) : (Number(item.total) || 0);
+          const pct = denominator ? Math.round((Number(item.correctFirstTry !== undefined ? item.correctFirstTry : item.score) || 0) / denominator * 100) : 0;
+          const date = item.date ? new Date(item.date) : null;
+          const label = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "—";
+          return '<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center;margin:8px 0;">' +
+            '<span class="small muted">' + label + '</span>' +
+            '<div style="height:10px;background:var(--bg-subtle);border-radius:99px;overflow:hidden;"><div style="height:100%;width:' + Math.max(0, Math.min(100, pct)) + '%;background:var(--accent-maths);border-radius:99px;"></div></div>' +
+            '<strong class="small" style="text-align:right;">' + pct + '%</strong></div>';
+        }).join("") : '<p class="muted">Le graphique apparaîtra après la première séance terminée.</p>';
+
+        const recentSessions = history.slice(0, 12);
         const historyHtml = recentSessions.length ? recentSessions.map(function (item) {
           const date = item.date ? new Date(item.date) : null;
           const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }) : "Date inconnue";
@@ -3487,10 +3871,16 @@
             const found = p && p.subjects.find(function (subject) { return subject.id === id; });
             return found ? found.name : id;
           });
-          return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(item.total) + '</td></tr>';
-        }).join("\n") : '<tr><td colspan="4" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
+          const duration = Number(item.durationSeconds) > 0 ? Math.max(1, Math.round(item.durationSeconds / 60)) + " min" : "—";
+          const mode = item.mode === "smart" ? "Séance du jour" : "Séance libre";
+          return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '<div class="small muted">' + mode + '</div></td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(Number.isFinite(Number(item.evaluatedTotal)) ? item.evaluatedTotal : item.total) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + duration + '</td></tr>';
+        }).join("\n") : '<tr><td colspan="5" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
 
-        const rowsHtml = allSubtopics.map(function (item) {
+        const rowsHtml = visibleSubtopics.map(function (item) {
           const reviewLabel = item.attempts && item.nextReviewAt
             ? (item.nextReviewAt <= Date.now() ? "À réviser" : "Le " + new Date(item.nextReviewAt).toLocaleDateString("fr-FR", { day: "2-digit", month: "short" }))
             : "À planifier";
@@ -3506,13 +3896,32 @@
           ].join("\n");
         }).join("\n");
 
+        const filterButton = function (value, label) {
+          return '<button class="btn ' + (profileFilter === value ? 'btn-primary' : '') + '" data-action="filter-parent-profile" data-profile="' + value + '">' + label + '</button>';
+        };
         return [
           '<section class="card">',
           '  <div class="row-between">',
           '    <h2 style="margin:0;">Espace parents · Suivi & réglages</h2>',
           '    <button class="btn" data-action="lock-parent">Verrouiller</button>',
           '  </div>',
-          '  <h3 class="mt-3">Révisions intelligentes · méthode Leitner</h3>',
+          '  <h3 class="mt-3">Vue des progrès</h3>',
+          '  <div style="display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px;">' + filterButton("ALL", "Les deux profils") + filterButton("CP", "CP") + filterButton("CM1", "CM1") + '</div>',
+          '  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;">' +
+            metricCard("Séances terminées", totalSessions, profileFilter === "ALL" ? "CP + CM1" : "Profil " + profileFilter) +
+            metricCard("Réussite au premier essai", successRate + "%", totalCorrect + " / " + totalQuestions + " questions") +
+            metricCard("Temps d’apprentissage", durationLabel, "Durée cumulée") +
+            metricCard("Thèmes travaillés", reviewedTopics.length, "Compétences avec réponses") +
+            metricCard("Réflexions menées", totalReflections, "Questions ouvertes explorées") +
+            metricCard("Défis créatifs", totalCreative, "Activités sans note") +
+          '</div>',
+          '  <h3 class="mt-4">Évolution des résultats</h3>',
+          '  <p class="small muted">Score de premier essai sur les sept dernières séances.</p>',
+          '  <div class="pin-card">' + trendHtml + '</div>',
+          '  <h3 class="mt-4">Résultats par matière</h3>',
+          '  <p class="small muted">Calculés à partir des réponses enregistrées pour chaque thème.</p>',
+          '  <div>' + subjectStatsHtml + '</div>',
+          '  <h3 class="mt-4">Révisions intelligentes · méthode Leitner</h3>',
           '  <p class="small">Chaque compétence progresse selon les réussites. Les révisions sont espacées automatiquement : 1, 2, 4, 7 puis 21 jours. Une erreur ramène la compétence dans la première boîte.</p>',
           '  <div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:7px;margin:12px 0;">' + boxCardsHtml + '</div>',
           '  <div class="pin-card" style="margin-bottom:14px;">',
@@ -3524,7 +3933,7 @@
           '  <p class="small">Les thèmes sont proposés à partir des réponses enregistrées (au moins 3 réponses par thème). Les résultats restent enregistrés sur cet appareil.</p>',
           '  <div>' + weakHtml + '</div>',
           '  <h3 class="mt-4">Historique des séances</h3>',
-          '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Profil</th><th style="text-align:left;padding:8px;">Matière(s)</th><th style="text-align:left;padding:8px;">Score</th></tr></thead><tbody>' + historyHtml + '</tbody></table></div>',
+          '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Profil</th><th style="text-align:left;padding:8px;">Matière(s)</th><th style="text-align:left;padding:8px;">Score</th><th style="text-align:left;padding:8px;">Durée</th></tr></thead><tbody>' + historyHtml + '</tbody></table></div>',
           '  <h3 class="mt-4">Progression par thème</h3>',
           '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">',
           '    <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Profil</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Matière</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Thème</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Leitner</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Réussites</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Prochaine révision</th></tr></thead>',
@@ -3702,7 +4111,13 @@
           render();
         } else if (action === "settings-parent") {
           if (state.view !== "settings" || !state.parentUnlocked) return;
+          state.parentProfileFilter = "ALL";
           state.view = "parent";
+          render();
+        } else if (action === "filter-parent-profile") {
+          if (state.view !== "parent" || !state.parentUnlocked) return;
+          const selectedProfile = target.getAttribute("data-profile");
+          state.parentProfileFilter = ["ALL", "CP", "CM1"].includes(selectedProfile) ? selectedProfile : "ALL";
           render();
         } else if (action === "toggle-dark") {
           if (state.view !== "settings" || !state.parentUnlocked) return;
@@ -3715,6 +4130,13 @@
           render();
         } else if (action === "test-voice") {
           speakFrench("Bonjour ! La synthèse vocale française fonctionne bien.", true);
+        } else if (action === "finish-reflection") {
+          const s = state.session;
+          if (!s || s.answered || !s.current || (s.current.inputType !== "reflection" && s.current.inputType !== "open_activity")) return;
+          s.answered = true; s.feedbackShown = true; s.isCorrect = null;
+          if (!Array.isArray(s.results)) s.results = [];
+          s.results.push({ subject:s.current.subject, subtopic:s.current.subtopic, firstTry:null, reflection:s.current.inputType === "reflection", openActivity:s.current.inputType === "open_activity" });
+          render();
         } else if (action === "choose-option") {
           submitAnswer(target.getAttribute("data-value"));
         } else if (action === "numpad-key") {

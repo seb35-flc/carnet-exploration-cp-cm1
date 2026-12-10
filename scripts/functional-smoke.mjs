@@ -101,6 +101,7 @@ function solveNumericPrompt(prompt) {
   if ((m = prompt.match(/recette pour ([0-9]+) personnes utilise ([0-9]+) g de farine.*pour ([0-9]+) personnes/))) return Number(m[2]) * Number(m[3]) / Number(m[1]);
   if ((m = prompt.match(/collecte ([0-9]+) kg de papier lundi et ([0-9]+) kg mardi/))) return (Number(m[1]) + Number(m[2])) / 5;
   if ((m = prompt.match(/graphique indique ([0-9]+), ([0-9]+) et ([0-9]+) participants/))) return Math.max(Number(m[1]), Number(m[2]), Number(m[3])) - Math.min(Number(m[1]), Number(m[2]), Number(m[3]));
+  if ((m = prompt.match(/calcule rapidement : ([0-9]+) × ([0-9]+)/i))) return Number(m[1]) * Number(m[2]);
   if ((m = prompt.match(/calcule ([0-9]+) × 9/))) return Number(m[1]) * 9;
   throw new Error("Le test ne sait pas résoudre cette consigne numérique : " + prompt);
 }
@@ -118,10 +119,21 @@ async function answerNumericCorrectly(page) {
 async function inspectExercise(page) {
   await page.locator(".question-text").waitFor({ state: "visible" });
   await assertNoLiteralNewlineMarkers(page, "exercice");
+  const reflection = page.locator('[data-action="finish-reflection"]');
+  if (await reflection.count()) {
+    assert.equal(await page.locator(".option-btn").count(), 0,
+      "Une activité ouverte ne doit pas présenter de réponse réputée correcte.");
+    await reflection.click();
+    await page.locator('[role="status"]').waitFor({ state: "visible" });
+    const feedback = await page.locator('[role="status"]').innerText();
+    assert.ok(/Ta réflexion est terminée|Ton idée est prête à être partagée/.test(feedback),
+      "Une activité ouverte doit se terminer sans correction juste/fausse.");
+    return;
+  }
   const choiceCount = await page.locator(".option-btn").count();
   const keypadCount = await page.locator(".numpad-key").count();
   assert.ok(choiceCount >= 2 || keypadCount === 12,
-    "Chaque atelier doit afficher des choix ou le pavé numérique complet.");
+    "Chaque atelier doit afficher des choix, le pavé numérique ou une activité de réflexion.");
   if (choiceCount) {
     const labels = await page.locator(".option-btn").allTextContents();
     assert.equal(new Set(labels.map((label) => label.trim().toLocaleLowerCase("fr"))).size, labels.length,
@@ -313,6 +325,24 @@ try {
   assert.match(historyRow, /[0-6]\s*\/\s*6/,
     "Le score de la séance doit être enregistré sur six exercices.");
   assert.equal(await page.locator('[data-action="start-revision"]').count() >= 0, true);
+  // Phase 19 : indicateurs, graphiques et filtres parentaux doivent fonctionner.
+  await page.getByText("Vue des progrès").waitFor({ state: "visible" });
+  await page.getByText("Évolution des résultats").waitFor({ state: "visible" });
+  await page.getByText("Résultats par matière").waitFor({ state: "visible" });
+  assert.equal(await page.locator('[data-action="filter-parent-profile"]').count(), 3,
+    "Les parents doivent disposer des filtres Tous, CP et CM1.");
+  await page.locator('[data-action="filter-parent-profile"][data-profile="CP"]').click();
+  const cpProgressRows = await page.locator("table").last().locator("tbody").innerText();
+  assert.ok(cpProgressRows.includes("CP") && !cpProgressRows.includes("CM1"),
+    "Le filtre CP doit isoler les compétences du profil CP.");
+  await page.locator('[data-action="filter-parent-profile"][data-profile="CM1"]').click();
+  const cm1ProgressRows = await page.locator("table").last().locator("tbody").innerText();
+  assert.ok(cm1ProgressRows.includes("CM1") && !cm1ProgressRows.includes("CP"),
+    "Le filtre CM1 doit isoler les compétences du profil CM1.");
+  await page.locator('[data-action="filter-parent-profile"][data-profile="ALL"]').click();
+  const allProgressRows = await page.locator("table").last().locator("tbody").innerText();
+  assert.ok(allProgressRows.includes("CP") && allProgressRows.includes("CM1"),
+    "La vue globale doit réunir les deux profils.");
 
   // Phase 18 : la séance du jour doit démarrer sur huit questions et afficher une consigne.
   await openProfile(page, "CM1");

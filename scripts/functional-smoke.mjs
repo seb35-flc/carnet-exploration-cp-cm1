@@ -112,6 +112,7 @@ async function inspectEveryWorkshop(page, profile) {
 }
 
 async function unlockSettings(page) {
+  await clickAction(page, "go-home");
   await clickAction(page, "open-settings");
   await clickAction(page, "unlock-settings");
   await page.getByText(/Thème de l’application/).waitFor({ state: "visible" });
@@ -152,11 +153,15 @@ try {
   assert.equal(await page.locator(".brand").evaluate((node) => getComputedStyle(node).outlineStyle !== "none"),
     true, "Le focus clavier doit être visuellement identifiable.");
 
-  // Accueil, profils et parcours CP avec validation, épingle et persistance.
+  // Accueil : paramètres et épingles sont absents des écrans de travail.
   await page.getByText("Qui joue aujourd'hui ?").waitFor({ state: "visible" });
+  assert.equal(await page.locator('[data-action="open-pins"]').count(), 1);
+  assert.equal(await page.locator('[data-action="open-settings"]').count(), 1);
   assert.equal(await page.locator('[data-action="select-profile"]').count(), 2,
     "Les profils CP et CM1 doivent être proposés.");
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  assert.equal(await page.locator('[data-action="open-pins"], [data-action="open-settings"]').count(), 0,
+    "Les épingles et paramètres ne doivent pas être accessibles depuis le tableau de bord.");
   const progress = page.locator('.progress-wrap[role="progressbar"]').first();
   assert.ok(Number(await progress.getAttribute("aria-valuenow")) >= 0,
     "La progression visuelle doit aussi être annoncée aux lecteurs d'écran.");
@@ -187,10 +192,12 @@ try {
   }
 
   await openProfile(page, "CP");
+  await clickAction(page, "go-home");
   await clickAction(page, "open-pins");
   await page.getByText("Réponse :").first().waitFor({ state: "visible" });
   await page.reload();
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  await clickAction(page, "go-home");
   await clickAction(page, "open-pins");
   await page.getByText("Réponse :").first().waitFor({ state: "visible" });
 

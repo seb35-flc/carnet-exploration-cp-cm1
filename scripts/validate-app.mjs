@@ -407,7 +407,7 @@ function auditMathSemantics(mode, exercise) {
     if ((m = exercise.prompt.match(/recette pour (\d+) personnes utilise (\d+) g de farine.*pour (\d+) personnes/))) {
       numericAnswer(exercise,Number(m[2])*Number(m[3])/Number(m[1]),mode);return;
     }
-    if ((m = exercise.prompt.match(/ticket coûte (\d+) €. Pour (\d+) tickets, le prix total est-il de (\d+) €\?/))) {
+    if ((m = exercise.prompt.match(/ticket coûte (\d+) €. Pour (\d+) tickets, le prix total est-il de (\d+) €\s*\?/))) {
       assert.equal(exercise.answer,Number(m[1])*Number(m[2])===Number(m[3])?"Oui":"Non",mode+" : test de proportionnalité incorrect");return;
     }
     if ((m = exercise.prompt.match(/collecte (\d+) kg de papier lundi et (\d+) kg mardi/))) {

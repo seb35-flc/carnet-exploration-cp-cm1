@@ -321,13 +321,47 @@ function auditMathSemantics(mode, exercise) {
     if ((m = exercise.prompt.match(/calcule (\d+) × 9/))) {
       numericAnswer(exercise, Number(m[1]) * 9, mode); return;
     }
+  } else if (mode === "proc_cm1_geo") {
+    if ((m = exercise.prompt.match(/Combien de (côtés|sommets) possède un (triangle|quadrilatère|pentagone|hexagone)/))) {
+      const expected = { triangle: 3, quadrilatère: 4, pentagone: 5, hexagone: 6 }[m[2]];
+      numericAnswer({ ...exercise, answer: Number(exercise.answer) }, expected, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Combien de (faces|sommets|arêtes) compte un (cube|pavé droit|pyramide à base carrée)/))) {
+      const counts = {
+        cube: { faces: 6, sommets: 8, arêtes: 12 },
+        "pavé droit": { faces: 6, sommets: 8, arêtes: 12 },
+        "pyramide à base carrée": { faces: 5, sommets: 5, arêtes: 8 }
+      };
+      numericAnswer({ ...exercise, answer: Number(exercise.answer) }, counts[m[2]][m[1]], mode); return;
+    }
+    if (exercise.prompt.includes("coordonnées")) {
+      assert.match(String(exercise.answer), /^\(\d+ ; \d+\)$/); return;
+    }
+    if (exercise.prompt.includes("droites") || exercise.prompt.includes("rectangle")) {
+      assert.ok(["perpendiculaires", "parallèles", "quatre angles droits"].includes(exercise.answer), mode + " : propriété géométrique inattendue"); return;
+    }
+  } else if (mode === "proc_cm1_donnees") {
+    if ((m = exercise.prompt.match(/romans (\d+), documentaires (\d+), bandes dessinées (\d+)/))) {
+      const vals = [Number(m[1]), Number(m[2]), Number(m[3])];
+      const names = ["romans", "documentaires", "bandes dessinées"];
+      assert.equal(exercise.answer, names[vals.indexOf(Math.max(...vals))], mode + " : lecture de tableau incorrecte"); return;
+    }
+    if ((m = exercise.prompt.match(/accueille (\d+) visiteurs le matin et (\d+) l'après-midi/))) {
+      numericAnswer(exercise, Number(m[1]) + Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/coûte (\d+) €. Combien coûtent (\d+) carnets/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/(\d+) boîtes contenant chacune (\d+) crayons/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    }
   }
   assert.fail("Consigne non couverte par l'audit sémantique (" + mode + ") : " + exercise.prompt);
 }
 
 const semanticModes = new Set([
   "proc_cp_comp", "proc_cp_du", "proc_cp_calc", "proc_cp_comp_suite",
-  "proc_cm1_frac_dec", "proc_cm1_calc_div", "proc_cm1_mesures", "proc_cm1_defis"
+  "proc_cm1_frac_dec", "proc_cm1_calc_div", "proc_cm1_mesures", "proc_cm1_defis", "proc_cm1_geo", "proc_cm1_donnees"
 ]);
 let semanticSamples = 0;
 for (const entry of configuredModes) {

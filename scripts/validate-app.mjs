@@ -770,3 +770,16 @@ assert.ok(html.includes('Boîte \' + escapeHtml(m.box) + \'/5</span>'),
 assert.ok(html.includes('const maxBox = subj.subtopics.length * 5;'),
   "Le pourcentage de progression doit utiliser les cinq boîtes Leitner.");
 console.log("Phase 18 : moteur de séance mixte, priorités adaptatives, anti-doublons et bilan vérifiés.");
+
+ // Phase 19 — tableau de bord parents, statistiques et historique détaillé.
+assert.ok(html.includes('results: (Array.isArray(session.results) ? session.results : []).map(function (result)'),
+  "L'historique doit conserver le détail des réponses de chaque séance.");
+assert.ok(html.includes("Vue des progrès") && html.includes("Évolution des résultats") &&
+  html.includes("Résultats par matière") && html.includes("Historique des séances"),
+  "L'espace parents doit présenter les indicateurs, tendances, matières et historique.");
+assert.ok(html.includes('data-action="filter-parent-profile"') &&
+  html.includes('filterButton("CP", "CP")') && html.includes('filterButton("CM1", "CM1")'),
+  "Les parents doivent pouvoir filtrer les statistiques par profil CP ou CM1.");
+assert.ok(html.includes("durationSeconds") && html.includes("correctFirstTry"),
+  "Les durées et scores de premier essai doivent être exploités dans le tableau de bord.");
+console.log("Phase 19 : tableau de bord parents et statistiques vérifiés.");

@@ -54,7 +54,18 @@ async function answerChoiceUntilCorrect(page) {
     await candidate.click();
     const feedback = page.locator(".feedback-box");
     await feedback.waitFor({ state: "visible" });
-    if (await feedback.evaluate((node) => node.classList.contains("ok"))) return;
+    if (await feedback.evaluate((node) => node.classList.contains("ok"))) {
+      const fit = await page.evaluate(() => {
+        const card = document.querySelector(".exercise-card");
+        const next = document.querySelector('[data-action="next-exercise"]');
+        if (!card || !next) return false;
+        const rect = next.getBoundingClientRect();
+        return card.scrollHeight <= card.clientHeight + 1 &&
+          rect.top >= 0 && rect.bottom <= window.innerHeight;
+      });
+      assert.equal(fit, true, "Le résultat et le bouton Question suivante doivent rester visibles sans défilement.");
+      return;
+    }
   }
   assert.fail("Aucune des réponses proposées n'a permis de terminer l'exercice.");
 }

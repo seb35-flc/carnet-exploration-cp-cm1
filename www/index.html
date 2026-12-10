@@ -2846,6 +2846,58 @@
         return list;
       }
 
+      // Phase 18 — compose une séance transversale en donnant la priorité aux révisions dues et aux notions fragiles.
+      function generateSmartSessionExercises(profile, length, bonusActive) {
+        const profObj = CURRICULUM[profile];
+        if (!profObj) return [];
+        const total = Math.max(1, Math.min(12, Number(length) || 8));
+        const now = Date.now();
+        const candidates = [];
+        profObj.subjects.forEach(function (subject) {
+          subject.subtopics.forEach(function (subtopic) {
+            if (subtopic.bonus && !bonusActive) return;
+            const mastery = getSubtopicMastery(subtopic.id);
+            const due = mastery.attempts > 0 && (!mastery.nextReviewAt || mastery.nextReviewAt <= now);
+            const accuracy = mastery.attempts ? mastery.correct / mastery.attempts : null;
+            const fragile = mastery.attempts >= 2 && accuracy < 0.7;
+            const weight = due ? 8 : (fragile ? 5 : (mastery.attempts === 0 ? 2 : 1));
+            candidates.push({ key: subject.id + ":" + subtopic.id, subjectId: subject.id, subtopicId: subtopic.id, weight: weight });
+          });
+        });
+        const exercises = [];
+        const signatures = [];
+        const usedFacts = [];
+        const selected = new Set();
+        const subjectCounts = {};
+        while (exercises.length < total) {
+          let available = candidates.filter(function (candidate) { return !selected.has(candidate.key); });
+          if (!available.length) break;
+          const previous = exercises.length ? exercises[exercises.length - 1].subject : null;
+          const otherSubjects = available.filter(function (candidate) { return candidate.subjectId !== previous; });
+          if (otherSubjects.length) available = otherSubjects;
+          let exercise = null;
+          while (available.length && !exercise) {
+            const weighted = [];
+            available.forEach(function (candidate) {
+              const adjusted = Math.max(1, Math.round(candidate.weight / (1 + (subjectCounts[candidate.subjectId] || 0) * 0.75)));
+              for (let i = 0; i < adjusted; i++) weighted.push(candidate);
+            });
+            const chosen = pickRandom(weighted);
+            selected.add(chosen.key);
+            exercise = buildSingleExercise(profile, chosen.subjectId, chosen.subtopicId, bonusActive, signatures, usedFacts);
+            if (!exercise) available = available.filter(function (candidate) { return candidate.key !== chosen.key; });
+          }
+          if (!exercise) break;
+          signatures.push(getExerciseSignature(exercise));
+          if (exercise.funFact) usedFacts.push(exercise.funFact);
+          exercises.push(exercise);
+          subjectCounts[exercise.subject] = (subjectCounts[exercise.subject] || 0) + 1;
+        }
+        state.seenSignatures = (state.seenSignatures || []).concat(signatures).slice(-1000);
+        saveState();
+        return exercises;
+      }
+
       function optionLabel(opt) {
         if (opt && typeof opt === "object") return opt.label;
         return String(opt);
@@ -2877,6 +2929,8 @@
           score: 0,
           startedAt: new Date().toISOString(),
           historySaved: false,
+          smartSession: false,
+          results: [],
           current: firstEx,
           answered: false,
           selectedOption: null,
@@ -2889,6 +2943,28 @@
         saveState();
         render();
         if (profile === "CP") speakFrench(firstEx.spokenPrompt || firstEx.prompt, false);
+      }
+
+      function startSmartSession(profile, length) {
+        const total = Math.max(1, Math.min(12, Number(length) || 8));
+        const exercises = generateSmartSessionExercises(profile, total, state.bonusMode);
+        if (!exercises.length) {
+          window.alert("Aucune question disponible pour composer une séance. Choisis un atelier ou réessaie plus tard.");
+          return;
+        }
+        if (exercises.length < total) window.alert("La séance a été adaptée : " + exercises.length + " questions distinctes sont disponibles pour le moment.");
+        state.activeProfile = profile;
+        state.session = {
+          profile: profile, subjectId: null, subtopicId: null, exercises: exercises,
+          index: 1, total: exercises.length, score: 0, startedAt: new Date().toISOString(),
+          historySaved: false, smartSession: true, results: [], current: exercises[0],
+          answered: false, selectedOption: null, typedValue: "", isCorrect: null,
+          feedbackShown: false, hadWrongAttempt: false
+        };
+        state.view = "exercise";
+        saveState();
+        render();
+        if (profile === "CP") speakFrench(exercises[0].spokenPrompt || exercises[0].prompt, false);
       }
 
       function isPinned(ex) {
@@ -2963,6 +3039,8 @@
 
         s.answered = true;
         if (!s.hadWrongAttempt) s.score += 1;
+        if (!Array.isArray(s.results)) s.results = [];
+        s.results.push({ subject: ex.subject, subtopic: ex.subtopic, firstTry: !s.hadWrongAttempt });
         playSoftTone("ok");
         recordMastery(ex.subtopic, true);
         render();
@@ -2980,7 +3058,10 @@
           subjectIds: subjectIds,
           subtopicId: session.subtopicId || null,
           score: Number(session.score) || 0,
-          total: Number(session.total) || exercises.length || 0
+          total: Number(session.total) || exercises.length || 0,
+          mode: session.smartSession ? "smart" : "standard",
+          durationSeconds: Math.max(0, Math.round((Date.now() - new Date(session.startedAt || Date.now()).getTime()) / 1000)),
+          correctFirstTry: Number(session.score) || 0
         };
         state.sessionHistory = [record].concat(state.sessionHistory || []).slice(0, 50);
         session.historySaved = true;
@@ -3063,7 +3144,7 @@
         const subjectsHtml = prof.subjects.map(function (subj) {
           let totalBox = 0;
           subj.subtopics.forEach(function (st) { totalBox += getSubtopicMastery(st.id).box; });
-          const maxBox = subj.subtopics.length * 4;
+          const maxBox = subj.subtopics.length * 5;
           const pct = Math.round((totalBox / Math.max(1, maxBox)) * 100);
           return [
             '<button class="subject-tile" data-action="open-subject" data-subject="' + escapeHtml(subj.id) + '">',
@@ -3100,8 +3181,13 @@
             '  </div>'
           ].join("\n") : "",
           '  <div class="subjects-grid">' + subjectsHtml + '</div>',
-          '  <div class="row-between mt-4">',
-          '    <button class="btn btn-primary" data-action="quick-session">▶ Jouer (6 questions)</button>',
+          '  <div class="pin-card mt-4">',
+          '    <div class="row-between"><strong>Ta séance du jour</strong><span class="badge badge-leitner">8 questions</span></div>',
+          '    <p class="small mt-2">Un mélange de matières adapté à tes progrès : les notions à réviser et les points difficiles passent en priorité.</p>',
+          '    <button class="btn btn-primary" data-action="quick-smart-session" style="width:100%;">✨ Commencer ma séance</button>',
+          '  </div>',
+          '  <div class="row-between mt-3" style="flex-wrap:wrap;">',
+          '    <button class="btn" data-action="quick-session">Séance libre · 6 questions</button>',
           '  </div>',
           state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
           '</section>'
@@ -3228,16 +3314,26 @@
 
       function renderSummary() {
         const s = state.session || { score: 0, total: 6 };
+        const subjects = Array.from(new Set((s.exercises || []).map(function (exercise) { return exercise.subject; }).filter(Boolean)));
+        const profile = CURRICULUM[s.profile] || CURRICULUM.CP;
+        const subjectLabels = subjects.map(function (id) {
+          const found = profile.subjects.find(function (subject) { return subject.id === id; });
+          return found ? found.name : id;
+        });
+        const elapsed = Math.max(0, Math.round((Date.now() - new Date(s.startedAt || Date.now()).getTime()) / 60000));
         return [
           '<section class="card">',
           '  <h2 style="margin:0 0 8px;">Bien joué ! Session terminée</h2>',
-          '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + escapeHtml(s.total) + '</strong>. Tes progrès et épingles sont enregistrés.</p>',
-          '  <div class="row-between mt-4">',
+          s.smartSession ? '  <p class="badge badge-leitner">Séance du jour terminée</p>' : '',
+          '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + escapeHtml(s.total) + '</strong> bonnes réponses du premier coup.</p>',
+          s.smartSession ? '  <div class="pin-card mt-3"><strong>Matières travaillées</strong><p class="small mt-2">' + escapeHtml(subjectLabels.join(" · ") || "Plusieurs matières") + '</p><p class="small">Durée : environ ' + elapsed + ' min</p></div>' : '',
+          '  <p class="small muted mt-2">Tes progrès et tes révisions sont enregistrés.</p>',
+          '  <div class="row-between mt-4" style="flex-wrap:wrap;">',
           '    <button class="btn" data-action="back-dashboard">← Thèmes</button>',
           '    <button class="btn btn-primary" data-action="replay-same">▶ Rejouer</button>',
           '  </div>',
           '</section>'
-        ].join("\n");
+        ].join("\\n");
       }
 
       function renderPins() {
@@ -3549,13 +3645,17 @@
           startSession(state.activeProfile, target.getAttribute("data-subject"), target.getAttribute("data-subtopic"), 6);
         } else if (action === "start-mixed-subject") {
           startSession(state.activeProfile, target.getAttribute("data-subject"), null, 6);
+        } else if (action === "quick-smart-session") {
+          startSmartSession(state.activeProfile || "CP", 8);
         } else if (action === "quick-session") {
           const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
           const randomSubj = pickRandom(prof.subjects);
           startSession(state.activeProfile, randomSubj.id, null, 6);
         } else if (action === "replay-same") {
           const s = state.session;
-          if (s) {
+          if (s && s.smartSession) {
+            startSmartSession(s.profile, s.total || 8);
+          } else if (s) {
             startSession(s.profile, s.subjectId, s.subtopicId, s.total || 6);
           } else {
             const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;

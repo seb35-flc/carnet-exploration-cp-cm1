@@ -30,6 +30,11 @@ async function clickAction(page, action) {
   await button.click();
 }
 
+async function assertNoLiteralNewlineMarkers(page, screen) {
+  const hasMarker = await page.locator("body").evaluate((node) => node.innerText.includes("\\\\n"));
+  assert.equal(hasMarker, false, `Des caractères "\\n" ne doivent pas apparaître à l’écran (${screen}).`);
+}
+
 async function answerChoiceUntilCorrect(page) {
   const options = page.locator(".option-btn");
   const count = await options.count();
@@ -72,6 +77,7 @@ async function answerChoiceUntilCorrect(page) {
 
 async function inspectExercise(page) {
   await page.locator(".question-text").waitFor({ state: "visible" });
+  await assertNoLiteralNewlineMarkers(page, "exercice");
   const choiceCount = await page.locator(".option-btn").count();
   const keypadCount = await page.locator(".numpad-key").count();
   assert.ok(choiceCount >= 2 || keypadCount === 12,
@@ -90,6 +96,7 @@ async function openProfile(page, profile) {
   await clickAction(page, "go-home");
   await page.locator(`[data-action="select-profile"][data-profile="${profile}"]`).click();
   await page.locator(".subject-tile").first().waitFor({ state: "visible" });
+  await assertNoLiteralNewlineMarkers(page, `tableau de bord ${profile}`);
 }
 
 
@@ -119,6 +126,7 @@ async function unlockSettings(page) {
   await clickAction(page, "open-settings");
   await clickAction(page, "unlock-settings");
   await page.getByText(/Thème de l’application/).waitFor({ state: "visible" });
+  await assertNoLiteralNewlineMarkers(page, "paramètres");
 }
 
 async function checkParentGate(page) {
@@ -147,6 +155,7 @@ try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+  await assertNoLiteralNewlineMarkers(page, "accueil");
 
   // Repères d'accessibilité clavier et structure de page.
   assert.equal(await page.getByRole("main").count(), 1, "La page doit exposer un repère principal.");

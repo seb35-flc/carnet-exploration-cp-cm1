@@ -382,11 +382,16 @@
 
     /* Exercise view: keep answer feedback and the next action on the same screen. */
     #main-content:has(.exercise-card) {
-      height: calc(100dvh - 76px);
+      height: calc(100dvh - 8px);
+      min-height: 0;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
+    body.exercise-view .app-shell { max-width: 100%; padding: 4px 8px; }
+    body.exercise-view .topbar { display: none; }
+    body.exercise-view #main-content { height: calc(100dvh - 8px); }
+    body.exercise-view .exercise-card { width: 100%; height: 100%; box-sizing: border-box; }
     .exercise-card {
       min-height: 0;
       max-height: 100%;
@@ -396,22 +401,40 @@
       gap: 7px;
       padding: clamp(10px, 2vh, 18px);
     }
-    .exercise-card .question-text { line-height: 1.2; }
-    .exercise-card .options-grid { gap: 7px; }
+    .exercise-card .question-text { line-height: 1.15; }
+    .exercise-card .context-quote,
+    .exercise-card .audio-status-note,
+    .exercise-card .funfact-box { display: none !important; }
+    .exercise-card > .row-between.mt-3 { margin-top: 0 !important; gap: 6px; }
+    .exercise-card .options-grid { gap: 6px; }
+    .exercise-card .options-grid .option-btn { min-width: 0; }
     .exercise-card .option-btn {
-      min-height: clamp(42px, 6.5vh, 58px);
-      padding: clamp(7px, 1.2vh, 12px);
+      min-height: clamp(40px, 6vh, 54px);
+      padding: clamp(5px, 0.9vh, 9px);
     }
+    .exercise-card .btn { min-height: 42px; padding: 8px 11px; }
+    .exercise-card .feedback-box { flex: 0 0 auto; }
+    .exercise-card .feedback-box p { line-height: 1.2; }
     .exercise-card .feedback-box {
       margin-top: 6px;
       padding: clamp(8px, 1.4vh, 12px);
     }
     .exercise-card .feedback-box p { margin-top: 5px !important; }
     .exercise-card .funfact-box { display: none; }
-    @media (max-height: 700px) {
-      .exercise-card .question-text { font-size: 16px !important; }
-      .exercise-card .cp-mode .option-btn { min-height: 42px; }
-      .exercise-card .context-quote { display: none; }
+    @media (max-height: 760px) {
+      .exercise-card { gap: 5px; padding: 7px 9px; }
+      .exercise-card .question-text { font-size: 15px !important; }
+      .exercise-card .option-btn { min-height: 38px; padding: 5px 8px; }
+      .exercise-card .feedback-box { padding: 7px 9px; margin-top: 3px; }
+      .exercise-card .feedback-box p { font-size: 12px !important; margin-top: 3px !important; }
+      .exercise-card .feedback-box .btn { min-height: 38px; }
+    }
+    @media (max-height: 620px) {
+      .exercise-card { gap: 3px; padding: 5px 7px; }
+      .exercise-card .question-text { font-size: 14px !important; }
+      .exercise-card .option-btn { min-height: 34px; font-size: 14px; }
+      .exercise-card .feedback-box { padding: 5px 7px; }
+      .exercise-card .feedback-box p { font-size: 11px !important; }
     }
     .feedback-box {
       margin-top: 18px;
@@ -2668,22 +2691,26 @@
       }
 
       function renderTopbar() {
-        const pinsCount = ((state.pins && state.pins[state.activeProfile]) || []).length;
+        if (state.view === "exercise") return "";
+        const pinsProfile = state.activeProfile || "CP";
+        const pinsCount = ((state.pins && state.pins[pinsProfile]) || []).length;
         return [
           '<header class="topbar">',
           '  <button type="button" class="brand" data-action="go-home" aria-label="Retour à l’accueil">',
           '    <div class="brand-mark">CE</div>',
           '    <div>',
-          '      <div class="brand-title">Carnet d\'Exploration</div>',
+          '      <div class="brand-title">Carnet d\\'Exploration</div>',
           '      <div class="brand-sub">CP & CM1</div>',
           '    </div>',
           '  </button>',
-          '  <div class="topbar-actions">',
-          state.activeProfile ? '<button class="btn" data-action="open-pins">📌 (' + escapeHtml(pinsCount) + ')</button>' : "",
-          '    <button class="btn" data-action="open-settings" aria-label="Paramètres">⚙️ Paramètres</button>',
-          '  </div>',
+          state.view === "home" ? [
+            '  <div class="topbar-actions">',
+            '<button class="btn" data-action="open-pins">📌 Épingles (' + escapeHtml(pinsCount) + ')</button>',
+            '<button class="btn" data-action="open-settings" aria-label="Paramètres">⚙️ Paramètres</button>',
+            '  </div>'
+          ].join("\\n") : "",
           '</header>'
-        ].join("\n");
+        ].join("\\n");
       }
 
       function renderHome() {
@@ -3041,6 +3068,7 @@
       }
 
       function render() {
+        document.body.classList.toggle("exercise-view", state.view === "exercise");
         applyBodyClasses();
         const root = document.getElementById("app");
         if (!root) return;
@@ -3091,18 +3119,19 @@
 
       function handleAppBack() {
         if (state.view === "home") {
-          state.view = "settings";
-          state.parentUnlocked = false;
-          state.parentPinPrompt = null;
+          // L'accueil est le point d'entrée protégé : Retour ne doit jamais ouvrir les réglages ni quitter l'app.
+          return;
         } else if (state.view === "settings") {
-          state.view = settingsReturnView || "home";
+          state.view = "home";
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
         } else if (state.view === "parent") {
           state.view = "settings";
+        } else if (state.view === "pins") {
+          state.view = "home";
         } else if (state.view === "exercise") {
           state.view = "subject";
-        } else if (state.view === "subject" || state.view === "pins" || state.view === "summary") {
+        } else if (state.view === "subject" || state.view === "summary") {
           state.view = "dashboard";
         } else {
           state.view = "home";
@@ -3176,21 +3205,24 @@
         } else if (action === "unlock-settings") {
           authenticateParent();
         } else if (action === "open-settings") {
-          settingsReturnView = state.view;
+          if (state.view !== "home") return;
+          settingsReturnView = "home";
           state.view = "settings";
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
           state.settingsAuthError = "";
           render();
         } else if (action === "close-settings") {
-          state.view = settingsReturnView || "home";
+          state.view = "home";
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
           render();
         } else if (action === "settings-parent") {
+          if (state.view !== "settings" || !state.parentUnlocked) return;
           state.view = "parent";
           render();
         } else if (action === "toggle-dark") {
+          if (state.view !== "settings" || !state.parentUnlocked) return;
           state.darkCm1 = !state.darkCm1;
           saveState();
           render();
@@ -3231,6 +3263,7 @@
         } else if (action === "toggle-pin") {
           if (state.session && state.session.current) togglePin(state.session.current);
         } else if (action === "open-pins") {
+          if (state.view !== "home") return;
           state.view = "pins";
           render();
         } else if (action === "remove-pin") {

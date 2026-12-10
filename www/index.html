@@ -4133,6 +4133,13 @@
           if (!Array.isArray(s.results)) s.results = [];
           s.results.push({ subject:s.current.subject, subtopic:s.current.subtopic, firstTry:null, reflection:s.current.inputType === "reflection", openActivity:s.current.inputType === "open_activity" });
           render();
+        } else if (action === "finish-reflection") {
+          const s = state.session;
+          if (!s || s.answered || !s.current || (s.current.inputType !== "reflection" && s.current.inputType !== "open_activity")) return;
+          s.answered = true; s.feedbackShown = true; s.isCorrect = null;
+          if (!Array.isArray(s.results)) s.results = [];
+          s.results.push({ subject:s.current.subject, subtopic:s.current.subtopic, firstTry:null, reflection:s.current.inputType === "reflection", openActivity:s.current.inputType === "open_activity" });
+          render();
         } else if (action === "choose-option") {
           submitAnswer(target.getAttribute("data-value"));
         } else if (action === "numpad-key") {

@@ -313,6 +313,27 @@ try {
   assert.match(historyRow, /[0-6]\s*\/\s*6/,
     "Le score de la séance doit être enregistré sur six exercices.");
   assert.equal(await page.locator('[data-action="start-revision"]').count() >= 0, true);
+
+  // Phase 18 : la séance du jour doit démarrer sur huit questions et afficher une consigne.
+  await openProfile(page, "CM1");
+  await clickAction(page, "quick-smart-session");
+  await page.locator(".question-text").waitFor({ state: "visible" });
+  const smartSessionScreen = await page.locator("section.card").innerText();
+  assert.match(smartSessionScreen, /1\\s*\\/\\s*8/, "La séance intelligente doit démarrer avec huit questions.");
+  assert.ok((await page.locator(".question-text").innerText()).trim().length > 0,
+    "La première question de la séance intelligente doit être affichée.");
+  await assertNoLiteralNewlineMarkers(page, "séance intelligente");
+  // Revenir au tableau de bord sans enregistrer une séance volontairement interrompue.
+  await page.evaluate(() => {
+    const control = document.createElement("button");
+    control.setAttribute("data-action", "go-home");
+    document.body.appendChild(control);
+    control.click();
+    control.remove();
+  });
+  await page.locator('[data-action="select-profile"][data-profile="CM1"]').waitFor({ state: "visible" });
+  await page.locator('[data-action="select-profile"][data-profile="CM1"]').click();
+  await page.locator('[data-action="quick-smart-session"]').waitFor({ state: "visible" });
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
   await openProfile(page, "CM1");
   await checkParentGate(page);

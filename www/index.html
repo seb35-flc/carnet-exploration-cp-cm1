@@ -2443,7 +2443,9 @@
           answered: false,
           selectedOption: null,
           typedValue: "",
-          isCorrect: null
+          isCorrect: null,
+          feedbackShown: false,
+          hadWrongAttempt: false
         };
         state.view = "exercise";
         saveState();
@@ -2483,31 +2485,50 @@
         render();
       }
 
+      function normalizeAnswerValue(value) {
+        return String(value == null ? "" : value)
+          .normalize("NFKC")
+          .trim()
+          .replace(/\\s+/g, " ")
+          .toLocaleLowerCase("fr");
+      }
+
       function submitAnswer(chosenOrNumber) {
         const s = state.session;
         if (!s || s.answered) return;
         const ex = s.current;
         let correct = false;
+        const submitted = chosenOrNumber !== undefined ? chosenOrNumber : s.typedValue;
 
         if (ex.inputType === "numeric") {
-          const userNum = parseFrNumber(chosenOrNumber !== undefined ? chosenOrNumber : s.typedValue);
+          const userNum = parseFrNumber(submitted);
           const expectedNum = parseFrNumber(ex.answer);
           correct = !Number.isNaN(userNum) && !Number.isNaN(expectedNum) && Math.abs(userNum - expectedNum) < 0.0001;
-          s.selectedOption = formatFrNumber(chosenOrNumber !== undefined ? chosenOrNumber : s.typedValue);
+          s.selectedOption = formatFrNumber(submitted);
         } else {
-          s.selectedOption = chosenOrNumber;
-          correct = String(chosenOrNumber) === String(ex.answer);
+          s.selectedOption = String(submitted == null ? "" : submitted);
+          correct = normalizeAnswerValue(submitted) === normalizeAnswerValue(ex.answer);
+        }
+
+        s.isCorrect = correct;
+        s.feedbackShown = true;
+        if (!correct) {
+          // Une erreur est signalée immédiatement, mais l'enfant peut corriger sa réponse.
+          s.answered = false;
+          s.hadWrongAttempt = true;
+          playSoftTone("warn");
+          recordMastery(ex.subtopic, false);
+          render();
+          if (s.profile === "CP") speakFrench("Ce n'est pas encore la bonne réponse. Essaie encore.", false);
+          return;
         }
 
         s.answered = true;
-        s.isCorrect = correct;
-        if (correct) s.score += 1;
-        playSoftTone(correct ? "ok" : "warn");
-        recordMastery(ex.subtopic, correct);
+        if (!s.hadWrongAttempt) s.score += 1;
+        playSoftTone("ok");
+        recordMastery(ex.subtopic, true);
         render();
-        if (s.profile === "CP") {
-          speakFrench((correct ? "Bravo ! " : "Regarde bien : ") + ex.explanation, false);
-        }
+        if (s.profile === "CP") speakFrench("Bravo ! " + ex.explanation, false);
       }
 
       function nextExercise() {
@@ -2528,6 +2549,8 @@
         s.selectedOption = null;
         s.typedValue = "";
         s.isCorrect = null;
+        s.feedbackShown = false;
+        s.hadWrongAttempt = false;
         render();
         if (s.profile === "CP") speakFrench(nextEx.spokenPrompt || nextEx.prompt, false);
       }
@@ -2692,10 +2715,8 @@
             const label = optionLabel(opt);
             const pict = optionPict(opt);
             let cls = "option-btn";
-            if (s.answered) {
-              if (String(label) === String(ex.answer)) cls += " correct";
-              else if (String(label) === String(s.selectedOption) && !s.isCorrect) cls += " wrong";
-            }
+            if (s.answered && String(label) === String(ex.answer)) cls += " correct";
+            else if (s.feedbackShown && String(label) === String(s.selectedOption) && !s.isCorrect) cls += " wrong";
             return [
               '<button type="button" class="' + cls + '" data-action="choose-option" data-value="' + escapeHtml(label) + '"' + (s.answered ? " disabled" : "") + '>',
               '  <span>' + escapeHtml(label) + '</span>',
@@ -2707,23 +2728,23 @@
         }
 
         let feedbackHtml = "";
-        if (s.answered) {
+        if (s.answered || s.feedbackShown) {
           const fbClass = s.isCorrect ? "feedback-box ok" : "feedback-box warn";
-          const fbTitle = s.isCorrect
-            ? "Bravo ! Bonne réponse."
-            : "Réponse attendue : " + formatFrNumber(ex.answer);
+          const fbTitle = s.isCorrect ? "Bravo ! Bonne réponse." : "Pas tout à fait. Essaie encore.";
           feedbackHtml = [
-            '<div class="' + fbClass + '">',
+            '<div class="' + fbClass + '" role="status" aria-live="polite">',
             '  <div class="row-between">',
             '    <strong>' + escapeHtml(fbTitle) + '</strong>',
-            '<button type="button" class="btn btn-audio" data-action="speak-feedback">🔊 Écouter</button>',
+            s.isCorrect ? '<button type="button" class="btn btn-audio" data-action="speak-feedback">🔊 Écouter</button>' : "",
             '  </div>',
-            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(ex.explanation) + '</p>',
-            ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
-            '  <div class="mt-3 row-between">',
-            '    <span></span>',
-            '    <button type="button" class="btn btn-primary" data-action="next-exercise">' + (s.index >= s.total ? "Bilan ✓" : "Suivant →") + "</button>",
-            '  </div>',
+            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(s.isCorrect ? ex.explanation : "Ta réponse a été prise en compte. Relis la consigne et choisis une autre réponse.") + '</p>',
+            s.isCorrect && ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
+            s.answered ? [
+              '  <div class="mt-3 row-between">',
+              '    <span></span>',
+              '    <button type="button" class="btn btn-primary" data-action="next-exercise">' + (s.index >= s.total ? "Bilan ✓" : "Suivant →") + "</button>",
+              '  </div>'
+            ].join("\n") : "",
             '</div>'
           ].join("\n");
         }
@@ -2964,13 +2985,16 @@
           const k = target.getAttribute("data-key");
           if (k === "⌫") {
             s.typedValue = (s.typedValue || "").slice(0, -1);
+            s.feedbackShown = false;
           } else if (k === ",") {
             if ((s.typedValue || "").indexOf(",") === -1 && (s.typedValue || "").indexOf(".") === -1) {
               s.typedValue = (s.typedValue || "0") + ",";
+              s.feedbackShown = false;
             }
           } else {
             if ((s.typedValue || "").length < 8) {
               s.typedValue = (s.typedValue || "") + k;
+              s.feedbackShown = false;
             }
           }
           render();
@@ -3013,7 +3037,9 @@
               answered: false,
               selectedOption: null,
               typedValue: "",
-              isCorrect: null
+              isCorrect: null,
+              feedbackShown: false,
+              hadWrongAttempt: false
             };
             state.view = "exercise";
             render();
@@ -3068,14 +3094,17 @@
         if (!ex || ex.inputType !== "numeric") return;
         if (ev.key >= "0" && ev.key <= "9") {
           state.session.typedValue = (state.session.typedValue || "") + ev.key;
+          state.session.feedbackShown = false;
           render();
         } else if (ev.key === "," || ev.key === ".") {
           if ((state.session.typedValue || "").indexOf(",") === -1) {
             state.session.typedValue = (state.session.typedValue || "0") + ",";
+            state.session.feedbackShown = false;
             render();
           }
         } else if (ev.key === "Backspace") {
           state.session.typedValue = (state.session.typedValue || "").slice(0, -1);
+          state.session.feedbackShown = false;
           render();
         } else if (ev.key === "Enter" && state.session.typedValue) {
           submitAnswer(state.session.typedValue);

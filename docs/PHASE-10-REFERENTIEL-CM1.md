@@ -270,6 +270,32 @@ Périmètre de cette passe : branches procédurales CM1 de `www/index.html`, lec
 1. Ajouter des tests déterministes des générateurs existants avant de modifier leurs banques.
 2. Corriger les écarts de contenu des ateliers existants (multiples, contenances, passé composé, grammaire).
 3. Reclasser les homophones et les contenus bonus selon leur statut réel dans le programme.
-4. Auditer intégralement les 52 questions de la banque éditoriale sciences, en séparant CP et CM1.
+4. Auditer la banque éditoriale de sciences (48 questions : 24 CP et 24 CM1), puis enrichir le CM1 selon le programme 2026.
 5. Compléter la matrice officielle compétence par compétence avant de lancer les phases d'enrichissement.
 
+
+
+## 12. Audit de la banque éditoriale de sciences — inventaire corrigé
+
+La lecture directe de `EDITORIAL_BANK` dans `www/index.html` dénombre **48 questions de sciences : 24 CP et 24 CM1**. La mention de 52 questions dans la première passe était erronée ; elle est corrigée ici. Les tests de structure existants vérifient la présence des réponses, l'unicité des choix et les explications, mais ne suffisent pas à certifier l'alignement pédagogique de chaque question.
+
+Le détail de l'audit CM1, question par question, est consigné dans `docs/PHASE-10-AUDIT-SCIENCES-CM1.md`.
+
+Référentiel utilisé : arrêté du 5 juin 2026, BO n°24 du 11 juin 2026, annexe 2 « Programme de sciences et technologie du cycle 3 ». Il s'applique au CM1 dès la rentrée 2026-2027. Le programme CM1 est organisé autour de quatre domaines : matière/mouvements/signaux ; êtres vivants/environnement ; corps humain/santé ; objets techniques/société. Il attend aussi une pratique réelle de l'observation, de la mesure, de l'expérimentation, de la modélisation, de l'argumentation et de la vérification des sources.
+
+### Synthèse de l'audit CM1
+
+- **À conserver comme noyau à renforcer** : circuits électriques et sécurité, conducteurs/isolants, mélanges et séparation, mesure de température, réseaux alimentaires, besoins des végétaux, phénomènes terrestres.
+- **À reformuler pour coller aux attendus** : rôle des végétaux dans le réseau alimentaire (éviter de réduire l'apprentissage à un mot de vocabulaire) ; séisme (ajouter risque, conséquences et prévention) ; astronomie (lier les notions au mouvement apparent du Soleil, aux ombres, à la durée du jour et aux saisons).
+- **À déplacer en approfondissement clairement identifié** : planètes autres que la Terre, composition de l'air et dioxygène, cœur, ectothermie, énergie renouvelable, haute tension. Ces notions ne sont pas des objectifs CM1 explicitement listés dans l'annexe.
+- **À réserver à la progression ultérieure** : décomposeurs/recyclage de matière et changements d'état détaillés (vaporisation notamment), qui relèvent des approfondissements du programme en sixième ou CM2 selon la notion. Une question bonus peut rester une ouverture culturelle, mais ne doit pas être présentée comme une compétence CM1 acquise.
+- **Lacunes majeures** : classification en groupes emboîtés et identification par clé de détermination ; reproduction animale, fécondation, oviparité/viviparité ; définition et observation d'un écosystème ; relations de prédation et coopération ; réseaux alimentaires et effets d'une perturbation ; relevés météorologiques et représentation des données ; phases lunaires et travail sur les ombres ; programmation d'objets techniques et étude d'objets en réponse à un besoin.
+
+L'application reste un outil de consolidation : elle ne peut pas remplacer les expériences, observations et réalisations matérielles demandées par le programme. Il faudra donc prévoir des fiches « mission réelle » associées aux quiz, et non prétendre couvrir les démarches scientifiques par des QCM seuls.
+
+### Correction de l'ordre de traitement
+
+1. Stabiliser les tests de génération et de contenu existants.
+2. Corriger la progression CM1 des sciences et séparer nettement le socle des approfondissements.
+3. Compléter les compétences absentes à partir de l'annexe officielle.
+4. Reprendre les autres disciplines avec la même distinction entre conformité, consolidation et curiosité.

@@ -1009,7 +1009,7 @@
         CM1: {
           label: "Atelier — CM1",
           ageLabel: "9–10 ans · Cycle 3",
-          description: "Raisonnement, fractions, décimaux, périmètres, aires et durées, conjugaison sur 20 verbes, sciences, défis bonus +1 et esprit critique.",
+          description: "Nombres jusqu’à 6 chiffres, fractions et décimaux, calcul, mesures, géométrie, données et proportionnalité, problèmes et raisonnement.",
           subjects: [
             {
               id: "maths",
@@ -1021,7 +1021,9 @@
                 { id: "cm1_fractions_dec", name: "Fractions et décimaux", pict: "🥧", desc: "Fractions d'une quantité, dixièmes, centièmes et recompositions.", mode: "proc_cm1_frac_dec", bonus: false },
                 { id: "cm1_calcul_division", name: "Calculs, multiples et divisions", pict: "✖️", desc: "Produits, divisions euclidiennes, multiples et calculs astucieux.", mode: "proc_cm1_calc_div", bonus: false },
                 { id: "cm1_grandeurs_mesures", name: "Longueurs, périmètres, aires et durées", pict: "📏", desc: "Conversions m/km/g/L, périmètres, aires et durées.", mode: "proc_cm1_mesures", bonus: false },
-                { id: "cm1_enigmes_plus1", name: "Défis et raisonnements (+1)", pict: "🎯", desc: "Comparaisons de décimaux, encadrements et problèmes à étapes.", mode: "proc_cm1_defis", bonus: true }
+                { id: "cm1_enigmes_plus1", name: "Défis et raisonnements (+1)", pict: "🎯", desc: "Comparaisons de décimaux, encadrements et problèmes à étapes.", mode: "proc_cm1_defis", bonus: true },
+                { id: "cm1_geometrie_espace", name: "Géométrie et espace", pict: "📐", desc: "Polygones, propriétés, solides et repérage sur quadrillage.", mode: "proc_cm1_geo", bonus: false },
+                { id: "cm1_donnees_proportionnalite", name: "Données et proportionnalité", pict: "📊", desc: "Lire des tableaux, comparer des données et résoudre des situations de proportionnalité simples.", mode: "proc_cm1_donnees", bonus: false }
               ]
             },
             {
@@ -2007,7 +2009,135 @@
           }
         }
 
-        // 13. CM1 — Conjugaison (20 verbes × 3 temps × 6 pronoms = 360 combinaisons, x4 direct + distracteurs variés)
+        // 13. CM1 — Géométrie et espace : propriétés, solides et repérage.
+        if (mode === "proc_cm1_geo") {
+          const kind = randInt(1, 4);
+          if (kind === 1) {
+            const shape = pickRandom([
+              { name: "triangle", sides: 3, vertices: 3 },
+              { name: "quadrilatère", sides: 4, vertices: 4 },
+              { name: "pentagone", sides: 5, vertices: 5 },
+              { name: "hexagone", sides: 6, vertices: 6 }
+            ]);
+            const ask = Math.random() < 0.5 ? "côtés" : "sommets";
+            const answer = ask === "côtés" ? shape.sides : shape.vertices;
+            return {
+              id: "gen-" + mode + "-poly-" + shape.name + "-" + ask,
+              signature: mode + ":poly:" + shape.name + ":" + ask,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
+              prompt: "Combien de " + ask + " possède un " + shape.name + " ?",
+              context: "Un polygone est une figure fermée formée de segments.",
+              options: shuffleArray([String(answer), String(answer + 1), String(Math.max(3, answer - 1)), "8"]),
+              answer: String(answer),
+              explanation: "Un " + shape.name + " possède " + answer + " " + ask + ".",
+              funFact
+            };
+          } else if (kind === 2) {
+            const solid = pickRandom([
+              { name: "cube", faces: 6, sommets: 8, aretes: 12 },
+              { name: "pavé droit", faces: 6, sommets: 8, aretes: 12 },
+              { name: "pyramide à base carrée", faces: 5, sommets: 5, aretes: 8 }
+            ]);
+            const prop = pickRandom(["faces", "sommets", "arêtes"]);
+            const key = prop === "faces" ? "faces" : prop === "sommets" ? "sommets" : "aretes";
+            const answer = solid[key];
+            return {
+              id: "gen-" + mode + "-solid-" + solid.name + "-" + prop,
+              signature: mode + ":solid:" + solid.name + ":" + prop,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
+              prompt: "Combien de " + prop + " compte un " + solid.name + " ?",
+              context: "Observe le solide et distingue faces, sommets et arêtes.",
+              options: shuffleArray([String(answer), String(answer + 2), String(Math.max(1, answer - 2)), "10"]),
+              answer: String(answer),
+              explanation: "Un " + solid.name + " possède " + answer + " " + prop + ".",
+              funFact
+            };
+          } else if (kind === 3) {
+            const property = pickRandom([
+              { prompt: "Deux droites qui se coupent en formant un angle droit sont…", answer: "perpendiculaires", distractors: ["parallèles", "courbes", "confondues"] },
+              { prompt: "Deux droites qui gardent toujours le même écart et ne se coupent jamais sont…", answer: "parallèles", distractors: ["perpendiculaires", "sécantes", "courbes"] },
+              { prompt: "Un rectangle possède…", answer: "quatre angles droits", distractors: ["trois côtés", "un seul angle droit", "cinq sommets"] }
+            ]);
+            return {
+              id: "gen-" + mode + "-property-" + property.answer,
+              signature: mode + ":property:" + property.answer,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
+              prompt: property.prompt, context: "Vocabulaire et propriétés géométriques.",
+              options: shuffleArray([property.answer].concat(property.distractors)),
+              answer: property.answer, explanation: property.answer.charAt(0).toUpperCase() + property.answer.slice(1) + ".", funFact
+            };
+          } else {
+            const x = randInt(1, 8), y = randInt(1, 8);
+            const target = "(" + x + " ; " + y + ")";
+            const options = [target, "(" + y + " ; " + x + ")", "(" + (x + 1) + " ; " + y + ")", "(" + x + " ; " + (y + 1) + ")"];
+            return {
+              id: "gen-" + mode + "-coord-" + x + "-" + y,
+              signature: mode + ":coord:" + x + ":" + y,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
+              prompt: "Sur un quadrillage, avance de " + x + " cases vers la droite puis de " + y + " vers le haut. Quelles coordonnées obtiens-tu ?",
+              context: "On lit d'abord l'abscisse (horizontal), puis l'ordonnée (vertical).",
+              options: shuffleArray(options), answer: target,
+              explanation: "On lit d'abord le déplacement horizontal, puis le vertical : (" + x + " ; " + y + ").", funFact
+            };
+          }
+        }
+
+        // 14. CM1 — Données et proportionnalité : lire, comparer et modéliser.
+        if (mode === "proc_cm1_donnees") {
+          const kind = randInt(1, 4);
+          if (kind === 1) {
+            const a = randInt(8, 24), b = randInt(5, 20), c = randInt(4, 18);
+            const names = ["romans", "documentaires", "bandes dessinées"];
+            const vals = [a, b, c];
+            const index = randInt(0, 2);
+            return {
+              id: "gen-" + mode + "-table-" + a + "-" + b + "-" + c + "-" + index,
+              signature: mode + ":table:" + a + ":" + b + ":" + c + ":" + index,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
+              prompt: "Le tableau de la bibliothèque indique : romans " + a + ", documentaires " + b + ", bandes dessinées " + c + ". Quelle catégorie compte le plus d'emprunts ?",
+              context: "Lis les trois valeurs puis compare-les.",
+              options: shuffleArray(names.concat(["albums"]).map((n, i) => n)),
+              answer: names[vals.indexOf(Math.max(...vals))],
+              explanation: "La valeur la plus élevée est " + Math.max(...vals) + " : ce sont les " + names[vals.indexOf(Math.max(...vals))] + ".",
+              funFact
+            };
+          } else if (kind === 2) {
+            const morning = randInt(12, 35), afternoon = randInt(12, 35);
+            const total = morning + afternoon;
+            return {
+              id: "gen-" + mode + "-total-" + morning + "-" + afternoon,
+              signature: mode + ":total:" + morning + ":" + afternoon,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "numeric",
+              prompt: "Un musée accueille " + morning + " visiteurs le matin et " + afternoon + " l'après-midi. Combien de visiteurs au total ?",
+              context: "Tableau de fréquentation : matin / après-midi.",
+              answer: String(total), explanation: morning + " + " + afternoon + " = " + total + " visiteurs.", funFact
+            };
+          } else if (kind === 3) {
+            const unit = randInt(2, 8), quantity = randInt(2, 6);
+            const total = unit * quantity;
+            return {
+              id: "gen-" + mode + "-prop-" + unit + "-" + quantity,
+              signature: mode + ":prop:" + unit + ":" + quantity,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "numeric",
+              prompt: "Un carnet coûte " + unit + " €. Combien coûtent " + quantity + " carnets identiques ?",
+              context: "Même prix pour chaque carnet : on peut additionner plusieurs fois ou multiplier.",
+              answer: String(total), explanation: quantity + " × " + unit + " € = " + total + " €.", funFact
+            };
+          } else {
+            const packs = randInt(2, 5), perPack = randInt(3, 8);
+            const total = packs * perPack;
+            return {
+              id: "gen-" + mode + "-groups-" + packs + "-" + perPack,
+              signature: mode + ":groups:" + packs + ":" + perPack,
+              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "numeric",
+              prompt: "Il y a " + packs + " boîtes contenant chacune " + perPack + " crayons. Combien de crayons en tout ?",
+              context: "Des groupes de même taille : multiplication.",
+              answer: String(total), explanation: packs + " groupes de " + perPack + " : " + packs + " × " + perPack + " = " + total + ".", funFact
+            };
+          }
+        }
+
+        // 15. CM1 — Conjugaison (20 verbes × 3 temps × 6 pronoms = 360 combinaisons, x4 direct + distracteurs variés)
         if (mode === "proc_cm1_conj") {
           const verbKeys = Object.keys(CONJUGATION_DATA);
           const vObj = CONJUGATION_DATA[pickRandom(verbKeys)];

@@ -3652,11 +3652,9 @@
         const subjectStatsHtml = subjects.map(function (id) {
           const found = profile.subjects.find(function (subject) { return subject.id === id; });
           const stats = statsBySubject[id] || { total: 0, firstTry: 0 };
+          if (!stats.total) return "";
           return '<div class="small">' + escapeHtml(found ? found.name : id) + ' : ' + stats.firstTry + ' / ' + stats.total + ' du premier coup</div>';
         }).join("");
-        const evaluatedCount = (s.results || []).filter(function (result) { return result.firstTry !== null; }).length;
-        const reflectionCount = (s.results || []).filter(function (result) { return result.reflection; }).length;
-        const creativeCount = (s.results || []).filter(function (result) { return result.openActivity; }).length;
         const evaluatedCount = (s.results || []).filter(function (result) { return result.firstTry !== null; }).length;
         const reflectionCount = (s.results || []).filter(function (result) { return result.reflection; }).length;
         const creativeCount = (s.results || []).filter(function (result) { return result.openActivity; }).length;
@@ -3801,8 +3799,6 @@
         const totalDuration = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.durationSeconds) || 0); }, 0);
         const totalReflections = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.reflectionCount) || 0); }, 0);
         const totalCreative = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.openActivityCount) || 0); }, 0);
-        const totalReflections = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.reflectionCount) || 0); }, 0);
-        const totalCreative = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.openActivityCount) || 0); }, 0);
         const successRate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
         const durationLabel = totalDuration >= 3600
           ? Math.floor(totalDuration / 3600) + " h " + Math.round((totalDuration % 3600) / 60) + " min"
@@ -3906,8 +3902,6 @@
             metricCard("Réussite au premier essai", successRate + "%", totalCorrect + " / " + totalQuestions + " questions") +
             metricCard("Temps d’apprentissage", durationLabel, "Durée cumulée") +
             metricCard("Thèmes travaillés", reviewedTopics.length, "Compétences avec réponses") +
-            metricCard("Réflexions menées", totalReflections, "Questions ouvertes explorées") +
-            metricCard("Défis créatifs", totalCreative, "Activités sans note") +
             metricCard("Réflexions menées", totalReflections, "Questions ouvertes explorées") +
             metricCard("Défis créatifs", totalCreative, "Activités sans note") +
           '</div>',
@@ -4126,13 +4120,6 @@
           render();
         } else if (action === "test-voice") {
           speakFrench("Bonjour ! La synthèse vocale française fonctionne bien.", true);
-        } else if (action === "finish-reflection") {
-          const s = state.session;
-          if (!s || s.answered || !s.current || (s.current.inputType !== "reflection" && s.current.inputType !== "open_activity")) return;
-          s.answered = true; s.feedbackShown = true; s.isCorrect = null;
-          if (!Array.isArray(s.results)) s.results = [];
-          s.results.push({ subject:s.current.subject, subtopic:s.current.subtopic, firstTry:null, reflection:s.current.inputType === "reflection", openActivity:s.current.inputType === "open_activity" });
-          render();
         } else if (action === "finish-reflection") {
           const s = state.session;
           if (!s || s.answered || !s.current || (s.current.inputType !== "reflection" && s.current.inputType !== "open_activity")) return;

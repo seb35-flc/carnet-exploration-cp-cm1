@@ -134,6 +134,7 @@ try {
   await page.locator('[data-action="toggle-voice"]').waitFor({ state: "visible" });
   await clickAction(page, "lock-parent");
   await page.locator("#parent-answer-input").waitFor({ state: "visible" });
+  await checkParentGate(page);
   page.once("dialog", (dialog) => dialog.accept());
   await clickAction(page, "reset-progress");
   await page.getByText("Qui joue aujourd'hui ?").waitFor({ state: "visible" });

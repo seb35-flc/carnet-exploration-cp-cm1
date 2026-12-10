@@ -3663,7 +3663,7 @@
           '<section class="card">',
           '  <h2 style="margin:0 0 8px;">Bien joué ! Session terminée</h2>',
           s.smartSession ? '  <p class="badge badge-leitner">Séance du jour terminée</p>' : '',
-          '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + evaluatedCount + '</strong> bonnes réponses du premier coup.</p>',
+          evaluatedCount ? '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + evaluatedCount + '</strong> bonnes réponses du premier coup.</p>' : '  <p class="muted">Cette séance contient uniquement des activités ouvertes, sans note.</p>',
           reflectionCount ? '  <p class="small">' + reflectionCount + ' question(s) philosophique(s) explorée(s), sans note ni réponse imposée.</p>' : '',
           creativeCount ? '  <p class="small">' + creativeCount + ' défi(s) créatif(s) réalisé(s), sans note.</p>' : '',
           s.smartSession ? '  <div class="pin-card mt-3"><strong>Matières travaillées</strong><p class="small mt-2">' + escapeHtml(subjectLabels.join(" · ") || "Plusieurs matières") + '</p>' + subjectStatsHtml + '<p class="small mt-2">Durée : environ ' + elapsed + ' min</p></div>' : '',

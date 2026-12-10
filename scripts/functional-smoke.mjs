@@ -4,7 +4,13 @@ import { readFile } from "node:fs/promises";
 import { chromium } from "playwright";
 
 const html = await readFile(new URL("../www/index.html", import.meta.url));
+const nativeBundle = await readFile(new URL("../www/native-plugins.js", import.meta.url));
 const server = createServer((req, res) => {
+  if (req.url === "/native-plugins.js") {
+    res.writeHead(200, { "content-type": "text/javascript; charset=utf-8" });
+    res.end(nativeBundle);
+    return;
+  }
   if (req.url !== "/") {
     res.writeHead(404);
     res.end("Not found");
@@ -108,6 +114,14 @@ try {
   browser = await chromium.launch({ headless: true });
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   const page = await context.newPage();
+  await page.addInitScript(() => {
+    window.__ttsCalls = [];
+    window.CarnetTextToSpeech = {
+      stop: async () => {},
+      isLanguageSupported: async ({ lang }) => ({ supported: lang === "fr-FR" }),
+      speak: async (options) => { window.__ttsCalls.push(options); }
+    };
+  });
   const pageErrors = [];
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.route("https://**/*", (route) => route.abort());
@@ -167,6 +181,12 @@ try {
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
   await openProfile(page, "CM1");
   await checkParentGate(page);
+  await clickAction(page, "test-voice");
+  await page.waitForFunction(() => window.__ttsCalls && window.__ttsCalls.length > 0);
+  const nativeSpeechCall = await page.evaluate(() => window.__ttsCalls[0]);
+  assert.equal(nativeSpeechCall.lang, "fr-FR", "Le plugin natif doit recevoir le français de France.");
+  assert.match(nativeSpeechCall.text, /synthèse vocale française fonctionne bien/i,
+    "Le test vocal doit transmettre la phrase de démonstration au plugin natif.");
   await clickAction(page, "toggle-voice");
   await page.locator('[data-action="toggle-voice"]').waitFor({ state: "visible" });
   await clickAction(page, "lock-parent");

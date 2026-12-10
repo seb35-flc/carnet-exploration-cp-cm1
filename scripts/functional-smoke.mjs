@@ -75,6 +75,41 @@ async function answerChoiceUntilCorrect(page) {
   assert.fail("Aucune des réponses proposées n'a permis de terminer l'exercice.");
 }
 
+function solveNumericPrompt(prompt) {
+  let m;
+  if ((m = prompt.match(/Calcule (\\d+)\\/(\\d+) de (\\d+)/))) return Number(m[1]) * (Number(m[3]) / Number(m[2]));
+  if ((m = prompt.match(/Calcule 1\\/(\\d+) de (\\d+)/))) return Number(m[2]) / Number(m[1]);
+  if ((m = prompt.match(/Calcule(?: rapidement)?:? (\\d+) × (\\d+)/))) return Number(m[1]) * Number(m[2]);
+  if ((m = prompt.match(/Calcule : (\\d+) ([+−]) (\\d+)/))) return Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]);
+  if ((m = prompt.match(/division euclidienne de (\\d+) par (\\d+), quel est le (quotient entier|reste)/))) {
+    const quotient = Math.floor(Number(m[1]) / Number(m[2]));
+    return m[3] === "reste" ? Number(m[1]) % Number(m[2]) : quotient;
+  }
+  if ((m = prompt.match(/Convertis (\\d+) km en mètres/))) return Number(m[1]) * 1000;
+  if ((m = prompt.match(/Convertis (\\d+) m en centimètres/))) return Number(m[1]) * 100;
+  if ((m = prompt.match(/Convertis (\\d+) kg en grammes/))) return Number(m[1]) * 1000;
+  if ((m = prompt.match(/Convertis (\\d+) L en centilitres/))) return Number(m[1]) * 100;
+  if ((m = prompt.match(/périmètre .* carré de (\\d+) cm de côté/))) return Number(m[1]) * 4;
+  if ((m = prompt.match(/périmètre .* rectangle de longueur (\\d+) cm et de largeur (\\d+) cm/))) return 2 * (Number(m[1]) + Number(m[2]));
+  if ((m = prompt.match(/aire .* rectangle de (\\d+) cm sur (\\d+) cm/))) return Number(m[1]) * Number(m[2]);
+  if ((m = prompt.match(/Combien paie-t-il en tout/))) {
+    const n = prompt.match(/achète (\\d+) cahiers à (\\d+) € l'unité et une trousse à (\\d+) €/);
+    if (n) return Number(n[1]) * Number(n[2]) + Number(n[3]);
+  }
+  if ((m = prompt.match(/calcule (\\d+) × 9/))) return Number(m[1]) * 9;
+  throw new Error("Le test ne sait pas résoudre cette consigne numérique : " + prompt);
+}
+
+async function answerNumericCorrectly(page) {
+  const prompt = await page.locator(".question-text").innerText();
+  const answer = String(solveNumericPrompt(prompt));
+  for (const digit of answer) {
+    await page.locator('[data-action="numpad-key"][data-key="' + digit + '"]').first().click();
+  }
+  await clickAction(page, "submit-numeric");
+  await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+}
+
 async function inspectExercise(page) {
   await page.locator(".question-text").waitFor({ state: "visible" });
   await assertNoLiteralNewlineMarkers(page, "exercice");
@@ -259,11 +294,7 @@ try {
     if (await page.locator(".option-btn").count() >= 2) {
       await answerChoiceUntilCorrect(page);
     } else {
-      for (const digit of "999999") {
-        await page.locator('[data-action="numpad-key"][data-key="' + digit + '"]').first().click();
-      }
-      await clickAction(page, "submit-numeric");
-      await page.locator(".feedback-box").waitFor({ state: "visible" });
+      await answerNumericCorrectly(page);
     }
     await clickAction(page, "next-exercise");
     if (question < 5) await page.locator(".question-text").waitFor({ state: "visible" });

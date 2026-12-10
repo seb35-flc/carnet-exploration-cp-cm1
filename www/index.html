@@ -2388,7 +2388,7 @@
         });
       }
 
-      // Pré-génération garantie sans doublon de toute la série de 6 questions
+      // Pré-génération d'une série sans répétition, éventuellement raccourcie si le stock distinct est épuisé.
       function generateUniqueSessionExercises(profile, subjectId, subtopicId, length, bonusActive) {
         const total = length || 6;
         const list = [];

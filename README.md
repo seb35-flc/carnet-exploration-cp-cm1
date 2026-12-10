@@ -24,3 +24,12 @@ npx cap open android
 - Contrôles d'intégrité des 109 faits complémentaires et des banques de questions.
 - Les ateliers restent des exercices de consolidation : ils ne constituent pas à eux seuls une couverture exhaustive des programmes officiels. Les démarches d'observation, d'expérimentation et de modélisation en sciences nécessitent aussi des activités pratiques.
 - Références de cadrage : programmes de français cycle 2 (BO du 31 octobre 2024) et cycle 3 (BO du 17 avril 2025) ; programmes de sciences et technologie cycles 2 et 3 (BO du 11 juin 2026, applicables au CP et au CM1 à la rentrée 2026-2027).
+
+
+## Ergonomie et accessibilité — phase 8
+
+- Zones tactiles renforcées : boutons principaux d'au moins 48 px, choix de réponse d'au moins 56 px.
+- Focus clavier nettement visible et bouton d'accueil utilisable au clavier.
+- Repère principal `main` et valeurs de progression exposées aux technologies d'assistance.
+- Mise en page dédiée aux petits écrans (dont 360 px), aux téléphones pliables en paysage et aux préférences de réduction des animations.
+- Tests Chromium : repères accessibles, focus clavier, tailles tactiles, progression annoncée, absence de débordement en portrait/paysage et respect de `prefers-reduced-motion`.

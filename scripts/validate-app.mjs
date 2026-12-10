@@ -19,3 +19,21 @@ assert.match(html, /STORAGE_KEYS\.forEach\(function \(key\) \{ localStorage\.rem
 assert.match(html, /storageUnavailable = true/,
   "Une erreur de sauvegarde doit être détectée.");
 console.log("Contrôles réussis : syntaxe JavaScript, clés de stockage, réinitialisation et détection des erreurs de sauvegarde.");
+
+const helperMatch = html.match(/function selectUniqueCandidate\\([\\s\\S]*?\\n      }/);
+assert.ok(helperMatch, "Le sélecteur anti-doublon doit être présent.");
+const selectUniqueCandidate = vm.runInNewContext("(" + helperMatch[0].trim() + ")");
+const signatureOf = (item) => item.id;
+const recent = [{ id: "a" }, { id: "b" }];
+assert.equal(selectUniqueCandidate(recent, signatureOf, ["a"], ["b"], () => 0).id, "b",
+  "Le sélecteur doit exclure les exercices déjà utilisés dans la session.");
+assert.equal(selectUniqueCandidate(recent, signatureOf, [], ["a", "b"], () => 0).id, "a",
+  "Quand tout a déjà été vu récemment, le sélecteur peut réutiliser un ancien exercice mais pas un doublon de session.");
+assert.equal(selectUniqueCandidate(recent, signatureOf, ["a", "b"], [], () => 0), null,
+  "Le sélecteur doit renvoyer null si tous les candidats sont déjà dans la session.");
+assert.match(html, /if \\(!ex\\) break;/,
+  "La génération doit arrêter la série plutôt que d'insérer un doublon.");
+assert.match(html, /if \\(!exercises\\.length\\)/,
+  "Le démarrage doit gérer proprement une banque épuisée.");
+console.log("Contrôles génération réussis : exclusion des doublons de session, priorité à l'historique récent et gestion d'une banque épuisée.");
+

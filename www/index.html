@@ -579,6 +579,19 @@
         animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
       }
     }
+    body.exercise-view.cp-mode .exercise-card .option-btn {
+      min-height: clamp(36px, 5.8vh, 52px);
+      padding: clamp(5px, 0.8vh, 9px);
+    }
+    body.exercise-view .exercise-card .btn { min-height: 40px; }
+    @media (max-height: 760px) {
+      body.exercise-view .exercise-card .feedback-box p {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
+    }
   </style>
 </head>
 <body>

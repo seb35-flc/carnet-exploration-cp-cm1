@@ -346,3 +346,159 @@ for (const entry of configuredModes) {
 }
 console.log("Audit sémantique réussi : " + semanticSamples +
   " exercices mathématiques recalculés indépendamment sur 8 ateliers.");
+
+
+// Phase 5 — audit pédagogique du français et des sciences.
+const conjugationData = vm.runInContext("CONJUGATION_DATA", generatorSandbox);
+const pronouns = vm.runInContext("SUBJECT_PRONOUNS", generatorSandbox);
+const tenseNames = vm.runInContext("TENSE_NAMES", generatorSandbox);
+const verbKeys = Object.keys(conjugationData);
+assert.equal(verbKeys.length, 18,
+  "Le programme annonce 18 verbes : la banque de conjugaison doit en contenir exactement 18.");
+assert.deepEqual([...tenseNames], ["présent", "futur", "imparfait"],
+  "Les trois temps annoncés doivent être présents.");
+assert.deepEqual([...pronouns], ["je", "tu", "il / elle", "nous", "vous", "ils / elles"],
+  "Les six personnes doivent être présentes.");
+
+for (const [key, verb] of Object.entries(conjugationData)) {
+  assert.ok(verb.infinitive && verb.group, "Fiche de conjugaison incomplète : " + key);
+  assert.deepEqual(Object.keys(verb.tenses).sort(), [...tenseNames].sort(),
+    "Temps manquant ou inattendu pour " + verb.infinitive);
+  for (const tense of tenseNames) {
+    assert.deepEqual(Object.keys(verb.tenses[tense]).sort(), [...pronouns].sort(),
+      "Personne manquante pour " + verb.infinitive + " au " + tense);
+    for (const pronoun of pronouns) {
+      const form = verb.tenses[tense][pronoun]?.form;
+      assert.ok(typeof form === "string" && form.trim(),
+        "Forme conjuguée absente : " + verb.infinitive + " / " + tense + " / " + pronoun);
+    }
+  }
+}
+
+// Repères de référence indépendants pour les formes irrégulières et les difficultés orthographiques.
+const conjugationAnchors = [
+  ["etre", "présent", "je", "suis"], ["etre", "futur", "nous", "serons"],
+  ["etre", "imparfait", "vous", "étiez"], ["avoir", "présent", "ils / elles", "ont"],
+  ["avoir", "futur", "je", "aurai"], ["aller", "présent", "ils / elles", "vont"],
+  ["aller", "futur", "je", "irai"], ["faire", "présent", "vous", "faites"],
+  ["faire", "futur", "je", "ferai"], ["voir", "futur", "je", "verrai"],
+  ["prendre", "présent", "ils / elles", "prennent"], ["venir", "présent", "ils / elles", "viennent"],
+  ["ecrire", "présent", "nous", "écrivons"], ["manger", "présent", "nous", "mangeons"],
+  ["manger", "imparfait", "je", "mangeais"], ["lancer", "présent", "nous", "lançons"],
+  ["lancer", "imparfait", "je", "lançais"]
+];
+for (const [verb, tense, pronoun, expected] of conjugationAnchors) {
+  assert.equal(conjugationData[verb]?.tenses?.[tense]?.[pronoun]?.form, expected,
+    "Forme de référence incorrecte : " + verb + " / " + tense + " / " + pronoun);
+}
+
+// Test exhaustif du générateur : chacune des 324 combinaisons verbe × temps × personne.
+generatorSandbox.__conjugationTarget = null;
+vm.runInContext(`
+  pickRandom = function (items) {
+    if (items.length === 18) return __conjugationTarget.verb;
+    if (items.length === 3) return __conjugationTarget.tense;
+    if (items.length === 6) return __conjugationTarget.pronoun;
+    return items[0];
+  };
+`, generatorSandbox);
+let conjugationSamples = 0;
+for (const verb of verbKeys) {
+  for (const tense of tenseNames) {
+    for (const pronoun of pronouns) {
+      generatorSandbox.__conjugationTarget = { verb, tense, pronoun };
+      const exercise = generatorSandbox.generateProceduralExercise(
+        "proc_cm1_conj", "CM1", "francais", "cm1_conjugaison", false, []
+      );
+      const expected = conjugationData[verb].tenses[tense][pronoun].form;
+      const expectedPhrase = pronoun === "je" && /^[aeéèêiouyh]/i.test(expected)
+        ? "j'" + expected : pronoun + " " + expected;
+      assert.equal(exercise.answer, expectedPhrase,
+        "Réponse générée incorrecte : " + verb + " / " + tense + " / " + pronoun);
+      assert.ok(exercise.prompt.includes(conjugationData[verb].infinitive) &&
+        exercise.prompt.includes(tense) && exercise.prompt.includes(pronoun),
+        "Consigne incohérente avec la combinaison demandée.");
+      const options = exercise.options.map(String);
+      assert.equal(new Set(options).size, options.length,
+        "Choix de conjugaison en double : " + verb + " / " + tense + " / " + pronoun);
+      assert.equal(options.filter((option) => option === expectedPhrase).length, 1,
+        "La bonne réponse doit apparaître une seule fois dans les choix.");
+      assert.equal(options.length, 4,
+        "Chaque question de conjugaison doit proposer quatre choix distincts.");
+      conjugationSamples++;
+    }
+  }
+}
+console.log("Audit conjugaison réussi : " + verbKeys.length + " verbes, 3 temps, 6 personnes, " +
+  conjugationSamples + " combinaisons générées et contrôlées.");
+
+// Audit de cohérence et d'intégrité de toute la banque éditoriale.
+const editorialBank = vm.runInContext("EDITORIAL_BANK", generatorSandbox);
+const curriculumData = vm.runInContext("CURRICULUM", generatorSandbox);
+const editorialIds = new Set();
+const curriculumSubtopics = new Set();
+for (const [profile, profileData] of Object.entries(curriculumData)) {
+  for (const subject of profileData.subjects) {
+    for (const subtopic of subject.subtopics) {
+      curriculumSubtopics.add([profile, subject.id, subtopic.id].join("|"));
+    }
+  }
+}
+for (const item of editorialBank) {
+  assert.ok(item.id && !editorialIds.has(item.id),
+    "Identifiant éditorial absent ou dupliqué : " + item.id);
+  editorialIds.add(item.id);
+  assert.ok(item.prompt?.trim() && item.answer?.trim() && item.explanation?.trim(),
+    "Question, réponse ou explication manquante : " + item.id);
+  assert.ok(curriculumSubtopics.has([item.profile, item.subject, item.subtopic].join("|")),
+    "Question rattachée à un atelier inexistant : " + item.id);
+  const labels = (item.options || []).map((option) =>
+    option && typeof option === "object" ? String(option.label ?? "") : String(option ?? "")
+  );
+  assert.ok(labels.length >= 2 && labels.every((label) => label.trim()),
+    "Choix absents ou vides : " + item.id);
+  const normalized = labels.map((label) => normalizeAnswerValue(label));
+  assert.equal(new Set(normalized).size, normalized.length,
+    "Choix identiques après normalisation : " + item.id);
+  assert.equal(normalized.filter((label) =>
+    label === normalizeAnswerValue(item.answer)
+  ).length, 1, "La bonne réponse doit apparaître exactement une fois : " + item.id);
+}
+assert.ok(editorialBank.length >= 40,
+  "La banque éditoriale semble avoir perdu une partie importante de ses contenus.");
+console.log("Audit éditorial réussi : " + editorialBank.length +
+  " questions contrôlées, identifiants uniques, rattachements, explications et choix cohérents.");
+
+// Quelques faits scientifiques de référence, contrôlés séparément de la banque elle-même.
+const scienceAnchors = {
+  "cp-sci-6": "6 pattes",
+  "cp-sci-14": "8 pattes",
+  "cp-sci-16": "Le vélo",
+  "cp-sci-5": "La Terre tourne",
+  "cp-sci-18": "7 jours",
+  "cm1-sci-2": "Mercure",
+  "cm1-sci-5": "La rotation de la Terre sur elle-même",
+  "cm1-sci-6": "Environ 365 jours (1 an)",
+  "cm1-sci-7": "Le dioxygène",
+  "cm1-sci-9": "Elle réfléchit la lumière du Soleil",
+  "cm1-sci-10": "Jupiter",
+  "cm1-sci-12": "Le cœur",
+  "cm1-sci-13": "Lumière, eau et dioxyde de carbone",
+  "cm1-sci-14": "Un séisme",
+  "cm1-sci-15": "0 °C",
+  "cm1-sci-17": "Le circuit est ouvert et le courant ne peut pas circuler",
+  "cm1-sci-19": "L'énergie solaire",
+  "cm1-sci-20": "Un mélange hétérogène : l'huile flotte au-dessus de l'eau",
+  "cm1-sci-21": "La filtration (avec un filtre)",
+  "cm1-sci-22": "Un thermomètre",
+  "cm1-sci-24": "La chaîne et les pignons"
+};
+const editorialById = new Map(editorialBank.map((item) => [item.id, item]));
+for (const [id, expectedAnswer] of Object.entries(scienceAnchors)) {
+  const item = editorialById.get(id);
+  assert.ok(item, "Fait scientifique de référence absent : " + id);
+  assert.equal(item.answer, expectedAnswer,
+    "Réponse scientifique de référence modifiée ou incorrecte : " + id);
+}
+console.log("Repères scientifiques réussis : " + Object.keys(scienceAnchors).length +
+  " réponses de référence vérifiées. Cela ne remplace pas une relecture experte de chaque formulation.");

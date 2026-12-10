@@ -62,3 +62,101 @@ const invalidItems = bank.filter((item) => {
 assert.equal(invalidItems.length, 0,
   "Chaque exercice à choix multiples doit proposer sa réponse attendue parmi les choix.");
 console.log("Contrôles ateliers réussis : réponse fausse signalée, nouvel essai possible, comparaison normalisée et réponses présentes dans les choix.");
+
+
+// Audit transversal du contrat de sortie de chaque générateur procédural.
+const dataStart = html.indexOf("const CONJUGATION_DATA =");
+const generatorStart = html.indexOf("function generateProceduralExercise(");
+const generatorEnd = html.indexOf("\n      function defaultState", generatorStart);
+assert.ok(dataStart >= 0 && generatorStart > dataStart && generatorEnd > generatorStart,
+  "Les données et le générateur procédural doivent être présents.");
+const runtimeSource = html.slice(dataStart, generatorStart);
+const generatorSource = html.slice(generatorStart, generatorEnd);
+let randomSeed = 0x5EED1234;
+const generatorSandbox = { Math: Object.create(Math) };
+generatorSandbox.Math.random = () => {
+  randomSeed = (1664525 * randomSeed + 1013904223) >>> 0;
+  return randomSeed / 0x100000000;
+};
+vm.createContext(generatorSandbox);
+vm.runInContext(runtimeSource, generatorSandbox);
+vm.runInContext(`
+  function randInt(min, max) {
+    return Math.floor(Math.random() * (max - min + 1)) + min;
+  }
+  function pickRandom(items) {
+    return items[Math.floor(Math.random() * items.length)];
+  }
+  function shuffleArray(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  pickFunFact = function () { return ""; };
+  ${generatorSource}
+`, generatorSandbox);
+
+const curriculum = vm.runInContext("CURRICULUM", generatorSandbox);
+const configuredModes = [];
+for (const [profile, profileData] of Object.entries(curriculum)) {
+  for (const subject of profileData.subjects) {
+    for (const subtopic of subject.subtopics) {
+      if (subtopic.mode && subtopic.mode.startsWith("proc_")) {
+        configuredModes.push({ profile, subject: subject.id, subtopic: subtopic.id, mode: subtopic.mode });
+      }
+    }
+  }
+}
+assert.ok(configuredModes.length > 0, "Aucun atelier procédural trouvé dans le programme.");
+const implementedModes = new Set([
+  ...[...generatorSource.matchAll(/mode === "([^"]+)"/g)].map((match) => match[1]),
+  "proc_cm1_ec_civisme" // Branche finale dédiée aux scénarios de civisme.
+]);
+for (const entry of configuredModes) {
+  assert.ok(implementedModes.has(entry.mode),
+    "Aucun traitement explicite du générateur pour le mode " + entry.mode + ".");
+}
+const generatedCounts = {};
+for (const entry of configuredModes) {
+  let count = 0;
+  for (const bonus of [false, true]) {
+    for (let sample = 0; sample < 250; sample++) {
+      const exercise = generatorSandbox.generateProceduralExercise(
+        entry.mode, entry.profile, entry.subject, entry.subtopic, bonus, []
+      );
+      assert.ok(exercise && typeof exercise === "object",
+        "Le mode " + entry.mode + " doit produire un exercice.");
+      assert.ok(typeof exercise.prompt === "string" && exercise.prompt.trim(),
+        "Consigne vide dans le mode " + entry.mode + ".");
+      assert.ok(exercise.answer !== undefined && String(exercise.answer).trim() !== "",
+        "Réponse attendue absente dans le mode " + entry.mode + ".");
+      if (exercise.inputType === "choice") {
+        assert.ok(Array.isArray(exercise.options) && exercise.options.length >= 2,
+          "Choix insuffisants dans le mode " + entry.mode + ".");
+        const labels = exercise.options.map((option) =>
+          option && typeof option === "object" ? String(option.label) : String(option)
+        );
+        const normalizedLabels = labels.map((label) => normalizeAnswerValue(label));
+        assert.equal(new Set(normalizedLabels).size, normalizedLabels.length,
+          "Choix en double dans le mode " + entry.mode + ".");
+        assert.equal(normalizedLabels.filter((label) =>
+          label === normalizeAnswerValue(exercise.answer)
+        ).length, 1, "La bonne réponse doit apparaître une seule fois dans les choix du mode " + entry.mode + ".");
+      } else if (exercise.inputType === "numeric") {
+        const numericAnswer = Number(String(exercise.answer).replace(",", "."));
+        assert.ok(Number.isFinite(numericAnswer),
+          "Réponse numérique invalide dans le mode " + entry.mode + ": " + exercise.answer);
+      } else {
+        assert.fail("Type de réponse inconnu dans le mode " + entry.mode + ": " + exercise.inputType);
+      }
+      count++;
+    }
+  }
+  generatedCounts[entry.mode] = count;
+}
+console.log("Audit générateurs réussi : " + configuredModes.length + " ateliers procéduraux, " +
+  Object.values(generatedCounts).reduce((sum, value) => sum + value, 0) +
+  " exercices échantillonnés, réponses et choix vérifiés.");

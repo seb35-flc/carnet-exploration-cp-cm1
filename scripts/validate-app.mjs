@@ -748,3 +748,23 @@ const reviewBase = 1_800_000_000_000;
     "Intervalle incorrect pour la boîte " + box + ".");
 });
 console.log("Moteur Leitner : cinq boîtes, planification et compatibilité vérifiées.");
+
+
+// Phase 18 — séance quotidienne transversale et adaptative.
+assert.ok(html.includes("function generateSmartSessionExercises(profile, length, bonusActive)"),
+  "Le générateur de séance intelligente doit être présent.");
+assert.ok(html.includes("const due = mastery.attempts > 0 && (!mastery.nextReviewAt || mastery.nextReviewAt <= now)"),
+  "Les révisions échues doivent être prioritaires dans les séances intelligentes.");
+assert.ok(html.includes("const fragile = mastery.attempts >= 2 && accuracy < 0.7"),
+  "Les notions fragiles doivent être prises en compte dans la sélection.");
+assert.ok(html.includes("const otherSubjects = available.filter(function (candidate) { return candidate.subjectId !== previous; })"),
+  "La séance doit alterner les matières lorsque plusieurs sont disponibles.");
+assert.ok(html.includes("signatures.push(getExerciseSignature(exercise))") && html.includes("selected.add(chosen.key)"),
+  "Une séance intelligente doit éviter les doublons et les répétitions de thème.");
+assert.ok(html.includes('data-action="quick-smart-session"') && html.includes("startSmartSession(state.activeProfile || \"CP\", 8)"),
+  "Le tableau de bord doit proposer une séance quotidienne de huit questions.");
+assert.ok(html.includes("Séance du jour terminée") && html.includes("Matières travaillées") && html.includes("subjectStatsHtml"),
+  "Le bilan doit détailler les matières et les résultats de la séance.");
+assert.ok(html.includes('const maxBox = subj.subtopics.length * 5;'),
+  "Le pourcentage de progression doit utiliser les cinq boîtes Leitner.");
+console.log("Phase 18 : moteur de séance mixte, priorités adaptatives, anti-doublons et bilan vérifiés.");

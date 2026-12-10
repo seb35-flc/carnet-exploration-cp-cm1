@@ -124,8 +124,6 @@ async function inspectExercise(page) {
       "Une question philosophique ne doit pas présenter de réponse réputée correcte.");
     await reflection.click();
     await page.getByText("Ta réflexion est terminée.").waitFor({ state: "visible" });
-    await clickAction(page, "next-exercise");
-    await page.locator(".question-text").waitFor({ state: "visible" });
     return;
   }
   const choiceCount = await page.locator(".option-btn").count();

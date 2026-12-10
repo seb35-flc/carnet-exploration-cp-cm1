@@ -3228,12 +3228,33 @@
             const ex = generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus, sessionUsedFacts);
             if (sessionSignatures.indexOf(getExerciseSignature(ex)) === -1) candidates.push(ex);
           }
-          return selectUniqueCandidate(
+          const proceduralChoice = selectUniqueCandidate(
             candidates,
             getExerciseSignature,
             sessionSignatures,
             state.seenSignatures
           );
+          if (proceduralChoice) return proceduralChoice;
+          // Si l'espace de génération procédurale est lui-même saturé, compléter avec des questions éditoriales.
+          let fallbackPool = EDITORIAL_BANK.filter(function (item) {
+            return item.profile === profile && item.subject === subjObj.id && item.subtopic === subObj.id;
+          });
+          let fallbackChoice = selectUniqueCandidate(fallbackPool, function (item) { return "ed:" + item.id; }, sessionSignatures, state.seenSignatures);
+          if (!fallbackChoice) {
+            fallbackPool = EDITORIAL_BANK.filter(function (item) { return item.profile === profile && item.subject === subjObj.id; });
+            fallbackChoice = selectUniqueCandidate(fallbackPool, function (item) { return "ed:" + item.id; }, sessionSignatures, state.seenSignatures);
+          }
+          if (!fallbackChoice) {
+            fallbackPool = EDITORIAL_BANK.filter(function (item) { return item.profile === profile; });
+            fallbackChoice = selectUniqueCandidate(fallbackPool, function (item) { return "ed:" + item.id; }, sessionSignatures, state.seenSignatures);
+          }
+          if (!fallbackChoice) return null;
+          return Object.assign({}, fallbackChoice, {
+            signature: "ed:" + fallbackChoice.id,
+            inputType: "choice",
+            options: shuffleArray(fallbackChoice.options || []),
+            funFact: pickFunFact(profile, subjObj.id, subObj.id, sessionUsedFacts)
+          });
         }
 
         // Mode éditorial : aucun exercice déjà posé dans la session ne peut être repris.

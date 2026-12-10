@@ -201,6 +201,8 @@ try {
   await unlockSettings(page);
   await clickAction(page, "toggle-dark");
   assert.ok(await page.locator("body.dark-cm1").count(), "Le mode sombre doit s'activer depuis les paramètres parents.");
+  await clickAction(page, "close-settings");
+  await openProfile(page, "CM1");
   await page.locator(".subject-tile").first().click();
   await page.locator(".subtopic-card").first().click();
   await inspectExercise(page);

@@ -1971,8 +1971,8 @@
           ];
           const it = pickRandom(items);
           return {
-            id: "gen-" + mode + "-" + encodeURIComponent(it.sent.slice(0, 24)),
-            signature: mode + ":" + it.sent + ":" + it.word,
+            id: "gen-" + mode + "-" + encodeURIComponent((it.sent || it.prompt).slice(0, 24)),
+            signature: mode + ":" + (it.sent || it.prompt) + ":" + (it.word || it.answer),
             profile: profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
             prompt: it.prompt || ("Dans la phrase « " + it.sent + " », quelle est la nature du mot « " + it.word + " » ?"),
             context: it.prompt ? "Accords dans le groupe nominal" : "Nature des mots en contexte",

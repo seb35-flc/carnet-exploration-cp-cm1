@@ -334,8 +334,8 @@ function auditMathSemantics(mode, exercise) {
       };
       numericAnswer({ ...exercise, answer: Number(exercise.answer) }, counts[m[2]][m[1]], mode); return;
     }
-    if (exercise.prompt.includes("coordonnées")) {
-      assert.match(String(exercise.answer), /^\(\d+ ; \d+\)$/); return;
+    if ((m = exercise.prompt.match(/avance de (\d+) cases vers la droite puis de (\d+) vers le haut/))) {
+      assert.equal(String(exercise.answer), "(" + m[1] + " ; " + m[2] + ")", mode + " : coordonnées inversées ou incorrectes"); return;
     }
     if (exercise.prompt.includes("droites") || exercise.prompt.includes("rectangle")) {
       assert.ok(["perpendiculaires", "parallèles", "quatre angles droits"].includes(exercise.answer), mode + " : propriété géométrique inattendue"); return;
@@ -379,7 +379,7 @@ for (const entry of configuredModes) {
   }
 }
 console.log("Audit sémantique réussi : " + semanticSamples +
-  " exercices mathématiques recalculés indépendamment sur 8 ateliers.");
+  " exercices mathématiques recalculés indépendamment sur 10 ateliers.");
 
 
 // Phase 5 — audit pédagogique du français et des sciences.

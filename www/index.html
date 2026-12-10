@@ -2027,7 +2027,7 @@
               profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
               prompt: "Combien de " + ask + " possède un " + shape.name + " ?",
               context: "Un polygone est une figure fermée formée de segments.",
-              options: shuffleArray([String(answer), String(answer + 1), String(Math.max(3, answer - 1)), "8"]),
+              options: shuffleArray([String(answer), String(answer + 1), String(answer + 2), String(answer + 3)]),
               answer: String(answer),
               explanation: "Un " + shape.name + " possède " + answer + " " + ask + ".",
               funFact

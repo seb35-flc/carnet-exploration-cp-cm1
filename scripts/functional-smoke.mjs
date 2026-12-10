@@ -84,6 +84,9 @@ async function inspectExercise(page) {
 }
 
 async function openProfile(page, profile) {
+  if (await page.locator('[data-action="back-dashboard"]').count()) {
+    await clickAction(page, "back-dashboard");
+  }
   await clickAction(page, "go-home");
   await page.locator(`[data-action="select-profile"][data-profile="${profile}"]`).click();
   await page.locator(".subject-tile").first().waitFor({ state: "visible" });

@@ -356,7 +356,7 @@ function auditMathSemantics(mode, exercise) {
       assert.ok(["perpendiculaires", "parallèles", "quatre angles droits"].includes(exercise.answer), mode + " : propriété géométrique inattendue"); return;
     }
   } else if (mode === "proc_cm1_donnees") {
-    if ((m = exercise.prompt.match(/romans (\d+), documentaires (\d+), bandes dessinées (\d+)/))) {
+    if ((m = exercise.prompt.match(/romans : (\d+), documentaires : (\d+), bandes dessinées : (\d+)/))) {
       const vals=[Number(m[1]),Number(m[2]),Number(m[3])];
       const names=["romans","documentaires","bandes dessinées"];
       const ask=exercise.prompt.includes("le plus")?"plus":"moins";

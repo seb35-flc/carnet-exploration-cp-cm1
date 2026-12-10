@@ -823,8 +823,16 @@ for (const profile of ["CP","CM1"]) {
   }
 }
 
-assert.ok(creativeBank.length >= 4 && creativeBank.every((item) => item.activityLabel && item.perspectives.length >= 3),
-  "Les défis créatifs doivent proposer des consignes ouvertes et plusieurs pistes.");
+assert.ok(creativeBank.length >= 12 && creativeBank.every((item) => item.activityLabel && item.perspectives.length >= 3),
+  "La banque créative CM1 doit proposer au moins douze défis guidés avec plusieurs pistes.");
+assert.ok(html.includes("guidedSteps") && html.includes('data-action="guided-next"') &&
+  html.includes('data-action="guided-scale"') && html.includes('data-action="guided-adult-help"'),
+  "Les activités ouvertes doivent proposer une progression guidée, un curseur et une aide facultative pour l'adulte.");
+assert.ok(html.includes("profilePool = EDITORIAL_BANK.filter") &&
+  html.includes("candidates = openBank.filter(function (item) { return item.profile === profile; })"),
+  "Les banques éditoriales et ouvertes doivent pouvoir élargir leur sélection au profil lorsque le sous-thème est épuisé.");
+assert.ok(html.includes("attempt < 500") && html.includes("proceduralChoice") && html.includes("fallbackPool"),
+  "Le générateur procédural doit explorer les variantes puis compléter avec la banque éditoriale si nécessaire.");
 assert.ok(curriculumData.CM1.subjects.find((subject) => subject.id === "histoire").subtopics.length === 4 &&
   curriculumData.CM1.subjects.find((subject) => subject.id === "geographie").subtopics.length === 4,
   "Histoire et Géographie CM1 doivent suivre les quatre thèmes annuels du programme 2026.");

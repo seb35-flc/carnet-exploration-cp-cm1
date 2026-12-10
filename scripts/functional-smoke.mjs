@@ -79,6 +79,7 @@ function solveNumericPrompt(prompt) {
   let m;
   if ((m = prompt.match(/Calcule ([0-9]+)[/]([0-9]+) de ([0-9]+)/))) return Number(m[1]) * (Number(m[3]) / Number(m[2]));
   if ((m = prompt.match(/Calcule 1[/]([0-9]+) de ([0-9]+)/))) return Number(m[2]) / Number(m[1]);
+  if ((m = prompt.match(/Calcule\s*:\s*([0-9]+) × ([0-9]+)/))) return Number(m[1]) * Number(m[2]);
   if ((m = prompt.match(/Calcule(?: rapidement)?:? ([0-9]+) × ([0-9]+)/))) return Number(m[1]) * Number(m[2]);
   if ((m = prompt.match(/Calcule : ([0-9]+) ([+−]) ([0-9]+)/))) return Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]);
   if ((m = prompt.match(/division euclidienne de ([0-9]+) par ([0-9]+), quel est le (quotient entier|reste)/))) {
@@ -120,9 +121,20 @@ async function inspectExercise(page) {
   await page.locator(".question-text").waitFor({ state: "visible" });
   await assertNoLiteralNewlineMarkers(page, "exercice");
   const reflection = page.locator('[data-action="finish-reflection"]');
-  if (await reflection.count()) {
+  if (await page.locator(".guided-activity").count()) {
     assert.equal(await page.locator(".option-btn").count(), 0,
       "Une activité ouverte ne doit pas présenter de réponse réputée correcte.");
+    assert.ok(await page.locator(".guided-activity").count(), "Une activité ouverte doit être accompagnée d'un parcours guidé.");
+    assert.ok(await page.locator(".guided-range").count(), "Le parcours doit proposer un curseur de positionnement.");
+    await page.locator(".guided-range").press("End");
+    await page.locator('[data-action="guided-adult-help"]').click();
+    await page.getByText("Quelques questions à poser ensemble").waitFor({ state: "visible" });
+    await page.locator('[data-action="guided-adult-help"]').click();
+    let safety = 0;
+    while (!(await page.locator('[data-action="finish-reflection"]').count()) && safety++ < 10) {
+      await page.locator('[data-action="guided-next"]').click();
+    }
+    assert.ok(await page.locator('[data-action="finish-reflection"]').count(), "Le parcours guidé doit proposer une étape de fin.");
     await reflection.click();
     await page.locator('[role="status"]').waitFor({ state: "visible" });
     const feedback = await page.locator('[role="status"]').innerText();

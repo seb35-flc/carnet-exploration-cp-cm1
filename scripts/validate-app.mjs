@@ -805,20 +805,21 @@ for (const subtopicId of ["cp_hist_temps_naturel","cp_hist_representations","cp_
   assert.ok(curriculumData.CP.subjects.some((subject) => subject.subtopics.some((topic) => topic.id === subtopicId)),
     "Repère CP absent : " + subtopicId);
 }
+const creativeMatch = html.match(/const CREATIVE_BANK = (\[[\s\S]*?\n\s*\]);/);
+assert.ok(creativeMatch, "La banque de défis créatifs doit être présente.");
+const creativeBank = vm.runInNewContext(creativeMatch[1]);
 for (const profile of ["CP","CM1"]) {
   for (const subject of curriculumData[profile].subjects) {
     for (const topic of subject.subtopics) {
       const hasEditorial = editorialBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
       const hasReflection = reflectionBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
-      const creativeMatch = html.match(/const CREATIVE_BANK = (\\[[\\s\\S]*?\\n\\s*\\]);/);
-      const creativeBank = creativeMatch ? vm.runInNewContext(creativeMatch[1]) : [];
       const hasCreative = creativeBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
       const hasProcedural = String(topic.mode || "").startsWith("proc_");
       assert.ok(hasEditorial || hasReflection || hasCreative || hasProcedural, "Atelier sans contenu : " + profile + " / " + subject.id + " / " + topic.id);
     }
   }
 }
-const creativeMatch = html.match(/const CREATIVE_BANK = (\\[[\\s\\S]*?\\n\\s*\\]);/);
+
 assert.ok(creativeMatch, "La banque de défis créatifs doit être présente.");
 const creativeBank = vm.runInNewContext(creativeMatch[1]);
 assert.ok(creativeBank.length >= 4 && creativeBank.every((item) => item.activityLabel && item.perspectives.length >= 3),

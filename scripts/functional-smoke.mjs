@@ -101,12 +101,14 @@ async function inspectEveryWorkshop(page, profile) {
 }
 
 async function checkParentGate(page) {
-  await clickAction(page, "open-parent");
+  await clickAction(page, "open-settings");
   const prompt = await page.locator("section.card").innerText();
   const match = prompt.match(/(\d+)\s*\+\s*(\d+)\s*=\s*\?/);
-  assert.ok(match, "Le contrôle parental doit afficher une addition.");
+  assert.ok(match, "Les paramètres doivent être protégés par le contrôle parental.");
   await page.locator("#parent-answer-input").fill(String(Number(match[1]) + Number(match[2])));
   await clickAction(page, "check-parent");
+  await page.getByText(/Thème de l’application/).waitFor({ state: "visible" });
+  await clickAction(page, "settings-parent");
   await page.getByText(/Suivi & réglages/).waitFor({ state: "visible" });
 }
 
@@ -180,8 +182,9 @@ try {
   // Profil CM1 : options de thème, mode sombre et lancement d'un atelier.
   await openProfile(page, "CM1");
   await clickAction(page, "toggle-bonus");
+  await checkParentGate(page);
   await clickAction(page, "toggle-dark");
-  assert.ok(await page.locator("body.dark-cm1").count(), "Le mode sombre CM1 doit s'activer.");
+  assert.ok(await page.locator("body.dark-cm1").count(), "Le mode sombre doit s'activer depuis les paramètres parents.");
   await page.locator(".subject-tile").first().click();
   await page.locator(".subtopic-card").first().click();
   await inspectExercise(page);

@@ -868,7 +868,7 @@
                 { id: "cp_syllabes", name: "Compter les syllabes", pict: "👏", desc: "Frapper dans les mains pour compter les syllabes (72 mots illustrés).", mode: "proc_cp_syll", bonus: false },
                 { id: "cp_sons_rimes", name: "Sons d'attaque et rimes", pict: "👂", desc: "Repérer le même son de début ou la même rime (30 exercices).", mode: "proc_cp_sons", bonus: false },
                 { id: "cp_lexique_contraires", name: "Mots contraires", pict: "🔄", desc: "Trouver le contraire d'un mot (30 exercices).", mode: "proc_cp_sens", bonus: false },
-                { id: "cp_genre_phrases", name: "Le, la, un ou une ?", pict: "🏷️", desc: "Choisir le bon déterminant devant plus de 50 noms.", mode: "proc_cp_genre", bonus: true }
+                { id: "cp_genre_phrases", name: "Le ou la ?", pict: "🏷️", desc: "Choisir le bon déterminant devant plus de 50 noms.", mode: "proc_cp_genre", bonus: true }
               ]
             },
             {
@@ -1439,7 +1439,7 @@
           };
         }
 
-        // 6. CP — Sons d'attaque et rimes : 32 exercices variés (x10+ par rapport aux 3 initiaux)
+        // 6. CP — Sons d'attaque et rimes : 30 exercices variés.
         if (mode === "proc_cp_sons") {
           const tasks = [
             { prompt: "Quel mot commence par le même son que « ballon » ?", spoken: "Quel mot commence par le même son que ballon ?", ctx: "👂 Son de début [b]", ans: "bateau", opts: [{ label: "bateau", pict: "⛵" }, { label: "tortue", pict: "🐢" }, { label: "maison", pict: "🏠" }], exp: "« Ballon » et « bateau » commencent par le même son [b]." },
@@ -1489,7 +1489,7 @@
           };
         }
 
-        // 7. CP — Mots contraires & familles de mots : 32 exercices (x10+ par rapport aux 3 initiaux)
+        // 7. CP — Mots contraires : 30 exercices.
         if (mode === "proc_cp_sens") {
           const pairs = [
             { word: "grand", pict: "🦒", opp: "petit", opts: [{ label: "petit", pict: "🐭" }, { label: "haut", pict: "🪜" }, { label: "rapide", pict: "🐆" }] },
@@ -1966,7 +1966,7 @@
             { prompt: "Complète : « Des ___ arbres bordent la route. » (adjectif : grand)", answer: "grands", explanation: "« Arbres » est masculin pluriel : on ajoute un « s » à « grand ».", opts: ["grand", "grande", "grands", "grandes"] },
             { prompt: "Complète : « Les ___ chevaux galopent dans le pré. » (adjectif : blanc)", answer: "blancs", explanation: "« Chevaux » est masculin pluriel : « blanc » prend un « s ».", opts: ["blanc", "blanche", "blancs", "blanches"] },
             { prompt: "Complète : « Une ___ robe sèche au soleil. » (adjectif : bleu)", answer: "bleue", explanation: "« Robe » est féminin singulier : « bleu » devient « bleue ».", opts: ["bleu", "bleue", "bleus", "bleues"] },
-            { prompt: "Complète : « Les ___ feuilles tombent en automne. » (adjectif : jaune)", answer: "jaunes", explanation: "« Feuilles » est féminin pluriel : « jaune » prend un « s ».", opts: ["jaune", "jaunes", "jaunnes", "jauneses"] },
+            { prompt: "Complète : « Les ___ chaussures sont rangées près de la porte. » (adjectif : neuf)", answer: "neuves", explanation: "« Chaussures » est féminin pluriel : « neuf » devient « neuves ».", opts: ["neuf", "neuve", "neufs", "neuves"] },
             { prompt: "Complète : « De ___ oiseaux chantent dans les arbres. » (adjectif : petit)", answer: "petits", explanation: "« Oiseaux » est masculin pluriel : « petit » devient « petits ».", opts: ["petit", "petite", "petits", "petites"] }
           ];
           const it = pickRandom(items);
@@ -1983,7 +1983,7 @@
           };
         }
 
-        // 15. CM1 — Homophones grammaticaux : 26 phrases variées (x13 par rapport aux 2 initiales)
+        // 15. CM1 — Homophones grammaticaux : 24 phrases variées.
         if (mode === "proc_cm1_homo") {
           const cases = [
             { q: "Complète : « Il va ___ la piscine ___ vélo. »", ans: "à / à", opts: ["à / à", "a / a", "à / a", "a / à"], exp: "« à » est une préposition ; « a » est le verbe avoir (remplaçable par « avait »)." },

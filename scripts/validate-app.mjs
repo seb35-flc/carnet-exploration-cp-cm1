@@ -820,8 +820,6 @@ for (const profile of ["CP","CM1"]) {
   }
 }
 
-assert.ok(creativeMatch, "La banque de défis créatifs doit être présente.");
-const creativeBank = vm.runInNewContext(creativeMatch[1]);
 assert.ok(creativeBank.length >= 4 && creativeBank.every((item) => item.activityLabel && item.perspectives.length >= 3),
   "Les défis créatifs doivent proposer des consignes ouvertes et plusieurs pistes.");
 assert.ok(curriculumData.CM1.subjects.find((subject) => subject.id === "histoire").subtopics.length === 4 &&

@@ -168,6 +168,7 @@ try {
   await page.locator(".subject-tile").first().click();
   await page.locator(".subtopic-card").first().click();
   await inspectExercise(page);
+  await page.setViewportSize({ width: 360, height: 740 });
   const targetHeights = await page.evaluate(() => [".btn", ".option-btn", ".numpad-key"]
     .flatMap((selector) => [...document.querySelectorAll(selector)].filter((node) => {
       const rect = node.getBoundingClientRect();

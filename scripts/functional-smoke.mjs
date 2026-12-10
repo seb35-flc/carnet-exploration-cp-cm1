@@ -100,6 +100,16 @@ async function inspectEveryWorkshop(page, profile) {
   console.log(`Parcours ${profile} : ${inspected} ateliers ouverts et vérifiés.`);
 }
 
+async function unlockSettings(page) {
+  await clickAction(page, "open-settings");
+  const prompt = await page.locator("section.card").innerText();
+  const match = prompt.match(/(\\d+)\\s*\\+\\s*(\\d+)\\s*=\\s*\\?/);
+  assert.ok(match, "Les paramètres doivent demander une vérification parent.");
+  await page.locator("#parent-answer-input").fill(String(Number(match[1]) + Number(match[2])));
+  await clickAction(page, "check-parent");
+  await page.getByText(/Thème de l’application/).waitFor({ state: "visible" });
+}
+
 async function checkParentGate(page) {
   await clickAction(page, "open-settings");
   const prompt = await page.locator("section.card").innerText();
@@ -183,6 +193,7 @@ try {
   await openProfile(page, "CM1");
   await clickAction(page, "toggle-bonus");
   await checkParentGate(page);
+  await unlockSettings(page);
   await clickAction(page, "toggle-dark");
   assert.ok(await page.locator("body.dark-cm1").count(), "Le mode sombre doit s'activer depuis les paramètres parents.");
   await page.locator(".subject-tile").first().click();

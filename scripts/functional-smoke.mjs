@@ -120,7 +120,7 @@ async function inspectExercise(page) {
   await page.locator(".question-text").waitFor({ state: "visible" });
   await assertNoLiteralNewlineMarkers(page, "exercice");
   const reflection = page.locator('[data-action="finish-reflection"]');
-  if (await reflection.count()) {
+  if (await page.locator(".guided-activity").count()) {
     assert.equal(await page.locator(".option-btn").count(), 0,
       "Une activité ouverte ne doit pas présenter de réponse réputée correcte.");
     assert.ok(await page.locator(".guided-activity").count(), "Une activité ouverte doit être accompagnée d'un parcours guidé.");

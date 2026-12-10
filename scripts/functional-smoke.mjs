@@ -69,8 +69,6 @@ async function checkParentGate(page) {
   await page.locator("#parent-answer-input").fill(String(Number(match[1]) + Number(match[2])));
   await clickAction(page, "check-parent");
   await page.getByText(/Suivi & réglages/).waitFor({ state: "visible" });
-  await clickAction(page, "lock-parent");
-  await page.locator("#parent-answer-input").waitFor({ state: "visible" });
 }
 
 try {
@@ -134,6 +132,8 @@ try {
   await checkParentGate(page);
   await clickAction(page, "toggle-voice");
   await page.locator('[data-action="toggle-voice"]').waitFor({ state: "visible" });
+  await clickAction(page, "lock-parent");
+  await page.locator("#parent-answer-input").waitFor({ state: "visible" });
   page.once("dialog", (dialog) => dialog.accept());
   await clickAction(page, "reset-progress");
   await page.getByText("Qui joue aujourd'hui ?").waitFor({ state: "visible" });

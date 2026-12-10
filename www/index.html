@@ -1714,7 +1714,7 @@
           if (Math.random() < 0.28) {
             const den=pickRandom([2,3,4,5,8,10]),num=randInt(1,den-1),factor=randInt(2,5);
             const right=(num*factor)+"/"+(den*factor);
-            const wrong=[(num+1)+"/"+(den*factor),num+"/"+(den*factor),(num*factor)+"/"+den];
+            const wrong=[(num*factor+1)+"/"+(den*factor),num+"/"+(den*factor),(num*factor)+"/"+(den*factor+1)];
             return {id:"gen-"+mode+"-equiv-"+num+"-"+den+"-"+factor,signature:mode+":equiv:"+num+":"+den+":"+factor,
               profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
               prompt:"Quelle fraction est équivalente à "+num+"/"+den+" ?",context:"Multiplie le numérateur et le dénominateur par le même nombre.",

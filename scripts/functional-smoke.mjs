@@ -77,26 +77,23 @@ async function answerChoiceUntilCorrect(page) {
 
 function solveNumericPrompt(prompt) {
   let m;
-  if ((m = prompt.match(/Calcule (\\d+)\\/(\\d+) de (\\d+)/))) return Number(m[1]) * (Number(m[3]) / Number(m[2]));
-  if ((m = prompt.match(/Calcule 1\\/(\\d+) de (\\d+)/))) return Number(m[2]) / Number(m[1]);
-  if ((m = prompt.match(/Calcule(?: rapidement)?:? (\\d+) × (\\d+)/))) return Number(m[1]) * Number(m[2]);
-  if ((m = prompt.match(/Calcule : (\\d+) ([+−]) (\\d+)/))) return Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]);
-  if ((m = prompt.match(/division euclidienne de (\\d+) par (\\d+), quel est le (quotient entier|reste)/))) {
+  if ((m = prompt.match(/Calcule ([0-9]+)[/]([0-9]+) de ([0-9]+)/))) return Number(m[1]) * (Number(m[3]) / Number(m[2]));
+  if ((m = prompt.match(/Calcule 1[/]([0-9]+) de ([0-9]+)/))) return Number(m[2]) / Number(m[1]);
+  if ((m = prompt.match(/Calcule(?: rapidement)?:? ([0-9]+) × ([0-9]+)/))) return Number(m[1]) * Number(m[2]);
+  if ((m = prompt.match(/Calcule : ([0-9]+) ([+−]) ([0-9]+)/))) return Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]);
+  if ((m = prompt.match(/division euclidienne de ([0-9]+) par ([0-9]+), quel est le (quotient entier|reste)/))) {
     const quotient = Math.floor(Number(m[1]) / Number(m[2]));
     return m[3] === "reste" ? Number(m[1]) % Number(m[2]) : quotient;
   }
-  if ((m = prompt.match(/Convertis (\\d+) km en mètres/))) return Number(m[1]) * 1000;
-  if ((m = prompt.match(/Convertis (\\d+) m en centimètres/))) return Number(m[1]) * 100;
-  if ((m = prompt.match(/Convertis (\\d+) kg en grammes/))) return Number(m[1]) * 1000;
-  if ((m = prompt.match(/Convertis (\\d+) L en centilitres/))) return Number(m[1]) * 100;
-  if ((m = prompt.match(/périmètre .* carré de (\\d+) cm de côté/))) return Number(m[1]) * 4;
-  if ((m = prompt.match(/périmètre .* rectangle de longueur (\\d+) cm et de largeur (\\d+) cm/))) return 2 * (Number(m[1]) + Number(m[2]));
-  if ((m = prompt.match(/aire .* rectangle de (\\d+) cm sur (\\d+) cm/))) return Number(m[1]) * Number(m[2]);
-  if ((m = prompt.match(/Combien paie-t-il en tout/))) {
-    const n = prompt.match(/achète (\\d+) cahiers à (\\d+) € l'unité et une trousse à (\\d+) €/);
-    if (n) return Number(n[1]) * Number(n[2]) + Number(n[3]);
-  }
-  if ((m = prompt.match(/calcule (\\d+) × 9/))) return Number(m[1]) * 9;
+  if ((m = prompt.match(/Convertis ([0-9]+) km en mètres/))) return Number(m[1]) * 1000;
+  if ((m = prompt.match(/Convertis ([0-9]+) m en centimètres/))) return Number(m[1]) * 100;
+  if ((m = prompt.match(/Convertis ([0-9]+) kg en grammes/))) return Number(m[1]) * 1000;
+  if ((m = prompt.match(/Convertis ([0-9]+) L en centilitres/))) return Number(m[1]) * 100;
+  if ((m = prompt.match(/périmètre .* carré de ([0-9]+) cm de côté/))) return Number(m[1]) * 4;
+  if ((m = prompt.match(/périmètre .* rectangle de longueur ([0-9]+) cm et de largeur ([0-9]+) cm/))) return 2 * (Number(m[1]) + Number(m[2]));
+  if ((m = prompt.match(/aire .* rectangle de ([0-9]+) cm sur ([0-9]+) cm/))) return Number(m[1]) * Number(m[2]);
+  if ((m = prompt.match(/achète ([0-9]+) cahiers à ([0-9]+) € l'unité et une trousse à ([0-9]+) €/))) return Number(m[1]) * Number(m[2]) + Number(m[3]);
+  if ((m = prompt.match(/calcule ([0-9]+) × 9/))) return Number(m[1]) * 9;
   throw new Error("Le test ne sait pas résoudre cette consigne numérique : " + prompt);
 }
 

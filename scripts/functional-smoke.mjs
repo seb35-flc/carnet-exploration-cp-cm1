@@ -123,7 +123,10 @@ async function inspectExercise(page) {
     assert.equal(await page.locator(".option-btn").count(), 0,
       "Une question philosophique ne doit pas présenter de réponse réputée correcte.");
     await reflection.click();
-    await page.getByText("Ta réflexion est terminée.").waitFor({ state: "visible" });
+    await page.locator('[role="status"]').waitFor({ state: "visible" });
+    const feedback = await page.locator('[role="status"]').innerText();
+    assert.ok(/Ta réflexion est terminée|Ton idée est prête à être partagée/.test(feedback),
+      "Une activité ouverte doit se terminer sans correction juste/fausse.");
     return;
   }
   const choiceCount = await page.locator(".option-btn").count();

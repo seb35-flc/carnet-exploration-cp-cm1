@@ -502,3 +502,70 @@ for (const [id, expectedAnswer] of Object.entries(scienceAnchors)) {
 }
 console.log("Repères scientifiques réussis : " + Object.keys(scienceAnchors).length +
   " réponses de référence vérifiées. Cela ne remplace pas une relecture experte de chaque formulation.");
+
+
+// Phase 6 — audit pédagogique étendu du français et des sciences.
+const funFactsMatch = html.match(/const FUN_FACTS_BANK = (\[[\s\S]*?\n      \]);/);
+assert.ok(funFactsMatch, "La banque de faits complémentaires doit être disponible.");
+const funFacts = vm.runInNewContext(funFactsMatch[1]);
+const funFactIds = new Set();
+for (const fact of funFacts) {
+  assert.ok(fact.id && !funFactIds.has(fact.id), "Identifiant de fait absent ou dupliqué : " + fact.id);
+  funFactIds.add(fact.id);
+  assert.ok(fact.profile && fact.subject && fact.subtopic && fact.text?.trim(),
+    "Fait complémentaire incomplet : " + fact.id);
+  assert.ok(curriculumSubtopics.has([fact.profile, fact.subject, fact.subtopic].join("|")),
+    "Fait complémentaire rattaché à un atelier inexistant : " + fact.id);
+}
+assert.equal(funFacts.length, 109, "La banque de faits doit conserver ses 109 entrées documentées.");
+
+const syllableReferences = {
+  chat:1, bol:1, train:1, fleur:1, main:1, pain:1, loup:1, bus:1, lit:1, mer:1, pont:1, nez:1,
+  bateau:2, maison:2, tortue:2, hibou:2, lapin:2, ballon:2, soleil:2, citron:2, robot:2, "fusée":2,
+  moto:2, vélo:2, maman:2, papa:2, radis:2, souris:2, canard:2, mouton:2, cochon:2, renard:2,
+  poisson:2, dragon:2, crayon:2, cahier:2, bonbon:2, "gâteau":2, nuage:2, "étoile":2,
+  papillon:3, cartable:2, "éléphant":3, crocodile:3, chocolat:3, banane:2, tomate:2, carotte:2,
+  parapluie:3, escargot:3, "hérisson":3, kangourou:3, camion:2, domino:3, pyjama:3, canapé:3,
+  lavabo:3, haricot:3, abricot:3, ananas:3, dinosaure:3, coccinelle:3, sauterelle:3, libellule:3,
+  ordinateur:4, "hélicoptère":4, hippopotame:4, rhinocéros:4, bibliothèque:4, télévision:4,
+  téléphone:3, marguerite:3
+};
+generatorSandbox.__syllableIndex = 0;
+vm.runInContext("pickRandom = function(items) { return items[__syllableIndex++ % items.length]; };", generatorSandbox);
+for (let i = 0; i < Object.keys(syllableReferences).length; i++) {
+  const exercise = generatorSandbox.generateProceduralExercise("proc_cp_syll", "CP", "francais", "cp_syllabes", false, []);
+  const match = exercise.prompt.match(/« (.+) »/);
+  assert.ok(match, "Mot absent de la consigne syllabique.");
+  const word = match[1];
+  assert.ok(Object.hasOwn(syllableReferences, word), "Mot non audité dans l'atelier syllabes : " + word);
+  assert.equal(Number(exercise.answer), syllableReferences[word], "Nombre de syllabes incorrect pour « " + word + " ».");
+}
+assert.equal(Object.keys(syllableReferences).length, 72, "L'atelier syllabes doit contenir 72 mots vérifiés.");
+
+generatorSandbox.__grammarIndex = 0;
+vm.runInContext("pickRandom = function(items) { return items[__grammarIndex++ % items.length]; };", generatorSandbox);
+const grammarSamples = [];
+for (let i = 0; i < 38; i++) {
+  const exercise = generatorSandbox.generateProceduralExercise("proc_cm1_gram", "CM1", "francais", "cm1_grammaire_accords", false, []);
+  const labels = exercise.options.map(String);
+  assert.equal(new Set(labels).size, labels.length, "Choix de grammaire dupliqués.");
+  assert.equal(labels.filter((label) => label === exercise.answer).length, 1, "La réponse de grammaire doit apparaître exactement une fois.");
+  assert.ok(exercise.prompt && exercise.explanation, "Consigne ou explication de grammaire manquante.");
+  grammarSamples.push(exercise);
+}
+assert.equal(grammarSamples.filter((x) => x.context === "Accords dans le groupe nominal").length, 8,
+  "Les huit exercices d'accords du groupe nominal doivent être accessibles.");
+
+const factById = new Map(funFacts.map((fact) => [fact.id, fact]));
+assert.match(factById.get("ff-cm1-f-10").text, /Un même mot peut avoir des natures différentes/);
+assert.match(factById.get("ff-cm1-s-11").text, /poumons et aussi par la peau/);
+assert.match(factById.get("ff-cm1-s-12").text, /très grande diversité/);
+const editorialByIdPhase6 = new Map(editorialBank.map((item) => [item.id, item]));
+assert.match(editorialByIdPhase6.get("cp-sci-9").explanation, /branchies/);
+assert.match(editorialByIdPhase6.get("cp-sci-13").explanation, /réduit le risque/);
+assert.match(editorialByIdPhase6.get("cm1-sci-20").explanation, /moins dense/);
+assert.match(editorialByIdPhase6.get("cm1-sci-21").explanation, /sel dissous/);
+assert.equal(editorialByIdPhase6.get("cm1-sci-8").explanation,
+  "Les champignons et les bactéries décomposent la matière organique ; les vers de terre la fragmentent et la mélangent au sol. Ensemble, ils participent au recyclage de la matière.");
+
+console.log("Phase 6 réussie : " + funFacts.length + " faits complémentaires contrôlés, 72 mots syllabiques vérifiés, 38 exercices de grammaire dont 8 accords du groupe nominal, et explications scientifiques corrigées.");

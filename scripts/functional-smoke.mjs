@@ -118,10 +118,20 @@ async function answerNumericCorrectly(page) {
 async function inspectExercise(page) {
   await page.locator(".question-text").waitFor({ state: "visible" });
   await assertNoLiteralNewlineMarkers(page, "exercice");
+  const reflection = page.locator('[data-action="finish-reflection"]');
+  if (await reflection.count()) {
+    assert.equal(await page.locator(".option-btn").count(), 0,
+      "Une question philosophique ne doit pas présenter de réponse réputée correcte.");
+    await reflection.click();
+    await page.getByText("Ta réflexion est terminée.").waitFor({ state: "visible" });
+    await clickAction(page, "next-exercise");
+    await page.locator(".question-text").waitFor({ state: "visible" });
+    return;
+  }
   const choiceCount = await page.locator(".option-btn").count();
   const keypadCount = await page.locator(".numpad-key").count();
   assert.ok(choiceCount >= 2 || keypadCount === 12,
-    "Chaque atelier doit afficher des choix ou le pavé numérique complet.");
+    "Chaque atelier doit afficher des choix, le pavé numérique ou une activité de réflexion.");
   if (choiceCount) {
     const labels = await page.locator(".option-btn").allTextContents();
     assert.equal(new Set(labels.map((label) => label.trim().toLocaleLowerCase("fr"))).size, labels.length,

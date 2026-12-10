@@ -816,7 +816,7 @@ for (const profile of ["CP","CM1"]) {
   }
 }
 assert.ok(html.includes('inputType === "reflection"') && html.includes('data-action="finish-reflection"') &&
-  /firstTry:\\s*null,\\s*reflection:\\s*true/.test(html),
+  html.includes("firstTry:null, reflection:true"),
   "Une réflexion doit être validée comme activité terminée, sans réponse juste/fausse ni score.");
 assert.ok(html.includes("evaluatedTotal") && html.includes("reflectionCount"),
   "Les réflexions ne doivent pas fausser les statistiques de réussite.");

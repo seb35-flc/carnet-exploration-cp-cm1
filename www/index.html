@@ -3031,11 +3031,17 @@
           render();
         } else if (action === "reset-progress") {
           if (!window.confirm("Réinitialiser tous les progrès enregistrés sur cet appareil ? Cette action est définitive.")) return;
-          STORAGE_KEYS.forEach(function (key) { localStorage.removeItem(key); });
+          let resetStorageFailed = false;
+          try {
+            STORAGE_KEYS.forEach(function (key) { localStorage.removeItem(key); });
+          } catch (e) {
+            resetStorageFailed = true;
+            console.error("Impossible de supprimer les données enregistrées du Carnet d’Exploration.", e);
+          }
           const fresh = defaultState();
           fresh.parentUnlocked = true;
           state = fresh;
-          storageUnavailable = false;
+          storageUnavailable = resetStorageFailed;
           render();
         }
       });

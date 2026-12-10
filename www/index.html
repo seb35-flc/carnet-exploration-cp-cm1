@@ -379,6 +379,63 @@
     .numpad-key:hover:not(:disabled) { background: var(--bg-subtle); }
     .numpad-key:active:not(:disabled) { transform: scale(0.97); }
 
+
+    /* Exercise view: keep answer feedback and the next action on the same screen. */
+    #main-content:has(.exercise-card) {
+      height: calc(100dvh - 8px);
+      min-height: 0;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+    body.exercise-view .app-shell { max-width: 100%; padding: 4px 8px; }
+    body.exercise-view .topbar { display: none; }
+    body.exercise-view #main-content { height: calc(100dvh - 8px); }
+    body.exercise-view .exercise-card { width: 100%; height: 100%; box-sizing: border-box; }
+    .exercise-card {
+      min-height: 0;
+      max-height: 100%;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      padding: clamp(10px, 2vh, 18px);
+    }
+    .exercise-card .question-text { line-height: 1.15; }
+    .exercise-card .context-quote,
+    .exercise-card .audio-status-note,
+    .exercise-card .funfact-box { display: none !important; }
+    .exercise-card > .row-between.mt-3 { margin-top: 0 !important; gap: 6px; }
+    .exercise-card .options-grid { gap: 6px; }
+    .exercise-card .options-grid .option-btn { min-width: 0; }
+    .exercise-card .option-btn {
+      min-height: clamp(40px, 6vh, 54px);
+      padding: clamp(5px, 0.9vh, 9px);
+    }
+    .exercise-card .btn { min-height: 42px; padding: 8px 11px; }
+    .exercise-card .feedback-box { flex: 0 0 auto; }
+    .exercise-card .feedback-box p { line-height: 1.2; }
+    .exercise-card .feedback-box {
+      margin-top: 6px;
+      padding: clamp(8px, 1.4vh, 12px);
+    }
+    .exercise-card .feedback-box p { margin-top: 5px !important; }
+    .exercise-card .funfact-box { display: none; }
+    @media (max-height: 760px) {
+      .exercise-card { gap: 5px; padding: 7px 9px; }
+      .exercise-card .question-text { font-size: 15px !important; }
+      .exercise-card .option-btn { min-height: 38px; padding: 5px 8px; }
+      .exercise-card .feedback-box { padding: 7px 9px; margin-top: 3px; }
+      .exercise-card .feedback-box p { font-size: 12px !important; margin-top: 3px !important; }
+      .exercise-card .feedback-box .btn { min-height: 38px; }
+    }
+    @media (max-height: 620px) {
+      .exercise-card { gap: 3px; padding: 5px 7px; }
+      .exercise-card .question-text { font-size: 14px !important; }
+      .exercise-card .option-btn { min-height: 34px; font-size: 14px; }
+      .exercise-card .feedback-box { padding: 5px 7px; }
+      .exercise-card .feedback-box p { font-size: 11px !important; }
+    }
     .feedback-box {
       margin-top: 18px;
       padding: 16px;
@@ -470,6 +527,70 @@
       padding: 16px;
       background: var(--bg-card);
       margin-bottom: 12px;
+    }
+
+    /* Phase 8 — confort tactile, clavier et petits écrans */
+    button, [role="button"], input, select {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible, [role="button"]:focus-visible,
+    input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent-maths);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 2px var(--bg-card);
+    }
+    .btn { min-height: 48px; }
+    .option-btn { min-height: 56px; }
+    .brand {
+      border: 0; padding: 0; background: transparent; color: inherit;
+      font: inherit; text-align: left; min-height: 48px; flex-shrink: 0;
+    }
+    .brand:focus-visible { border-radius: var(--radius-sm); }
+    @media (max-width: 560px) {
+      .app-shell { padding: 12px 10px 32px; }
+      .topbar { align-items: stretch; flex-direction: column; gap: 10px; margin-bottom: 14px; padding: 12px; }
+      .topbar-actions { width: 100%; gap: 6px; }
+      .topbar-actions .btn { flex: 1 1 auto; padding: 10px 8px; }
+      .card { padding: 16px; border-radius: 16px; }
+      .profile-grid, .subjects-grid, .subtopic-list, .options-grid { grid-template-columns: minmax(0, 1fr); }
+      .option-btn { min-height: 60px; padding: 14px; }
+      .num-display-box { font-size: 19px; padding: 12px; }
+      .row-between { gap: 8px; }
+      .question-text { line-height: 1.4; }
+    }
+    @media (max-width: 380px) {
+      .app-shell { padding-left: 8px; padding-right: 8px; }
+      .card { padding: 13px; }
+      .brand-title { font-size: 15px; }
+      .topbar-actions .btn { font-size: 12px; }
+      .cp-mode .option-btn { font-size: 16px; padding: 14px 12px; }
+      .num-display-box { align-items: stretch; flex-direction: column; }
+      .num-display-box .btn { width: 100%; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .app-shell { max-width: 980px; padding-top: 8px; padding-bottom: 20px; }
+      .topbar { margin-bottom: 10px; padding: 8px 12px; }
+      .card { padding: 14px 18px; }
+      .options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important; animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+      }
+    }
+    body.exercise-view.cp-mode .exercise-card .option-btn {
+      min-height: clamp(36px, 5.8vh, 52px);
+      padding: clamp(5px, 0.8vh, 9px);
+    }
+    body.exercise-view .exercise-card .btn { min-height: 40px; }
+    @media (max-height: 760px) {
+      body.exercise-view .exercise-card .feedback-box p {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+      }
     }
   </style>
 </head>
@@ -2099,6 +2220,7 @@
       }
 
       let state = loadState();
+      let settingsReturnView = "home";
 
       let storageUnavailable = false;
 
@@ -2126,7 +2248,7 @@
       }
 
       function applyBodyClasses() {
-        document.body.classList.toggle("dark-cm1", Boolean(state.darkCm1 && state.activeProfile === "CM1"));
+        document.body.classList.toggle("dark-cm1", Boolean(state.darkCm1));
         document.body.classList.toggle("cp-mode", state.activeProfile === "CP");
       }
 
@@ -2582,22 +2704,24 @@
       }
 
       function renderTopbar() {
-        const showDarkToggle = state.activeProfile === "CM1";
-        const pinsCount = ((state.pins && state.pins[state.activeProfile]) || []).length;
+        if (state.view === "exercise") return "";
+        const pinsProfile = state.activeProfile || "CP";
+        const pinsCount = ((state.pins && state.pins[pinsProfile]) || []).length;
         return [
           '<header class="topbar">',
-          '  <div class="brand" data-action="go-home">',
+          '  <button type="button" class="brand" data-action="go-home" aria-label="Retour à l’accueil">',
           '    <div class="brand-mark">CE</div>',
           '    <div>',
           '      <div class="brand-title">Carnet d\'Exploration</div>',
           '      <div class="brand-sub">CP & CM1</div>',
           '    </div>',
-          '  </div>',
-          '  <div class="topbar-actions">',
-          state.activeProfile ? '<button class="btn" data-action="open-pins">📌 (' + escapeHtml(pinsCount) + ')</button>' : "",
-          showDarkToggle ? '<button class="btn" data-action="toggle-dark">' + (state.darkCm1 ? "Mode clair" : "Mode sombre") + "</button>" : "",
-          '    <button class="btn" data-action="open-parent">Parents</button>',
-          '  </div>',
+          '  </button>',
+          state.view === "home" ? [
+            '  <div class="topbar-actions">',
+            '<button class="btn" data-action="open-pins">📌 Épingles (' + escapeHtml(pinsCount) + ')</button>',
+            '<button class="btn" data-action="open-settings" aria-label="Paramètres">⚙️ Paramètres</button>',
+            '  </div>'
+          ].join("\n") : "",
           '</header>'
         ].join("\n");
       }
@@ -2639,7 +2763,7 @@
             '    <span class="badge badge-leitner">' + escapeHtml(pct) + '%</span>',
             '  </div>',
             '  <strong style="font-size:17px;margin-top:4px;">' + escapeHtml(subj.name) + '</strong>',
-            '  <div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%"></div></div>',
+            '  <div class="progress-wrap" role="progressbar" aria-label="Progression de la matière" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-bar" style="width:' + pct + '%"></div></div>',
             '</button>'
           ].join("\n");
         }).join("\n");
@@ -2668,7 +2792,6 @@
           ].join("\n") : "",
           '  <div class="subjects-grid">' + subjectsHtml + '</div>',
           '  <div class="row-between mt-4">',
-          '    <button class="btn" data-action="open-pins">📌 Mes épingles</button>',
           '    <button class="btn btn-primary" data-action="quick-session">▶ Jouer (6 questions)</button>',
           '  </div>',
           state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
@@ -2776,7 +2899,7 @@
         }
 
         return [
-          '<section class="card">',
+          '<section class="card exercise-card">',
           '  <div class="row-between">',
           '    <button type="button" class="btn" data-action="back-dashboard">← Retour</button>',
           '    <span class="small">' + escapeHtml(s.index) + ' / ' + escapeHtml(s.total) + ' · ⭐ ' + escapeHtml(s.score) + '</span>',
@@ -2837,6 +2960,29 @@
           '  </div>',
           '  <div class="mt-4">' + itemsHtml + '</div>',
           '</section>'
+        ].join("\n");
+      }
+
+      function renderSettings() {
+        if (!state.parentUnlocked) {
+          return [
+            '<section class="card">',
+            '  <h2 style="margin:0;">Paramètres parents</h2>',
+            '  <p class="muted mt-2">Accès réservé à un adulte. Utilise l’empreinte digitale ou le code de déverrouillage du téléphone.</p>',
+            state.settingsAuthError ? '<p role="alert" style="color:var(--warn-ink);">' + escapeHtml(state.settingsAuthError) + '</p>' : "",
+            '  <button class="btn btn-primary mt-3" data-action="unlock-settings">🔒 Déverrouiller avec le téléphone</button>',
+            '  <button class="btn mt-3" data-action="go-home">Annuler</button>',
+            '</section>'
+          ].join("\n");
+        }
+        return [
+          '<section class="card"><div class="row-between"><h2 style="margin:0;">Paramètres</h2><button class="btn" data-action="lock-parent">Verrouiller</button></div>',
+          '<p class="muted mt-2">Réglages réservés aux adultes.</p>',
+          '<p class="small mt-2"><strong>Verrouiller le Carnet à l’écran :</strong> sur Samsung, ouvre Paramètres → Sécurité et confidentialité → Autres paramètres de sécurité → Épingler une application. Active l’option et, si elle est proposée, « Utiliser le type de verrouillage de l’écran pour désépingler ». Ensuite, ouvre le Carnet, affiche les applications récentes, touche son icône puis « Épingler cette application ». Android empêchera alors de revenir à l’accueil sans désépingler l’application et demander le verrouillage du téléphone.</p>',
+          '<div class="row-between mt-3"><strong>Thème de l’application</strong><button class="btn btn-primary" data-action="toggle-dark">' + (state.darkCm1 ? "Passer au thème clair" : "Passer au thème sombre") + '</button></div>',
+          '<button class="btn btn-primary mt-3" data-action="settings-parent">Ouvrir l’espace parents</button>',
+          '<button class="btn mt-3" data-action="exit-app">Quitter l’application</button>',
+          '<button class="btn mt-3" data-action="close-settings">Fermer les paramètres</button></section>'
         ].join("\n");
       }
 
@@ -2934,12 +3080,14 @@
       }
 
       function render() {
+        document.body.classList.toggle("exercise-view", state.view === "exercise");
         applyBodyClasses();
         const root = document.getElementById("app");
         if (!root) return;
 
         let mainHtml = "";
-        if (state.view === "parent") mainHtml = renderParent();
+        if (state.view === "settings") mainHtml = renderSettings();
+        else if (state.view === "parent") mainHtml = renderParent();
         else if (state.view === "pins") mainHtml = renderPins();
         else if (state.view === "dashboard") mainHtml = renderDashboard();
         else if (state.view === "subject") mainHtml = renderSubjectExplorer();
@@ -2947,8 +3095,70 @@
         else if (state.view === "summary") mainHtml = renderSummary();
         else mainHtml = renderHome();
 
-        root.innerHTML = renderTopbar() + "\n" + mainHtml;
+        root.innerHTML = renderTopbar() + "\n" + '<main id="main-content">' + mainHtml + '</main>';
       }
+
+
+      async function authenticateParent() {
+        const biometric = window.CarnetBiometric;
+        if (!biometric || typeof biometric.verifyIdentity !== "function") {
+          state.settingsAuthError = "L’authentification du téléphone est indisponible sur cet appareil.";
+          render();
+          return;
+        }
+        try {
+          if (typeof biometric.isAvailable === "function") {
+            const availability = await biometric.isAvailable({ useFallback: true });
+            if (availability && availability.isAvailable === false) {
+              throw new Error("Aucune empreinte ni méthode de déverrouillage compatible n’est configurée sur le téléphone.");
+            }
+          }
+          await biometric.verifyIdentity({
+            reason: "Accéder aux paramètres du Carnet d’Exploration",
+            title: "Accès parents",
+            subtitle: "Authentification requise",
+            description: "Confirme ton identité avec l’empreinte ou le code de l’appareil."
+          });
+          state.parentUnlocked = true;
+          state.settingsAuthError = "";
+          render();
+        } catch (error) {
+          state.parentUnlocked = false;
+          state.settingsAuthError = "Authentification annulée ou refusée. Réessaie pour accéder aux paramètres.";
+          render();
+        }
+      }
+
+      function handleAppBack() {
+        if (state.view === "home") {
+          // L'accueil est le point d'entrée protégé : Retour ne doit jamais ouvrir les réglages ni quitter l'app.
+          return;
+        } else if (state.view === "settings") {
+          state.view = "home";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
+        } else if (state.view === "parent") {
+          state.view = "settings";
+        } else if (state.view === "pins") {
+          state.view = "home";
+        } else if (state.view === "exercise") {
+          state.view = "subject";
+        } else if (state.view === "subject" || state.view === "summary") {
+          state.view = "dashboard";
+        } else {
+          state.view = "home";
+        }
+        render();
+      }
+
+      if (window.CarnetApp && typeof window.CarnetApp.addListener === "function") {
+        window.CarnetApp.addListener("backButton", function () { handleAppBack(); });
+      }
+      window.addEventListener("popstate", function () {
+        handleAppBack();
+        window.history.pushState({ carnet: true }, "", "#carnet");
+      });
+      window.history.pushState({ carnet: true }, "", "#carnet");
 
       document.addEventListener("click", function (ev) {
         const target = ev.target.closest("[data-action]");
@@ -2957,6 +3167,8 @@
 
         if (action === "go-home") {
           state.view = "home";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
           render();
         } else if (action === "select-profile") {
           state.activeProfile = target.getAttribute("data-profile");
@@ -2993,7 +3205,36 @@
           state.bonusMode = !state.bonusMode;
           saveState();
           render();
+        } else if (action === "exit-app") {
+          if (state.parentUnlocked && window.CarnetApp && typeof window.CarnetApp.exitApp === "function") {
+            window.CarnetApp.exitApp();
+          } else {
+            state.view = "settings";
+            state.parentUnlocked = false;
+            state.parentPinPrompt = null;
+            render();
+          }
+        } else if (action === "unlock-settings") {
+          authenticateParent();
+        } else if (action === "open-settings") {
+          if (state.view !== "home") return;
+          settingsReturnView = "home";
+          state.view = "settings";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
+          state.settingsAuthError = "";
+          render();
+        } else if (action === "close-settings") {
+          state.view = "home";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
+          render();
+        } else if (action === "settings-parent") {
+          if (state.view !== "settings" || !state.parentUnlocked) return;
+          state.view = "parent";
+          render();
         } else if (action === "toggle-dark") {
+          if (state.view !== "settings" || !state.parentUnlocked) return;
           state.darkCm1 = !state.darkCm1;
           saveState();
           render();
@@ -3034,6 +3275,7 @@
         } else if (action === "toggle-pin") {
           if (state.session && state.session.current) togglePin(state.session.current);
         } else if (action === "open-pins") {
+          if (state.view !== "home") return;
           state.view = "pins";
           render();
         } else if (action === "remove-pin") {
@@ -3081,11 +3323,16 @@
         } else if (action === "speak-dashboard") {
           speakFrench("Choisis une activité : nombres et calculs, sons et mots, ou découvrir le monde.", true);
         } else if (action === "open-parent") {
-          state.view = "parent";
+          settingsReturnView = state.view;
+          state.view = "settings";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
           render();
         } else if (action === "lock-parent") {
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
+          state.settingsAuthError = "";
+          state.view = "settings";
           render();
         } else if (action === "check-parent") {
           const inputEl = document.getElementById("parent-answer-input");

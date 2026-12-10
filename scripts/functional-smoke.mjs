@@ -30,6 +30,11 @@ async function clickAction(page, action) {
   await button.click();
 }
 
+async function assertNoLiteralNewlineMarkers(page, screen) {
+  const hasMarker = await page.locator("body").evaluate((node) => node.innerText.includes("\\n"));
+  assert.equal(hasMarker, false, `Des caractères "\\n" ne doivent pas apparaître à l’écran (${screen}).`);
+}
+
 async function answerChoiceUntilCorrect(page) {
   const options = page.locator(".option-btn");
   const count = await options.count();
@@ -54,13 +59,25 @@ async function answerChoiceUntilCorrect(page) {
     await candidate.click();
     const feedback = page.locator(".feedback-box");
     await feedback.waitFor({ state: "visible" });
-    if (await feedback.evaluate((node) => node.classList.contains("ok"))) return;
+    if (await feedback.evaluate((node) => node.classList.contains("ok"))) {
+      const fit = await page.evaluate(() => {
+        const card = document.querySelector(".exercise-card");
+        const next = document.querySelector('[data-action="next-exercise"]');
+        if (!card || !next) return false;
+        const rect = next.getBoundingClientRect();
+        return card.scrollHeight <= card.clientHeight + 1 &&
+          rect.top >= 0 && rect.bottom <= window.innerHeight;
+      });
+      assert.equal(fit, true, "Le résultat et le bouton Question suivante doivent rester visibles sans défilement.");
+      return;
+    }
   }
   assert.fail("Aucune des réponses proposées n'a permis de terminer l'exercice.");
 }
 
 async function inspectExercise(page) {
   await page.locator(".question-text").waitFor({ state: "visible" });
+  await assertNoLiteralNewlineMarkers(page, "exercice");
   const choiceCount = await page.locator(".option-btn").count();
   const keypadCount = await page.locator(".numpad-key").count();
   assert.ok(choiceCount >= 2 || keypadCount === 12,
@@ -73,9 +90,13 @@ async function inspectExercise(page) {
 }
 
 async function openProfile(page, profile) {
+  if (await page.locator('[data-action="back-dashboard"]').count()) {
+    await clickAction(page, "back-dashboard");
+  }
   await clickAction(page, "go-home");
   await page.locator(`[data-action="select-profile"][data-profile="${profile}"]`).click();
   await page.locator(".subject-tile").first().waitFor({ state: "visible" });
+  await assertNoLiteralNewlineMarkers(page, `tableau de bord ${profile}`);
 }
 
 
@@ -100,13 +121,17 @@ async function inspectEveryWorkshop(page, profile) {
   console.log(`Parcours ${profile} : ${inspected} ateliers ouverts et vérifiés.`);
 }
 
+async function unlockSettings(page) {
+  await clickAction(page, "go-home");
+  await clickAction(page, "open-settings");
+  await clickAction(page, "unlock-settings");
+  await page.getByText(/Thème de l’application/).waitFor({ state: "visible" });
+  await assertNoLiteralNewlineMarkers(page, "paramètres");
+}
+
 async function checkParentGate(page) {
-  await clickAction(page, "open-parent");
-  const prompt = await page.locator("section.card").innerText();
-  const match = prompt.match(/(\d+)\s*\+\s*(\d+)\s*=\s*\?/);
-  assert.ok(match, "Le contrôle parental doit afficher une addition.");
-  await page.locator("#parent-answer-input").fill(String(Number(match[1]) + Number(match[2])));
-  await clickAction(page, "check-parent");
+  await unlockSettings(page);
+  await clickAction(page, "settings-parent");
   await page.getByText(/Suivi & réglages/).waitFor({ state: "visible" });
 }
 
@@ -116,6 +141,10 @@ try {
   const page = await context.newPage();
   await page.addInitScript(() => {
     window.__ttsCalls = [];
+    window.CarnetBiometric = {
+      isAvailable: async () => ({ isAvailable: true }),
+      verifyIdentity: async () => true
+    };
     window.CarnetTextToSpeech = {
       stop: async () => {},
       isLanguageSupported: async ({ lang }) => ({ supported: lang === "fr-FR" }),
@@ -126,15 +155,39 @@ try {
   page.on("pageerror", (error) => pageErrors.push(error.message));
   await page.route("https://**/*", (route) => route.abort());
   await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+  await assertNoLiteralNewlineMarkers(page, "accueil");
 
-  // Accueil, profils et parcours CP avec validation, épingle et persistance.
+  // Repères d'accessibilité clavier et structure de page.
+  assert.equal(await page.getByRole("main").count(), 1, "La page doit exposer un repère principal.");
+  await page.keyboard.press("Tab");
+  assert.equal(await page.locator(".brand").evaluate((node) => node === document.activeElement),
+    true, "Le bouton d'accueil doit être accessible au clavier.");
+  assert.equal(await page.locator(".brand").evaluate((node) => getComputedStyle(node).outlineStyle !== "none"),
+    true, "Le focus clavier doit être visuellement identifiable.");
+
+  // Accueil : paramètres et épingles sont absents des écrans de travail.
   await page.getByText("Qui joue aujourd'hui ?").waitFor({ state: "visible" });
+  assert.equal(await page.locator('[data-action="open-pins"]').count(), 1);
+  assert.equal(await page.locator('[data-action="open-settings"]').count(), 1);
   assert.equal(await page.locator('[data-action="select-profile"]').count(), 2,
     "Les profils CP et CM1 doivent être proposés.");
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  assert.equal(await page.locator('[data-action="open-pins"], [data-action="open-settings"]').count(), 0,
+    "Les épingles et paramètres ne doivent pas être accessibles depuis le tableau de bord.");
+  const progress = page.locator('.progress-wrap[role="progressbar"]').first();
+  assert.ok(Number(await progress.getAttribute("aria-valuenow")) >= 0,
+    "La progression visuelle doit aussi être annoncée aux lecteurs d'écran.");
   await page.locator(".subject-tile").first().click();
   await page.locator(".subtopic-card").first().click();
   await inspectExercise(page);
+  await page.setViewportSize({ width: 360, height: 740 });
+  const targetHeights = await page.evaluate(() => [".btn", ".option-btn", ".numpad-key"]
+    .flatMap((selector) => [...document.querySelectorAll(selector)].filter((node) => {
+      const rect = node.getBoundingClientRect();
+      return rect.width > 0 && rect.height > 0;
+    }).map((node) => node.getBoundingClientRect().height)));
+  assert.ok(targetHeights.length > 0 && Math.min(...targetHeights) >= 44,
+    "Les commandes visibles doivent avoir une zone tactile d'au moins 44 px.");
   await clickAction(page, "toggle-pin");
   await page.locator('[data-action="toggle-pin"].active').waitFor({ state: "visible" });
 
@@ -152,18 +205,24 @@ try {
   }
 
   await openProfile(page, "CP");
+  await clickAction(page, "go-home");
   await clickAction(page, "open-pins");
   await page.getByText("Réponse :").first().waitFor({ state: "visible" });
   await page.reload();
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  await clickAction(page, "go-home");
   await clickAction(page, "open-pins");
   await page.getByText("Réponse :").first().waitFor({ state: "visible" });
 
   // Profil CM1 : options de thème, mode sombre et lancement d'un atelier.
   await openProfile(page, "CM1");
   await clickAction(page, "toggle-bonus");
+  await checkParentGate(page);
+  await unlockSettings(page);
   await clickAction(page, "toggle-dark");
-  assert.ok(await page.locator("body.dark-cm1").count(), "Le mode sombre CM1 doit s'activer.");
+  assert.ok(await page.locator("body.dark-cm1").count(), "Le mode sombre doit s'activer depuis les paramètres parents.");
+  await clickAction(page, "close-settings");
+  await openProfile(page, "CM1");
   await page.locator(".subject-tile").first().click();
   await page.locator(".subtopic-card").first().click();
   await inspectExercise(page);
@@ -191,7 +250,7 @@ try {
   await clickAction(page, "toggle-voice");
   await page.locator('[data-action="toggle-voice"]').waitFor({ state: "visible" });
   await clickAction(page, "lock-parent");
-  await page.locator("#parent-answer-input").waitFor({ state: "visible" });
+  await page.locator('[data-action="unlock-settings"]').waitFor({ state: "visible" });
   await checkParentGate(page);
   page.once("dialog", (dialog) => dialog.accept());
   await clickAction(page, "reset-progress");
@@ -213,6 +272,18 @@ try {
     assert.ok(dimensions.content <= dimensions.viewport + 1,
       `Débordement horizontal à ${width}px : ${dimensions.content}px de contenu pour ${dimensions.viewport}px.`);
   }
+
+  await page.setViewportSize({ width: 720, height: 360 });
+  const landscapeDimensions = await page.evaluate(() => ({
+    viewport: document.documentElement.clientWidth,
+    content: document.documentElement.scrollWidth
+  }));
+  assert.ok(landscapeDimensions.content <= landscapeDimensions.viewport + 1,
+    "L'affichage paysage ne doit pas provoquer de débordement horizontal.");
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  assert.ok(await page.locator("body").evaluate((node) =>
+    parseFloat(getComputedStyle(node).transitionDuration) <= 0.001),
+    "La préférence de réduction des animations doit être respectée.");
 
   assert.deepEqual(pageErrors, [], "Aucune erreur JavaScript ne doit apparaître pendant les parcours.");
   console.log("Tests fonctionnels réussis : profils CP/CM1, parcours de tous les ateliers, correction, progression, épingles, sauvegarde, espace parents, réglages, réinitialisation et affichage compact.");

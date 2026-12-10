@@ -801,7 +801,7 @@ for (const subjectId of requiredSubjects) {
   assert.ok(curriculumData.CM1.subjects.some((subject) => subject.id === subjectId),
     "Matière CM1 absente : " + subjectId);
 }
-for (const subtopicId of ["cp_temps_histoire","cp_espace_geographie"]) {
+for (const subtopicId of ["cp_hist_temps_naturel","cp_hist_representations","cp_hist_chronologie","cp_geo_ecole","cp_geo_monde"]) {
   assert.ok(curriculumData.CP.subjects.some((subject) => subject.subtopics.some((topic) => topic.id === subtopicId)),
     "Repère CP absent : " + subtopicId);
 }
@@ -810,14 +810,25 @@ for (const profile of ["CP","CM1"]) {
     for (const topic of subject.subtopics) {
       const hasEditorial = editorialBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
       const hasReflection = reflectionBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
+      const creativeMatch = html.match(/const CREATIVE_BANK = (\\[[\\s\\S]*?\\n\\s*\\]);/);
+      const creativeBank = creativeMatch ? vm.runInNewContext(creativeMatch[1]) : [];
+      const hasCreative = creativeBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
       const hasProcedural = String(topic.mode || "").startsWith("proc_");
-      assert.ok(hasEditorial || hasReflection || hasProcedural, "Atelier sans contenu : " + profile + " / " + subject.id + " / " + topic.id);
+      assert.ok(hasEditorial || hasReflection || hasCreative || hasProcedural, "Atelier sans contenu : " + profile + " / " + subject.id + " / " + topic.id);
     }
   }
 }
-assert.ok(html.includes('inputType === "reflection"') && html.includes('data-action="finish-reflection"') &&
-  html.includes("firstTry:null, reflection:true"),
-  "Une réflexion doit être validée comme activité terminée, sans réponse juste/fausse ni score.");
+const creativeMatch = html.match(/const CREATIVE_BANK = (\\[[\\s\\S]*?\\n\\s*\\]);/);
+assert.ok(creativeMatch, "La banque de défis créatifs doit être présente.");
+const creativeBank = vm.runInNewContext(creativeMatch[1]);
+assert.ok(creativeBank.length >= 4 && creativeBank.every((item) => item.activityLabel && item.perspectives.length >= 3),
+  "Les défis créatifs doivent proposer des consignes ouvertes et plusieurs pistes.");
+assert.ok(curriculumData.CM1.subjects.find((subject) => subject.id === "histoire").subtopics.length === 4 &&
+  curriculumData.CM1.subjects.find((subject) => subject.id === "geographie").subtopics.length === 4,
+  "Histoire et Géographie CM1 doivent suivre les quatre thèmes annuels du programme 2026.");
+assert.ok(html.includes('inputType === "reflection"') && html.includes('inputType === "open_activity"') &&
+  html.includes('data-action="finish-reflection"') && html.includes("firstTry:null, reflection:s.current.inputType === \"reflection\""),
+  "Les réflexions et créations doivent être validées sans réponse juste/fausse ni score.");
 assert.ok(html.includes("evaluatedTotal") && html.includes("reflectionCount"),
   "Les réflexions ne doivent pas fausser les statistiques de réussite.");
 console.log("Phase 20 : Histoire, Géographie, philosophie ouverte, logique, créativité, médias, émotions, sciences quotidiennes et culture générale vérifiés.");

@@ -1001,8 +1001,11 @@
               bgVar: "--accent-sciences-bg",
               subtopics: [
                 { id: "cp_vivant_corps", name: "Plantes, animaux et sens", pict: "🐞", desc: "Le vivant, les animaux, les saisons et les cinq sens.", mode: "ed_cp_vivant", bonus: false },
-                { id:"cp_temps_histoire",name:"Hier, aujourd'hui et autrefois",pict:"⏳",desc:"Se repérer dans la journée, la semaine, les générations et découvrir la vie autrefois.",mode:"ed_cp_history",bonus:false },
-                { id:"cp_espace_geographie",name:"Se repérer et découvrir les paysages",pict:"🧭",desc:"La maison, l'école, le quartier, les cartes simples et les paysages.",mode:"ed_cp_geography",bonus:false },
+                {id:"cp_hist_temps_naturel",name:"Les rythmes naturels du temps",pict:"🌞",desc:"Jour et nuit, saisons, météo et changements observables dans la nature.",mode:"ed_cp_history",bonus:false},
+                {id:"cp_hist_representations",name:"Comment représenter le temps ?",pict:"🗓️",desc:"Calendriers, horloges, photographies et autres façons de mesurer ou raconter le temps.",mode:"ed_cp_history",bonus:false},
+                {id:"cp_hist_chronologie",name:"Situer des événements dans le temps",pict:"⏳",desc:"Avant, après, en même temps ; remettre des événements vécus dans l'ordre.",mode:"ed_cp_history",bonus:false},
+                {id:"cp_geo_ecole",name:"Autour de l'école",pict:"🏫",desc:"Se repérer dans l'école et le quartier, suivre un trajet et lire un plan simple.",mode:"ed_cp_geography",bonus:false},
+                {id:"cp_geo_monde",name:"Des représentations du monde",pict:"🌐",desc:"Découvrir le globe, les cartes, les continents et les océans.",mode:"ed_cp_geography",bonus:false},
                 { id: "cp_matiere_temps", name: "Eau, glace, temps et espace", pict: "❄️", desc: "États de l'eau, jours, saisons et jour/nuit.", mode: "ed_cp_monde", bonus: true }
               ]
             }
@@ -1052,15 +1055,17 @@
               ]
             },
 
-            { id:"histoire", name:"Histoire · Voyager dans le temps", pict:"🏛️", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg", subtopics:[
-              {id:"cm1_hist_reperes",name:"Frise du temps et grandes périodes",pict:"⏳",desc:"Se repérer dans le temps, distinguer Préhistoire, Antiquité, Moyen Âge et époque contemporaine.",mode:"ed_history",bonus:false},
-              {id:"cm1_hist_antiquite",name:"Préhistoire et Antiquité",pict:"🦴",desc:"Premiers humains, agriculture, Gaulois, Romains et civilisations anciennes.",mode:"ed_history",bonus:false},
-              {id:"cm1_hist_epoques",name:"Du Moyen Âge à aujourd'hui",pict:"🏰",desc:"Sociétés médiévales, Renaissance, Révolution française et République.",mode:"ed_history",bonus:true}
+            { id:"histoire", name:"Histoire · Du Moyen Âge à la Révolution", pict:"🏛️", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg", subtopics:[
+              {id:"cm1_hist_moyen_age",name:"La vie quotidienne au Moyen Âge",pict:"🏰",desc:"Seigneuries, châteaux, paysans, villes, métiers et rôle de l'Église aux XIe-XIIIe siècles.",mode:"ed_history",bonus:false},
+              {id:"cm1_hist_monarchie",name:"La monarchie en France (XVIe-XVIIe siècles)",pict:"👑",desc:"Rois, pouvoir royal, Renaissance, François Ier, Henri IV et Louis XIV.",mode:"ed_history",bonus:false},
+              {id:"cm1_hist_explorations",name:"Explorations et conquêtes européennes",pict:"⛵",desc:"Voyages des XVe-XVIIe siècles, navigation, échanges et conséquences des conquêtes.",mode:"ed_history",bonus:false},
+              {id:"cm1_hist_1789",name:"1789, une année révolutionnaire",pict:"📜",desc:"États généraux, prise de la Bastille, fin des privilèges et Déclaration des droits.",mode:"ed_history",bonus:true}
             ]},
-            { id:"geographie", name:"Géographie · Explorer le monde", pict:"🌍", accentVar:"--accent-sciences", bgVar:"--accent-sciences-bg", subtopics:[
-              {id:"cm1_geo_cartes",name:"Cartes, plans et orientation",pict:"🧭",desc:"Lire une légende, utiliser les points cardinaux, se repérer sur un plan et un globe.",mode:"ed_geography",bonus:false},
-              {id:"cm1_geo_france",name:"La France et l'Europe",pict:"🇫🇷",desc:"Régions, villes, littoraux, montagnes, pays européens et Union européenne.",mode:"ed_geography",bonus:false},
-              {id:"cm1_geo_monde",name:"Habiter le monde",pict:"🏙️",desc:"Villes, campagnes, montagnes, littoraux, continents, océans et modes de vie.",mode:"ed_geography",bonus:true}
+            { id:"geographie", name:"Géographie · Les modes de vie dans le monde", pict:"🌍", accentVar:"--accent-sciences", bgVar:"--accent-sciences-bg", subtopics:[
+              {id:"cm1_geo_nourrir",name:"Se nourrir dans le monde",pict:"🥕",desc:"Pratiques alimentaires, origine des aliments, produits agricoles et produits transformés.",mode:"ed_geography",bonus:false},
+              {id:"cm1_geo_inegalites",name:"Les inégalités dans le monde",pict:"💧",desc:"Accès inégal à l'eau, à la santé et à l'éducation ; repères sur les grandes régions du monde.",mode:"ed_geography",bonus:false},
+              {id:"cm1_geo_deplacements",name:"Se déplacer dans le monde",pict:"🚆",desc:"Modes de transport, infrastructures et déplacements à différentes échelles.",mode:"ed_geography",bonus:false},
+              {id:"cm1_geo_internet",name:"Communiquer avec Internet",pict:"🌐",desc:"Réseaux, câbles sous-marins, satellites, 5G et inégalités d'accès au numérique.",mode:"ed_geography",bonus:true}
             ]},
             { id:"philosophie", name:"Philosophie · Les petits penseurs", pict:"💭", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg", subtopics:[
               {id:"cm1_philo_grandes_questions",name:"Les grandes questions",pict:"❓",desc:"Amitié, liberté, vérité, bonheur, courage, justice et identité. Pas de réponse unique.",mode:"reflection",bonus:false},
@@ -1071,7 +1076,7 @@
               {id:"cm1_logique_sequences",name:"Suites et stratégies",pict:"🔢",desc:"Suites logiques, intrus, classements et problèmes à plusieurs étapes.",mode:"ed_logic",bonus:true}
             ]},
             { id:"creativite", name:"Créativité · Inventer et imaginer", pict:"🎨", accentVar:"--accent-francais", bgVar:"--accent-francais-bg", subtopics:[
-              {id:"cm1_crea_imagination",name:"Histoires et inventions",pict:"💡",desc:"Imaginer plusieurs solutions, inventer des objets et construire des récits originaux.",mode:"ed_creativity",bonus:false}
+              {id:"cm1_crea_imagination",name:"Histoires et inventions",pict:"💡",desc:"Imaginer plusieurs solutions, inventer des objets et construire des récits originaux.",mode:"open_activity",bonus:false}
             ]},
             { id:"medias", name:"Esprit critique · Médias et numérique", pict:"📰", accentVar:"--accent-civisme", bgVar:"--accent-civisme-bg", subtopics:[
               {id:"cm1_medias_infos",name:"Info, intox et sources",pict:"🕵️",desc:"Vérifier une information, identifier une source et distinguer fait, opinion et rumeur.",mode:"ed_media",bonus:false},

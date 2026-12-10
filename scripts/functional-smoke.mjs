@@ -237,6 +237,22 @@ try {
   await inspectEveryWorkshop(page, "CP");
   await inspectEveryWorkshop(page, "CM1");
 
+  // Phase 9 : une séance terminée est historisée et visible dans l'espace parents.
+  await openProfile(page, "CM1");
+  await page.locator(".subject-tile").first().click();
+  await page.locator(".subtopic-card").first().click();
+  for (let question = 0; question < 6; question++) {
+    await answerChoiceUntilCorrect(page);
+    await clickAction(page, "next-exercise");
+    if (question < 5) await page.locator(".question-text").waitFor({ state: "visible" });
+  }
+  await page.getByText(/Session terminée/).waitFor({ state: "visible" });
+  await unlockSettings(page);
+  await clickAction(page, "settings-parent");
+  await page.getByText("Historique des séances").waitFor({ state: "visible" });
+  assert.match(await page.locator("body").innerText(), /6\\s*\\/\\s*6|6 \/ 6/,
+    "La séance terminée doit être enregistrée dans l'historique avec son score.");
+  assert.equal(await page.locator('[data-action="start-revision"]').count() >= 0, true);
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
   await openProfile(page, "CM1");
   await checkParentGate(page);

@@ -20,6 +20,8 @@ jobs:
         run: npm install
       - name: Validate content and generators
         run: npm test
+      - name: Bundle native Capacitor plugins
+        run: npm run build
       - name: Install Chromium for browser tests
         run: npx playwright install --with-deps chromium
       - name: Run functional browser tests
@@ -37,6 +39,8 @@ jobs:
           node-version: 22
       - name: Install dependencies
         run: npm install
+      - name: Bundle native Capacitor plugins
+        run: npm run build
       - name: Add Android platform
         run: npx cap add android
       - name: Setup Java

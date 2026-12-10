@@ -4,7 +4,8 @@
   "private": true,
   "description": "Carnet d'Exploration CP & CM1 — Application éducative hors-ligne",
   "scripts": {
-    "build": "echo 'Web app ready for Capacitor'"
+    "build": "echo 'Web app ready for Capacitor'",
+    "test": "node scripts/validate-app.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

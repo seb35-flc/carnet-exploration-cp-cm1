@@ -357,18 +357,47 @@ function auditMathSemantics(mode, exercise) {
     }
   } else if (mode === "proc_cm1_donnees") {
     if ((m = exercise.prompt.match(/romans (\d+), documentaires (\d+), bandes dessinées (\d+)/))) {
-      const vals = [Number(m[1]), Number(m[2]), Number(m[3])];
-      const names = ["romans", "documentaires", "bandes dessinées"];
-      assert.equal(exercise.answer, names[vals.indexOf(Math.max(...vals))], mode + " : lecture de tableau incorrecte"); return;
+      const vals=[Number(m[1]),Number(m[2]),Number(m[3])];
+      const names=["romans","documentaires","bandes dessinées"];
+      const ask=exercise.prompt.includes("le plus")?"plus":"moins";
+      const target=ask==="plus"?Math.max(...vals):Math.min(...vals);
+      assert.equal(exercise.answer,names[vals.indexOf(target)],mode+" : comparaison des données incorrecte");return;
     }
-    if ((m = exercise.prompt.match(/accueille (\d+) visiteurs le matin et (\d+) l'après-midi/))) {
-      numericAnswer(exercise, Number(m[1]) + Number(m[2]), mode); return;
+    if ((m = exercise.prompt.match(/élèves visitent le musée le matin, (\d+) à midi et (\d+) l'après-midi/))) {
+      const first=Number(exercise.prompt.match(/sortie, (\d+) élèves/)[1]);
+      numericAnswer(exercise,first+Number(m[1])+Number(m[2]),mode);return;
     }
-    if ((m = exercise.prompt.match(/coûte (\d+) €. Combien coûtent (\d+) carnets/))) {
-      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    if ((m = exercise.prompt.match(/coûte (\d+) €. Quel est le prix de (\d+) objets/))) {
+      numericAnswer(exercise,Number(m[1])*Number(m[2]),mode);return;
     }
-    if ((m = exercise.prompt.match(/(\d+) boîtes contenant chacune (\d+) crayons/))) {
-      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    if ((m = exercise.prompt.match(/prépare (\d+) lots contenant chacun (\d+) éléments/))) {
+      numericAnswer(exercise,Number(m[1])*Number(m[2]),mode);return;
+    }
+    if ((m = exercise.prompt.match(/passe de (\d+) personnes à (\d+) personnes/))) {
+      numericAnswer(exercise,Number(m[2])-Number(m[1]),mode);return;
+    }
+    if ((m = exercise.prompt.match(/(\d+) articles identiques coûtent (\d+) €. Combien coûtent (\d+) articles/))) {
+      numericAnswer(exercise,Number(m[2])/Number(m[1])*Number(m[3]),mode);return;
+    }
+    if ((m = exercise.prompt.match(/Offre A : (\d+) objets pour (\d+) €. Offre B : (\d+) objets pour (\d+) €\./))) {
+      const priceA=Number(m[2])/Number(m[1]),priceB=Number(m[4])/Number(m[3]);
+      assert.equal(exercise.answer,priceA<priceB?"Offre A":"Offre B",mode+" : comparaison des prix unitaires incorrecte");return;
+    }
+    if ((m = exercise.prompt.match(/recette pour (\d+) personnes utilise (\d+) g de farine.*pour (\d+) personnes/))) {
+      numericAnswer(exercise,Number(m[2])*Number(m[3])/Number(m[1]),mode);return;
+    }
+    if ((m = exercise.prompt.match(/ticket coûte (\d+) €. Pour (\d+) tickets, le prix total est-il de (\d+) €\?/))) {
+      assert.equal(exercise.answer,Number(m[1])*Number(m[2])===Number(m[3])?"Oui":"Non",mode+" : test de proportionnalité incorrect");return;
+    }
+    if ((m = exercise.prompt.match(/collecte (\d+) kg de papier lundi et (\d+) kg mardi/))) {
+      numericAnswer(exercise,(Number(m[1])+Number(m[2]))/5,mode);return;
+    }
+    if ((m = exercise.prompt.match(/graphique indique (\d+), (\d+) et (\d+) participants/))) {
+      const vals=[Number(m[1]),Number(m[2]),Number(m[3])];
+      numericAnswer(exercise,Math.max(...vals)-Math.min(...vals),mode);return;
+    }
+    if ((m = exercise.prompt.match(/(\d+) objets à (\d+) € chacun coûtent (\d+) €/))) {
+      assert.equal(exercise.answer,Number(m[1])*Number(m[2])===Number(m[3])?"Oui":"Non",mode+" : détection d'erreur incorrecte");return;
     }
   }
   assert.fail("Consigne non couverte par l'audit sémantique (" + mode + ") : " + exercise.prompt);
@@ -396,6 +425,22 @@ for (const entry of configuredModes) {
 console.log("Audit sémantique réussi : " + semanticSamples +
   " exercices mathématiques recalculés indépendamment sur 10 ateliers.");
 
+
+
+// Contrôle de diversité réelle : diversité des formulations, familles et formats,
+// au-delà du simple changement de valeurs numériques.
+const dataEntry = configuredModes.find((entry) => entry.mode === "proc_cm1_donnees");
+assert.ok(dataEntry, "L'atelier Données et proportionnalité doit être configuré.");
+const dataSamples = Array.from({length:600}, () => semanticSandbox.generateProceduralExercise(
+  dataEntry.mode,dataEntry.profile,dataEntry.subject,dataEntry.subtopic,false,[]
+));
+const dataPrompts = new Set(dataSamples.map((exercise) => exercise.prompt));
+const dataFamilies = new Set(dataSamples.map((exercise) => exercise.signature.split(":")[1]));
+const dataFormats = new Set(dataSamples.map((exercise) => exercise.inputType));
+assert.ok(dataPrompts.size >= 300, "L'atelier Données doit générer au moins 300 formulations distinctes sur 600 tirages.");
+assert.ok(dataFamilies.size >= 10, "L'atelier Données doit couvrir au moins 10 familles de raisonnement.");
+assert.ok(dataFormats.size >= 2, "L'atelier Données doit proposer plusieurs formats de réponse.");
+console.log("Diversité Données CM1 : "+dataPrompts.size+" formulations, "+dataFamilies.size+" familles, "+[...dataFormats].join(" / ")+".");
 
 // Phase 5 — audit pédagogique du français et des sciences.
 const conjugationData = vm.runInContext("CONJUGATION_DATA", generatorSandbox);

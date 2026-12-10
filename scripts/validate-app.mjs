@@ -523,7 +523,7 @@ const syllableReferences = {
   chat:1, bol:1, train:1, fleur:1, main:1, pain:1, loup:1, bus:1, lit:1, mer:1, pont:1, nez:1,
   bateau:2, maison:2, tortue:2, hibou:2, lapin:2, ballon:2, soleil:2, citron:2, robot:2, "fusée":2,
   moto:2, vélo:2, maman:2, papa:2, radis:2, souris:2, canard:2, mouton:2, cochon:2, renard:2,
-  poisson:2, dragon:2, crayon:2, cahier:2, bonbon:2, "gâteau":2, nuage:2, "étoile":2,
+  poisson:2, dragon:2, crayon:2, cahier:2, bonbon:2, "gâteau":2, nuage:1, "étoile":2,
   papillon:3, cartable:2, "éléphant":3, crocodile:3, chocolat:3, banane:2, tomate:2, carotte:2,
   parapluie:3, escargot:3, "hérisson":3, kangourou:3, camion:2, domino:3, pyjama:3, canapé:3,
   lavabo:3, haricot:3, abricot:3, ananas:3, dinosaure:3, coccinelle:3, sauterelle:3, libellule:3,
@@ -560,9 +560,13 @@ const factById = new Map(funFacts.map((fact) => [fact.id, fact]));
 assert.match(factById.get("ff-cm1-f-10").text, /Un même mot peut avoir des natures différentes/);
 assert.match(factById.get("ff-cm1-s-11").text, /poumons et aussi par la peau/);
 assert.match(factById.get("ff-cm1-s-12").text, /très grande diversité/);
+assert.match(factById.get("ff-cm1-s-9").text, /année bissextile/);
 const editorialByIdPhase6 = new Map(editorialBank.map((item) => [item.id, item]));
 assert.match(editorialByIdPhase6.get("cp-sci-9").explanation, /branchies/);
 assert.match(editorialByIdPhase6.get("cp-sci-13").explanation, /réduit le risque/);
+assert.match(editorialByIdPhase6.get("cp-sci-4").prompt, /refroidit suffisamment/);
+assert.match(editorialByIdPhase6.get("cp-sci-21").explanation, /moins dense/);
+assert.match(editorialByIdPhase6.get("cm1-sci-16").explanation, /même sans ébullition/);
 assert.match(editorialByIdPhase6.get("cm1-sci-20").explanation, /moins dense/);
 assert.match(editorialByIdPhase6.get("cm1-sci-21").explanation, /sel dissous/);
 assert.equal(editorialByIdPhase6.get("cm1-sci-8").explanation,

@@ -2549,13 +2549,15 @@
         }).join("");
         const evaluatedCount = (s.results || []).filter(function (result) { return result.firstTry !== null; }).length;
         const reflectionCount = (s.results || []).filter(function (result) { return result.reflection; }).length;
+        const creativeCount = (s.results || []).filter(function (result) { return result.openActivity; }).length;
         const elapsed = Math.max(0, Math.round((Date.now() - new Date(s.startedAt || Date.now()).getTime()) / 60000));
         return [
           '<section class="card">',
           '  <h2 style="margin:0 0 8px;">Bien joué ! Session terminée</h2>',
           s.smartSession ? '  <p class="badge badge-leitner">Séance du jour terminée</p>' : '',
           '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + evaluatedCount + '</strong> bonnes réponses du premier coup.</p>',
-          reflectionCount ? '  <p class="small">' + reflectionCount + ' question(s) ouverte(s) explorée(s), sans note ni réponse imposée.</p>' : '',
+          reflectionCount ? '  <p class="small">' + reflectionCount + ' question(s) philosophique(s) explorée(s), sans note ni réponse imposée.</p>' : '',
+          creativeCount ? '  <p class="small">' + creativeCount + ' défi(s) créatif(s) réalisé(s), sans note.</p>' : '',
           s.smartSession ? '  <div class="pin-card mt-3"><strong>Matières travaillées</strong><p class="small mt-2">' + escapeHtml(subjectLabels.join(" · ") || "Plusieurs matières") + '</p>' + subjectStatsHtml + '<p class="small mt-2">Durée : environ ' + elapsed + ' min</p></div>' : '',
           '  <p class="small muted mt-2">Tes progrès et tes révisions sont enregistrés.</p>',
           '  <div class="row-between mt-4" style="flex-wrap:wrap;">',

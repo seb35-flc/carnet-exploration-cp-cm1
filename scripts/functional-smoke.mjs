@@ -228,7 +228,7 @@ try {
   await clickAction(page, "toggle-voice");
   await page.locator('[data-action="toggle-voice"]').waitFor({ state: "visible" });
   await clickAction(page, "lock-parent");
-  await page.locator("#parent-answer-input").waitFor({ state: "visible" });
+  await page.locator('[data-action="unlock-settings"]').waitFor({ state: "visible" });
   await checkParentGate(page);
   page.once("dialog", (dialog) => dialog.accept());
   await clickAction(page, "reset-progress");

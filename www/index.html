@@ -2177,7 +2177,7 @@
       }
 
       function applyBodyClasses() {
-        document.body.classList.toggle("dark-cm1", Boolean(state.darkCm1 && state.activeProfile === "CM1"));
+        document.body.classList.toggle("dark-cm1", Boolean(state.darkCm1));
         document.body.classList.toggle("cp-mode", state.activeProfile === "CP");
       }
 
@@ -2633,7 +2633,6 @@
       }
 
       function renderTopbar() {
-        const showDarkToggle = state.activeProfile === "CM1";
         const pinsCount = ((state.pins && state.pins[state.activeProfile]) || []).length;
         return [
           '<header class="topbar">',
@@ -2646,8 +2645,7 @@
           '  </button>',
           '  <div class="topbar-actions">',
           state.activeProfile ? '<button class="btn" data-action="open-pins">📌 (' + escapeHtml(pinsCount) + ')</button>' : "",
-          showDarkToggle ? '<button class="btn" data-action="toggle-dark">' + (state.darkCm1 ? "Mode clair" : "Mode sombre") + "</button>" : "",
-          '    <button class="btn" data-action="open-parent">Parents</button>',
+          '    <button class="btn" data-action="open-settings" aria-label="Paramètres">⚙️ Paramètres</button>',
           '  </div>',
           '</header>'
         ].join("\n");
@@ -2891,6 +2889,31 @@
         ].join("\n");
       }
 
+      function renderSettings() {
+        if (!state.parentUnlocked) {
+          if (!state.parentPinPrompt) {
+            const a = randInt(4, 9), b = randInt(3, 8);
+            state.parentPinPrompt = { a, b, answer: a + b, error: false };
+          }
+          const p = state.parentPinPrompt;
+          return [
+            '<section class="card"><h2>Paramètres parents</h2>',
+            '<p class="muted">Accès réservé à un adulte. Résous ce calcul pour continuer.</p>',
+            '<p><strong>' + escapeHtml(p.a) + ' + ' + escapeHtml(p.b) + ' = ?</strong></p>',
+            p.error ? '<p role="alert">Réponse incorrecte.</p>' : "",
+            '<div style="display:flex;gap:10px;align-items:center;"><input type="number" id="parent-answer-input" inputmode="numeric" placeholder="Résultat" /><button class="btn btn-primary" data-action="check-parent">Valider</button></div>',
+            '<button class="btn mt-3" data-action="go-home">Annuler</button></section>'
+          ].join("\\n");
+        }
+        return [
+          '<section class="card"><div class="row-between"><h2>Paramètres</h2><button class="btn" data-action="lock-parent">Verrouiller</button></div>',
+          '<p class="muted">Réglages réservés aux adultes.</p>',
+          '<div class="row-between mt-3"><strong>Thème de l’application</strong><button class="btn btn-primary" data-action="toggle-dark">' + (state.darkCm1 ? "Passer au thème clair" : "Passer au thème sombre") + '</button></div>',
+          '<button class="btn btn-primary mt-3" data-action="settings-parent">Ouvrir l’espace parents</button>',
+          '<button class="btn mt-3" data-action="go-home">Fermer les paramètres</button></section>'
+        ].join("\\n");
+      }
+
       function renderParent() {
         if (!state.parentUnlocked) {
           if (!state.parentPinPrompt) {
@@ -2990,7 +3013,8 @@
         if (!root) return;
 
         let mainHtml = "";
-        if (state.view === "parent") mainHtml = renderParent();
+        if (state.view === "settings") mainHtml = renderSettings();
+        else if (state.view === "parent") mainHtml = renderParent();
         else if (state.view === "pins") mainHtml = renderPins();
         else if (state.view === "dashboard") mainHtml = renderDashboard();
         else if (state.view === "subject") mainHtml = renderSubjectExplorer();
@@ -3008,6 +3032,8 @@
 
         if (action === "go-home") {
           state.view = "home";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
           render();
         } else if (action === "select-profile") {
           state.activeProfile = target.getAttribute("data-profile");
@@ -3043,6 +3069,14 @@
         } else if (action === "toggle-bonus") {
           state.bonusMode = !state.bonusMode;
           saveState();
+          render();
+        } else if (action === "open-settings") {
+          state.view = "settings";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
+          render();
+        } else if (action === "settings-parent") {
+          state.view = "parent";
           render();
         } else if (action === "toggle-dark") {
           state.darkCm1 = !state.darkCm1;
@@ -3132,7 +3166,9 @@
         } else if (action === "speak-dashboard") {
           speakFrench("Choisis une activité : nombres et calculs, sons et mots, ou découvrir le monde.", true);
         } else if (action === "open-parent") {
-          state.view = "parent";
+          state.view = "settings";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
           render();
         } else if (action === "lock-parent") {
           state.parentUnlocked = false;

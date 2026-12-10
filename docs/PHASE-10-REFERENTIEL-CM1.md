@@ -202,3 +202,37 @@ Livrable attendu : une matrice atelier × compétence avec les colonnes « couve
 
 ---
 Document de travail évolutif. Toute validation finale d'une compétence doit être reliée à l'annexe officielle correspondante et à un contrôle du contenu réel de l'application.
+
+
+## 10. Constats préliminaires confirmés par lecture du code et des textes
+
+Ces constats portent sur la structure et les générateurs visibles. Ils ne constituent pas encore l'audit ligne par ligne de toutes les banques.
+
+### Couverture manquante ou non identifiable dans le menu actuel
+
+| Domaine | Constat vérifié | Conséquence |
+|---|---|---|
+| Mathématiques | Aucun atelier CM1 distinct de géométrie/espace, gestion de données ou probabilités dans `CURRICULUM` | Créer des ateliers dédiés après définition des compétences CM1 précises |
+| Mathématiques | Aucun atelier de proportionnalité distinct ; le défi contient des problèmes de prix mais cela ne suffit pas à démontrer la couverture de la notion | Concevoir une progression spécifique et conforme au CM1 |
+| Grandeurs et mesures | L'atelier annonce longueurs, périmètres, aires et durées ; les angles ne sont pas annoncés dans le descriptif actuel | Vérifier les questions réelles, puis compléter la comparaison/mesure des angles |
+| Français — conjugaison | Le générateur utilise `TENSE_NAMES = présent, futur, imparfait`. Le programme CM1 demande également de connaître le passé composé, avec les conjugaisons à mémoriser indiquées dans le texte officiel | Ajouter un apprentissage explicite du passé composé, sans confondre avec le programme CM2 |
+| Français — grammaire | Le descriptif actuel porte sur classes de mots et accords de l'adjectif dans le GN ; le programme CM1 couvre aussi types/formes de phrases, analyse de la phrase simple, sujet/verbe, groupes et manipulations syntaxiques | Élargir le référentiel et vérifier les banques avant d'ajouter |
+| Français — lecture et écriture | Aucun atelier dédié à la lecture/compréhension ou à la production d'écrits dans le menu CM1 | Lacune prioritaire |
+| Histoire / géographie / langues vivantes | Aucune rubrique dédiée dans le menu CM1 | Créer les parcours des quatre thèmes d'histoire, quatre thèmes de géographie et un parcours de langue vivante |
+| Sciences et technologie | Deux ateliers existent, mais leurs intitulés et descriptions historiques ne correspondent pas explicitement aux entrées du programme 2026 | Reclasser les contenus un par un ; ne pas supposer qu'un thème générique couvre un attendu officiel |
+
+### Corrections de cadrage prioritaires
+
+1. **Passé composé en CM1** : le texte officiel indique explicitement sa composition (auxiliaire + participe passé), la transformation négative et les conjugaisons à mémoriser pour les verbes être, avoir, les verbes des premier et deuxième groupes et les verbes irréguliers listés. L'atelier actuel limité au présent, futur et imparfait est donc incomplet sur ce point.
+2. **Grammaire CM1** : compléter l'audit au-delà des natures de mots et de l'accord dans le groupe nominal. Les attendus incluent notamment types et formes de phrases, identification du sujet et du verbe, compléments, manipulations syntaxiques et accords.
+3. **Mathématiques** : ne pas considérer « défis et raisonnements » comme substitut à des ateliers structurés en gestion de données, probabilités, proportionnalité, géométrie et repérage dans l'espace.
+4. **Sciences** : reclasser les contenus existants dans les domaines du nouveau programme CM1 2026, puis identifier ce qui manque ; distinguer toujours simulation numérique et expérience matérielle.
+
+Sources précises utilisées pour ces constats :
+- Français CM1, BO n°16 du 17 avril 2025, notamment les lignes relatives à la conjugaison et à l'analyse de la phrase simple : https://www.education.gouv.fr/sites/default/files/boenjs-16-def-pdf-440034.pdf
+- Mathématiques CM1, même BO, sommaire et domaines CM1 : nombres/calcul/problèmes, grandeurs/mesures, espace/géométrie, données/probabilités, proportionnalité et pensée informatique.
+- Histoire-géographie CM1, BO n°22 du 28 mai 2026, annexe 4 : https://www.education.gouv.fr/sites/default/files/document/annexe-4-programme-histoire-geographie-cycle-3-524652.pdf
+
+### Prochaine opération dans la phase 10
+
+L'étape suivante est la matrice détaillée des onze ateliers : extraire les questions éditoriales et toutes les branches de génération, contrôler les réponses et explications, puis attribuer les identifiants de compétences. Les nouveaux ateliers ne seront pas ajoutés avant d'avoir figé cette matrice et les tests associés.

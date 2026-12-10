@@ -801,6 +801,9 @@ for (const subjectId of requiredSubjects) {
   assert.ok(curriculumData.CM1.subjects.some((subject) => subject.id === subjectId),
     "Matière CM1 absente : " + subjectId);
 }
+for (const subjectId of ["histoire","geographie"]) {
+  assert.ok(curriculumData.CP.subjects.some((subject) => subject.id === subjectId), "Matière CP absente : " + subjectId);
+}
 for (const subtopicId of ["cp_hist_temps_naturel","cp_hist_representations","cp_hist_chronologie","cp_geo_ecole","cp_geo_monde"]) {
   assert.ok(curriculumData.CP.subjects.some((subject) => subject.subtopics.some((topic) => topic.id === subtopicId)),
     "Repère CP absent : " + subtopicId);

@@ -236,3 +236,40 @@ Sources précises utilisées pour ces constats :
 ### Prochaine opération dans la phase 10
 
 L'étape suivante est la matrice détaillée des onze ateliers : extraire les questions éditoriales et toutes les branches de génération, contrôler les réponses et explications, puis attribuer les identifiants de compétences. Les nouveaux ateliers ne seront pas ajoutés avant d'avoir figé cette matrice et les tests associés.
+
+
+## 11. Première passe d'audit des générateurs (lecture statique)
+
+Périmètre de cette passe : branches procédurales CM1 de `www/index.html`, lecture des consignes, des réponses calculées et des explications. Il s'agit d'une revue statique ; les tests automatisés exhaustifs et les tests sur appareil restent à faire. Aucun défaut de calcul avéré n'est déclaré sur la seule base de cette passe.
+
+| Atelier | Ce que le générateur fait réellement | Constat / action |
+|---|---|---|
+| Fractions et décimaux | Fraction unitaire et fraction non unitaire d'une quantité ; écriture décimale en dixièmes et centièmes. | Les calculs générés sont cohérents à première lecture. Couverture encore étroite : pas de représentation sur droite graduée, comparaison/équivalence ou décomposition variée identifiée dans ces branches. Ajouter des tests de bornes et de distracteurs. |
+| Calculs, multiples et divisions | Multiplications à deux facteurs, divisions euclidiennes (quotient ou reste), multiplications par 10/100/1 000, additions et soustractions. | **Écart confirmé** : aucun exercice explicite sur les multiples n'apparaît dans cette branche, malgré le titre et la description de l'atelier. Ajouter une famille dédiée et des tests sur quotient/reste. |
+| Longueurs, périmètres, aires et durées | km→m, m→cm, kg→g, périmètre du carré/rectangle, aire du rectangle, ajout d'une durée à une heure de départ. | **Écart confirmé** : aucune conversion de contenance n'apparaît dans cette branche ; les angles ne sont pas traités. Le descriptif de l'atelier doit être corrigé ou le contenu complété. Les distracteurs des questions d'heure méritent un contrôle dédié pour garantir quatre réponses distinctes et pédagogiquement plausibles. |
+| Défis et raisonnements (+1) | Comparaison de deux décimaux ayant la même partie entière, problème d'achat en deux étapes, calcul mental ×9. | Contenu pertinent en approfondissement, mais ne remplace pas des ateliers du programme. Tester les cas de comparaison avec zéros et les calculs aux bornes. |
+| Conjugaison | 20 verbes annoncés, six personnes grammaticales, présent/futur/imparfait ; distracteurs issus d'autres personnes et temps. | **Écart confirmé** : le passé composé est absent de `TENSE_NAMES` et des tables de conjugaison. Contrôler chaque forme irrégulière et les élisions avant extension. |
+| Grammaire, natures et accords | Banque de 30 analyses de classes de mots et 8 exercices d'accord du groupe nominal. | **Couverture partielle confirmée** : les fonctions, l'identification du sujet, l'analyse de la phrase simple et les types/formes de phrases ne sont pas exercés par les familles visibles. Vérifier les huit items d'accord et la qualité des distracteurs. |
+| Homophones grammaticaux (+1) | 24 phrases à trous portant surtout sur a/à, et/est, son/sont, on/ont, ou/où ; quelques phrases mobilisent aussi leur et qui. | Première lecture : réponses et explications cohérentes sur les exemples examinés. L'atelier est marqué bonus alors que l'orthographe grammaticale relève des apprentissages fondamentaux : revoir son statut et élargir progressivement les contextes. |
+| Sciences — vivant, corps et Terre | Atelier alimenté par la banque éditoriale ; pas de générateur procédural identifié sous ce mode. | Audit question par question encore nécessaire : exactitude scientifique, formulation adaptée, distinction entre modèle et observation réelle, équilibre des domaines du programme 2026. |
+| Sciences — matière, énergie et objets techniques | Atelier alimenté par la banque éditoriale ; pas de générateur procédural identifié sous ce mode. | Audit question par question encore nécessaire : circuits, conducteurs, mélanges, changements d'état et énergie doivent être contrôlés séparément. |
+| Faits, opinions et vérification | Banque de 30 affirmations classées en fait vérifiable, opinion, à vérifier ou accroche commerciale. | Le mécanisme entraîne la catégorisation, mais ne fait pas réellement consulter une source. Ajouter des exercices où l'élève choisit une source adaptée et distingue preuve, indice et affirmation. Vérifier les formulations factuelles et leur actualité. |
+| Intérêt général et civisme | Banque de 20 scénarios à trois choix, avec réponse et explication. | Première lecture : scénarios concrets et adaptés à l'âge. Revoir les cas sensibles (photo, données personnelles, harcèlement) avec une consigne systématique de recours à un adulte de confiance ; rattachement EMC à finaliser. |
+
+### Défauts avérés vs limites de couverture
+
+À ce stade, les écarts certains portent sur la **couverture annoncée** (multiples, contenances, passé composé, fonctions grammaticales et autres domaines absents), pas sur une réponse numérique erronée démontrée. Il ne faut donc pas présenter ces constats comme des bugs de calcul. Les tests de génération doivent établir, pour chaque famille, que :
+- la bonne réponse est calculée indépendamment de la fonction de génération ;
+- la réponse attendue figure exactement une fois parmi les choix ;
+- les choix sont distincts et ne créent pas de seconde réponse défendable ;
+- l'explication justifie la réponse et correspond à la consigne ;
+- les bornes min/max et les changements de dizaine, centaine ou d'heure sont couverts.
+
+### Ordre de traitement proposé
+
+1. Ajouter des tests déterministes des générateurs existants avant de modifier leurs banques.
+2. Corriger les écarts de contenu des ateliers existants (multiples, contenances, passé composé, grammaire).
+3. Reclasser les homophones et les contenus bonus selon leur statut réel dans le programme.
+4. Auditer intégralement les 52 questions de la banque éditoriale sciences, en séparant CP et CM1.
+5. Compléter la matrice officielle compétence par compétence avant de lancer les phases d'enrichissement.
+

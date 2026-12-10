@@ -160,3 +160,193 @@ for (const entry of configuredModes) {
 console.log("Audit générateurs réussi : " + configuredModes.length + " ateliers procéduraux, " +
   Object.values(generatedCounts).reduce((sum, value) => sum + value, 0) +
   " exercices échantillonnés, réponses et choix vérifiés.");
+
+
+// Vérification sémantique indépendante des principaux générateurs mathématiques.
+// On relit les nombres de la consigne et on recalcule la réponse sans réutiliser
+// la formule interne du générateur.
+const semanticStart = html.indexOf("const CONJUGATION_DATA =");
+const semanticGeneratorStart = html.indexOf("function generateProceduralExercise(");
+const semanticGeneratorEnd = html.indexOf("\n      function defaultState", semanticGeneratorStart);
+assert.ok(semanticStart >= 0 && semanticGeneratorStart > semanticStart && semanticGeneratorEnd > semanticGeneratorStart,
+  "Le générateur doit être disponible pour l'audit sémantique.");
+
+const semanticSandbox = { Math: Object.create(Math) };
+let semanticSeed = 0x4A17C0DE;
+semanticSandbox.Math.random = () => {
+  semanticSeed = (1664525 * semanticSeed + 1013904223) >>> 0;
+  return semanticSeed / 0x100000000;
+};
+vm.createContext(semanticSandbox);
+vm.runInContext(html.slice(semanticStart, semanticGeneratorStart), semanticSandbox);
+vm.runInContext(`
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function pickRandom(items) { return items[Math.floor(Math.random() * items.length)]; }
+  function shuffleArray(items) { return items.slice(); }
+  function pickFunFact() { return ""; }
+  ${html.slice(semanticGeneratorStart, semanticGeneratorEnd)}
+`, semanticSandbox);
+
+function numericAnswer(exercise, expected, label) {
+  const actual = Number(String(exercise.answer).replace(",", "."));
+  assert.ok(Number.isFinite(actual), label + " : réponse non numérique " + exercise.answer);
+  assert.equal(actual, expected, label + " : " + exercise.prompt + " → attendu " + expected + ", obtenu " + actual);
+}
+function decimalValue(value) {
+  return Number(String(value).replace(",", "."));
+}
+function auditMathSemantics(mode, exercise) {
+  let m;
+  if (mode === "proc_cp_comp") {
+    if ((m = exercise.prompt.match(/Combien manque-t-il à (\d+) pour faire (\d+)/))) {
+      numericAnswer(exercise, Number(m[2]) - Number(m[1]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Complète pour faire (\d+) : (\d+) \+ (\d+) \+ \? =/))) {
+      numericAnswer(exercise, Number(m[1]) - Number(m[2]) - Number(m[3]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Combien manque-t-il à (\d+) pour aller à la dizaine suivante \((\d+)\)/))) {
+      numericAnswer(exercise, Number(m[2]) - Number(m[1]), mode); return;
+    }
+  } else if (mode === "proc_cp_du") {
+    if ((m = exercise.prompt.match(/Dans (\d+), combien y a-t-il de dizaines/))) {
+      numericAnswer(exercise, Math.floor(Number(m[1]) / 10), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Dans (\d+), combien y a-t-il d'unités isolées/))) {
+      numericAnswer(exercise, Number(m[1]) % 10, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Quel nombre font (\d+) dizaines et (\d+) unités/))) {
+      numericAnswer(exercise, Number(m[1]) * 10 + Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Complète : (\d+) = (\d+) \+ \?/))) {
+      numericAnswer(exercise, Number(m[1]) - Number(m[2]), mode); return;
+    }
+    if ((m = exercise.spokenPrompt || exercise.prompt).match(/entre (\d+) et (\d+)/)) {
+      const pair = (exercise.spokenPrompt || exercise.prompt).match(/entre (\d+) et (\d+)/);
+      numericAnswer(exercise, Math.max(Number(pair[1]), Number(pair[2])), mode); return;
+    }
+  } else if (mode === "proc_cp_calc") {
+    if ((m = exercise.prompt.match(/Combien font (\d+) plus (\d+)/))) {
+      numericAnswer(exercise, Number(m[1]) + Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Combien font (\d+) moins (\d+)/))) {
+      numericAnswer(exercise, Number(m[1]) - Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/double de (\d+)/i))) {
+      numericAnswer(exercise, Number(m[1]) * 2, mode); return;
+    }
+    if ((m = exercise.prompt.match(/moitié de (\d+)/i))) {
+      numericAnswer(exercise, Number(m[1]) / 2, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Combien font (\d+) ([+−]) 10/))) {
+      numericAnswer(exercise, Number(m[1]) + (m[2] === "+" ? 10 : -10), mode); return;
+    }
+  } else if (mode === "proc_cp_comp_suite") {
+    if ((m = exercise.prompt.match(/plus petit entre (\d+) et (\d+)/))) {
+      numericAnswer(exercise, Math.min(Number(m[1]), Number(m[2])), mode); return;
+    }
+    if ((m = exercise.prompt.match(/plus grand entre (\d+) et (\d+)/))) {
+      numericAnswer(exercise, Math.max(Number(m[1]), Number(m[2])), mode); return;
+    }
+    if ((m = exercise.prompt.match(/suite : (\d+) — (\d+) — (\d+) — \?/))) {
+      numericAnswer(exercise, Number(m[3]) + Number(m[2]) - Number(m[1]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/juste après (\d+)/i))) {
+      numericAnswer(exercise, Number(m[1]) + 1, mode); return;
+    }
+    if ((m = exercise.prompt.match(/juste avant (\d+)/i))) {
+      numericAnswer(exercise, Number(m[1]) - 1, mode); return;
+    }
+  } else if (mode === "proc_cm1_frac_dec") {
+    if ((m = exercise.prompt.match(/Calcule 1\/(\d+) de (\d+)/))) {
+      numericAnswer(exercise, Number(m[2]) / Number(m[1]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Calcule (\d+)\/(\d+) de (\d+)/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[3]) / Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/fraction (\d+)\/10/))) {
+      assert.equal(decimalValue(exercise.answer), Number(m[1]) / 10, mode + " : conversion en dixièmes incorrecte"); return;
+    }
+    if ((m = exercise.prompt.match(/fraction (\d+)\/100/))) {
+      assert.equal(decimalValue(exercise.answer), Number(m[1]) / 100, mode + " : conversion en centièmes incorrecte"); return;
+    }
+    if ((m = exercise.prompt.match(/correspond à (\d+)\/100/))) {
+      assert.equal(decimalValue(exercise.answer), Number(m[1]) / 100, mode + " : conversion en centièmes incorrecte"); return;
+    }
+  } else if (mode === "proc_cm1_calc_div") {
+    if ((m = exercise.prompt.match(/Calcule : (\d+) × (\d+)/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/division euclidienne de (\d+) par (\d+), quel est le (quotient entier|reste)/))) {
+      const dividend = Number(m[1]), divisor = Number(m[2]);
+      numericAnswer(exercise, m[3] === "reste" ? dividend % divisor : Math.floor(dividend / divisor), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Calcule rapidement : (\d+) × (\d+)/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/Calcule : (\d+) ([+−]) (\d+)/))) {
+      numericAnswer(exercise, Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]), mode); return;
+    }
+  } else if (mode === "proc_cm1_mesures") {
+    if ((m = exercise.prompt.match(/Convertis (\d+) km en mètres/))) {
+      numericAnswer(exercise, Number(m[1]) * 1000, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Convertis (\d+) m en centimètres/))) {
+      numericAnswer(exercise, Number(m[1]) * 100, mode); return;
+    }
+    if ((m = exercise.prompt.match(/Convertis (\d+) kg en grammes/))) {
+      numericAnswer(exercise, Number(m[1]) * 1000, mode); return;
+    }
+    if ((m = exercise.prompt.match(/périmètre \(en cm\) d'un carré de (\d+) cm/))) {
+      numericAnswer(exercise, Number(m[1]) * 4, mode); return;
+    }
+    if ((m = exercise.prompt.match(/périmètre \(en cm\) d'un rectangle de longueur (\d+) cm et de largeur (\d+) cm/))) {
+      numericAnswer(exercise, 2 * (Number(m[1]) + Number(m[2])), mode); return;
+    }
+    if ((m = exercise.prompt.match(/aire \(en cm²\) d'un rectangle de (\d+) cm sur (\d+) cm/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/commence à (\d+)h(\d+) et dure (\d+) minutes/))) {
+      const total = Number(m[1]) * 60 + Number(m[2]) + Number(m[3]);
+      const expected = Math.floor(total / 60) + "h" + String(total % 60).padStart(2, "0");
+      assert.equal(String(exercise.answer), expected, mode + " : calcul de durée incorrect"); return;
+    }
+  } else if (mode === "proc_cm1_defis") {
+    if ((m = exercise.prompt.match(/plus grand entre ([\d,]+) et ([\d,]+)/))) {
+      const expected = decimalValue(m[1]) > decimalValue(m[2]) ? m[1] : m[2];
+      assert.equal(String(exercise.answer), expected, mode + " : comparaison décimale incorrecte"); return;
+    }
+    if ((m = exercise.prompt.match(/achète (\d+) cahiers à (\d+) € l'unité et une trousse à (\d+) €/))) {
+      numericAnswer(exercise, Number(m[1]) * Number(m[2]) + Number(m[3]), mode); return;
+    }
+    if ((m = exercise.prompt.match(/calcule (\d+) × 9/))) {
+      numericAnswer(exercise, Number(m[1]) * 9, mode); return;
+    }
+  }
+  assert.fail("Consigne non couverte par l'audit sémantique (" + mode + ") : " + exercise.prompt);
+}
+
+const semanticModes = new Set([
+  "proc_cp_comp", "proc_cp_du", "proc_cp_calc", "proc_cp_comp_suite",
+  "proc_cm1_frac_dec", "proc_cm1_calc_div", "proc_cm1_mesures", "proc_cm1_defis"
+]);
+let semanticSamples = 0;
+for (const [profile, profileData] of Object.entries(semanticSandbox.CURRICULUM)) {
+  for (const subject of profileData.subjects) {
+    for (const subtopic of subject.subtopics) {
+      const mode = subtopic.mode;
+      if (!semanticModes.has(mode)) continue;
+      for (const bonus of [false, true]) {
+        for (let sample = 0; sample < 500; sample++) {
+          const exercise = semanticSandbox.generateProceduralExercise(
+            mode, profile, subject.id, subtopic.id, bonus, []
+          );
+          assert.ok(exercise, "Le générateur n'a rien produit pour " + mode);
+          auditMathSemantics(mode, exercise);
+          semanticSamples++;
+        }
+      }
+    }
+  }
+}
+console.log("Audit sémantique réussi : " + semanticSamples +
+  " exercices mathématiques recalculés indépendamment sur 8 ateliers.");

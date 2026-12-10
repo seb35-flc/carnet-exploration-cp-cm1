@@ -569,3 +569,29 @@ assert.equal(editorialByIdPhase6.get("cm1-sci-8").explanation,
   "Les champignons et les bactéries décomposent la matière organique ; les vers de terre la fragmentent et la mélangent au sol. Ensemble, ils participent au recyclage de la matière.");
 
 console.log("Phase 6 réussie : " + funFacts.length + " faits complémentaires contrôlés, 72 mots syllabiques vérifiés, 38 exercices de grammaire dont 8 accords du groupe nominal, et explications scientifiques corrigées.");
+
+
+// Échantillonnage exhaustif des banques à choix multiples CP et CM1.
+// Le choix cyclique force chaque entrée de chaque tableau à passer dans le moteur.
+const exhaustiveBanks = [
+  ["proc_cp_sons", "CP", "francais", "cp_sons_rimes", 30],
+  ["proc_cp_sens", "CP", "francais", "cp_lexique_contraires", 30],
+  ["proc_cp_genre", "CP", "francais", "cp_genre_phrases", 52],
+  ["proc_cm1_homo", "CM1", "francais", "cm1_homophones_sens", 24]
+];
+for (const [mode, profile, subject, subtopic, count] of exhaustiveBanks) {
+  generatorSandbox.__bankIndex = 0;
+  vm.runInContext("pickRandom = function(items) { return items[__bankIndex++ % items.length]; };", generatorSandbox);
+  for (let i = 0; i < count; i++) {
+    const exercise = generatorSandbox.generateProceduralExercise(mode, profile, subject, subtopic, true, []);
+    const labels = exercise.options.map((option) =>
+      option && typeof option === "object" ? String(option.label) : String(option)
+    );
+    assert.equal(new Set(labels.map(normalizeAnswerValue)).size, labels.length,
+      "Choix dupliqués dans " + mode + " : " + exercise.prompt);
+    assert.equal(labels.filter((label) => normalizeAnswerValue(label) === normalizeAnswerValue(exercise.answer)).length, 1,
+      "Réponse correcte absente ou répétée dans " + mode + " : " + exercise.prompt);
+    assert.ok(exercise.explanation?.trim(), "Explication manquante dans " + mode + ".");
+  }
+}
+console.log("Banques exhaustives réussies : 30 sons, 30 contraires, 52 déterminants et 24 phrases d'homophones.");

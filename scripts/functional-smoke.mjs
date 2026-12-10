@@ -79,6 +79,7 @@ function solveNumericPrompt(prompt) {
   let m;
   if ((m = prompt.match(/Calcule ([0-9]+)[/]([0-9]+) de ([0-9]+)/))) return Number(m[1]) * (Number(m[3]) / Number(m[2]));
   if ((m = prompt.match(/Calcule 1[/]([0-9]+) de ([0-9]+)/))) return Number(m[2]) / Number(m[1]);
+  if ((m = prompt.match(/Calcule\s*:\s*([0-9]+) × ([0-9]+)/))) return Number(m[1]) * Number(m[2]);
   if ((m = prompt.match(/Calcule(?: rapidement)?:? ([0-9]+) × ([0-9]+)/))) return Number(m[1]) * Number(m[2]);
   if ((m = prompt.match(/Calcule : ([0-9]+) ([+−]) ([0-9]+)/))) return Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]);
   if ((m = prompt.match(/division euclidienne de ([0-9]+) par ([0-9]+), quel est le (quotient entier|reste)/))) {

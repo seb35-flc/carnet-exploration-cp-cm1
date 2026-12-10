@@ -250,7 +250,7 @@ try {
   await unlockSettings(page);
   await clickAction(page, "settings-parent");
   await page.getByText("Historique des séances").waitFor({ state: "visible" });
-  assert.match(await page.locator("body").innerText(), /6\\s*\\/\\s*6|6 \/ 6/,
+  assert.match(await page.locator("body").innerText(), /6\s*\/\s*6|6 \/ 6/,
     "La séance terminée doit être enregistrée dans l'historique avec son score.");
   assert.equal(await page.locator('[data-action="start-revision"]').count() >= 0, true);
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.

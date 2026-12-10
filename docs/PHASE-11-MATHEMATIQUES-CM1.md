@@ -34,7 +34,7 @@ Le mode `proc_cm1_mesures` propose désormais aussi :
 - conversion de litres en centilitres ;
 - comparaison de deux angles.
 
-Les exercices existants sur les longueurs, masses, périmètres, aires et durées sont conservés.
+Les exercices existants sur les longueurs, masses, périmètres, aires et durées sont conservés. Le mode de calcul ajoute aussi une question explicite de reconnaissance des multiples, qui manquait malgré le titre de l’atelier.
 
 ## Vérifications ajoutées
 

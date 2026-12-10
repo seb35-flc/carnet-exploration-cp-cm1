@@ -257,6 +257,10 @@ function auditMathSemantics(mode, exercise) {
       numericAnswer(exercise, Number(m[1]) - 1, mode); return;
     }
   } else if (mode === "proc_cm1_frac_dec") {
+    if ((m = exercise.prompt.match(/fraction est équivalente à (\d+)\/(\d+)/))) {
+      const parts=String(exercise.answer).split("/").map(Number);
+      assert.equal(parts[0]*Number(m[2]),parts[1]*Number(m[1]),mode+" : fraction équivalente incorrecte");return;
+    }
     if ((m = exercise.prompt.match(/Calcule 1\/(\d+) de (\d+)/))) {
       numericAnswer(exercise, Number(m[2]) / Number(m[1]), mode); return;
     }
@@ -273,6 +277,11 @@ function auditMathSemantics(mode, exercise) {
       assert.equal(decimalValue(exercise.answer), Number(m[1]) / 100, mode + " : conversion en centièmes incorrecte"); return;
     }
   } else if (mode === "proc_cm1_calc_div") {
+    if ((m = exercise.prompt.match(/retrouver (\d+) en utilisant une multiplication/))) {
+      const factors=String(exercise.answer).match(/(\d+) × (\d+)/);
+      assert.ok(factors,mode+" : réponse attendue sous forme de multiplication");
+      assert.equal(Number(factors[1])*Number(factors[2]),Number(m[1]),mode+" : décomposition multiplicative incorrecte");return;
+    }
     if ((m = exercise.prompt.match(/Calcule : (\d+) × (\d+)/))) {
       numericAnswer(exercise, Number(m[1]) * Number(m[2]), mode); return;
     }
@@ -296,6 +305,10 @@ function auditMathSemantics(mode, exercise) {
       return;
     }
   } else if (mode === "proc_cm1_mesures") {
+    if ((m = exercise.prompt.match(/mesurer (une pomme|une bouteille d'eau|la distance entre deux villes|la durée d'un film)/))) {
+      const expected={"une pomme":"grammes","une bouteille d'eau":"litres","la distance entre deux villes":"kilomètres","la durée d'un film":"minutes"}[m[1]];
+      assert.equal(exercise.answer,expected,mode+" : unité de mesure inadaptée");return;
+    }
     if ((m = exercise.prompt.match(/Convertis (\d+) km en mètres/))) {
       numericAnswer(exercise, Number(m[1]) * 1000, mode); return;
     }
@@ -326,6 +339,10 @@ function auditMathSemantics(mode, exercise) {
       assert.equal(exercise.answer, "Le second", mode + " : comparaison des angles incorrecte"); return;
     }
   } else if (mode === "proc_cm1_defis") {
+    if ((m = exercise.prompt.match(/suite : (\d+) — (\d+) — (\d+) — \?/))) {
+      const a=Number(m[1]),b=Number(m[2]),c=Number(m[3]);
+      assert.equal(Number(exercise.answer),c+(b-a),mode+" : suite numérique incorrecte");return;
+    }
     if ((m = exercise.prompt.match(/plus grand entre ([\d,]+) et ([\d,]+)/))) {
       const expected = decimalValue(m[1]) > decimalValue(m[2]) ? m[1] : m[2];
       assert.equal(String(exercise.answer), expected, mode + " : comparaison décimale incorrecte"); return;
@@ -337,6 +354,10 @@ function auditMathSemantics(mode, exercise) {
       numericAnswer(exercise, Number(m[1]) * 9, mode); return;
     }
   } else if (mode === "proc_cm1_geo") {
+    if ((m = exercise.prompt.match(/axes de symétrie possède (un carré|un rectangle qui n'est pas un carré|un triangle équilatéral)/))) {
+      const expected={"un carré":4,"un rectangle qui n'est pas un carré":2,"un triangle équilatéral":3}[m[1]];
+      numericAnswer(exercise,expected,mode);return;
+    }
     if ((m = exercise.prompt.match(/Combien de (côtés|sommets) possède un (triangle|quadrilatère|pentagone|hexagone)/))) {
       const expected = { triangle: 3, quadrilatère: 4, pentagone: 5, hexagone: 6 }[m[2]];
       numericAnswer({ ...exercise, answer: Number(exercise.answer) }, expected, mode); return;

@@ -2925,23 +2925,19 @@
 
       function renderSettings() {
         if (!state.parentUnlocked) {
-          if (!state.parentPinPrompt) {
-            const a = randInt(4, 9), b = randInt(3, 8);
-            state.parentPinPrompt = { a, b, answer: a + b, error: false };
-          }
-          const p = state.parentPinPrompt;
           return [
-            '<section class="card"><h2>Paramètres parents</h2>',
-            '<p class="muted">Accès réservé à un adulte. Résous ce calcul pour continuer.</p>',
-            '<p><strong>' + escapeHtml(p.a) + ' + ' + escapeHtml(p.b) + ' = ?</strong></p>',
-            p.error ? '<p role="alert">Réponse incorrecte.</p>' : "",
-            '<div style="display:flex;gap:10px;align-items:center;"><input type="number" id="parent-answer-input" inputmode="numeric" placeholder="Résultat" /><button class="btn btn-primary" data-action="check-parent">Valider</button></div>',
-            '<button class="btn mt-3" data-action="go-home">Annuler</button></section>'
+            '<section class="card">',
+            '  <h2 style="margin:0;">Paramètres parents</h2>',
+            '  <p class="muted mt-2">Accès réservé à un adulte. Utilise l’empreinte digitale ou le code de déverrouillage du téléphone.</p>',
+            state.settingsAuthError ? '<p role="alert" style="color:var(--warn-ink);">' + escapeHtml(state.settingsAuthError) + '</p>' : "",
+            '  <button class="btn btn-primary mt-3" data-action="unlock-settings">🔒 Déverrouiller avec le téléphone</button>',
+            '  <button class="btn mt-3" data-action="go-home">Annuler</button>',
+            '</section>'
           ].join("\\n");
         }
         return [
-          '<section class="card"><div class="row-between"><h2>Paramètres</h2><button class="btn" data-action="lock-parent">Verrouiller</button></div>',
-          '<p class="muted">Réglages réservés aux adultes.</p>',
+          '<section class="card"><div class="row-between"><h2 style="margin:0;">Paramètres</h2><button class="btn" data-action="lock-parent">Verrouiller</button></div>',
+          '<p class="muted mt-2">Réglages réservés aux adultes.</p>',
           '<div class="row-between mt-3"><strong>Thème de l’application</strong><button class="btn btn-primary" data-action="toggle-dark">' + (state.darkCm1 ? "Passer au thème clair" : "Passer au thème sombre") + '</button></div>',
           '<button class="btn btn-primary mt-3" data-action="settings-parent">Ouvrir l’espace parents</button>',
           '<button class="btn mt-3" data-action="exit-app">Quitter l’application</button>',
@@ -3061,6 +3057,36 @@
       }
 
 
+      async function authenticateParent() {
+        const biometric = window.CarnetBiometric;
+        if (!biometric || typeof biometric.verifyIdentity !== "function") {
+          state.settingsAuthError = "L’authentification du téléphone est indisponible sur cet appareil.";
+          render();
+          return;
+        }
+        try {
+          if (typeof biometric.isAvailable === "function") {
+            const availability = await biometric.isAvailable({ useFallback: true });
+            if (availability && availability.isAvailable === false) {
+              throw new Error("Aucune empreinte ni méthode de déverrouillage compatible n’est configurée sur le téléphone.");
+            }
+          }
+          await biometric.verifyIdentity({
+            reason: "Accéder aux paramètres du Carnet d’Exploration",
+            title: "Accès parents",
+            subtitle: "Authentification requise",
+            description: "Confirme ton identité avec l’empreinte ou le code de l’appareil."
+          });
+          state.parentUnlocked = true;
+          state.settingsAuthError = "";
+          render();
+        } catch (error) {
+          state.parentUnlocked = false;
+          state.settingsAuthError = "Authentification annulée ou refusée. Réessaie pour accéder aux paramètres.";
+          render();
+        }
+      }
+
       function handleAppBack() {
         if (state.view === "home") {
           state.view = "settings";
@@ -3145,10 +3171,13 @@
             state.parentPinPrompt = null;
             render();
           }
+        } else if (action === "unlock-settings") {
+          authenticateParent();
         } else if (action === "open-settings") {
           state.view = "settings";
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
+          state.settingsAuthError = "";
           render();
         } else if (action === "settings-parent") {
           state.view = "parent";
@@ -3248,6 +3277,8 @@
         } else if (action === "lock-parent") {
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
+          state.settingsAuthError = "";
+          state.view = "settings";
           render();
         } else if (action === "check-parent") {
           const inputEl = document.getElementById("parent-answer-input");

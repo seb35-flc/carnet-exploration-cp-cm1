@@ -313,6 +313,24 @@ try {
   assert.match(historyRow, /[0-6]\s*\/\s*6/,
     "Le score de la séance doit être enregistré sur six exercices.");
   assert.equal(await page.locator('[data-action="start-revision"]').count() >= 0, true);
+  // Phase 19 : indicateurs, graphiques et filtres parentaux doivent fonctionner.
+  await page.getByText("Vue des progrès").waitFor({ state: "visible" });
+  await page.getByText("Évolution des résultats").waitFor({ state: "visible" });
+  await page.getByText("Résultats par matière").waitFor({ state: "visible" });
+  assert.equal(await page.locator('[data-action="filter-parent-profile"]').count(), 3,
+    "Les parents doivent disposer des filtres Tous, CP et CM1.");
+  await page.locator('[data-action="filter-parent-profile"][data-profile="CP"]').click();
+  const cpProgressRows = await page.locator("table").last().locator("tbody").innerText();
+  assert.ok(cpProgressRows.includes("CP") && !cpProgressRows.includes("CM1"),
+    "Le filtre CP doit isoler les compétences du profil CP.");
+  await page.locator('[data-action="filter-parent-profile"][data-profile="CM1"]').click();
+  const cm1ProgressRows = await page.locator("table").last().locator("tbody").innerText();
+  assert.ok(cm1ProgressRows.includes("CM1") && !cm1ProgressRows.includes("CP"),
+    "Le filtre CM1 doit isoler les compétences du profil CM1.");
+  await page.locator('[data-action="filter-parent-profile"][data-profile="ALL"]').click();
+  const allProgressRows = await page.locator("table").last().locator("tbody").innerText();
+  assert.ok(allProgressRows.includes("CP") && allProgressRows.includes("CM1"),
+    "La vue globale doit réunir les deux profils.");
 
   // Phase 18 : la séance du jour doit démarrer sur huit questions et afficher une consigne.
   await openProfile(page, "CM1");

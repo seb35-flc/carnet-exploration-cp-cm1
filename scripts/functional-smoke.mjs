@@ -256,7 +256,15 @@ try {
   // Phase 9 : une séance terminée est historisée et visible dans l'espace parents.
   await openChoiceWorkshop(page, "CM1");
   for (let question = 0; question < 6; question++) {
-    await answerChoiceUntilCorrect(page);
+    if (await page.locator(".option-btn").count() >= 2) {
+      await answerChoiceUntilCorrect(page);
+    } else {
+      for (const digit of "999999") {
+        await page.locator('[data-action="numpad-key"][data-key="' + digit + '"]').first().click();
+      }
+      await clickAction(page, "submit-numeric");
+      await page.locator(".feedback-box").waitFor({ state: "visible" });
+    }
     await clickAction(page, "next-exercise");
     if (question < 5) await page.locator(".question-text").waitFor({ state: "visible" });
   }

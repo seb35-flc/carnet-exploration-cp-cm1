@@ -3031,7 +3031,7 @@
             '    <button class="btn btn-primary" data-action="check-parent">Valider</button>',
             '  </div>',
             '</section>'
-          ].join("\\n");
+          ].join("\n");
         }
 
         const allSubtopics = [];
@@ -3065,8 +3065,8 @@
             '  <div class="small">' + escapeHtml(item.profile) + ' · ' + escapeHtml(item.subject) + ' · ' + item.correct + ' bonne(s) réponse(s) sur ' + item.attempts + ' réponse(s) enregistrée(s)</div>',
             '  <button class="btn btn-primary mt-2" data-action="start-revision" data-profile="' + escapeHtml(item.profile) + '" data-subject="' + escapeHtml(item.subjectId) + '" data-subtopic="' + escapeHtml(item.subtopicId) + '">Réviser ce thème</button>',
             '</div>'
-          ].join("\\n");
-        }).join("\\n") : '<p class="muted">Pas encore assez de réponses pour identifier un thème à retravailler. Les difficultés apparaîtront après quelques exercices.</p>';
+          ].join("\n");
+        }).join("\n") : '<p class="muted">Pas encore assez de réponses pour identifier un thème à retravailler. Les difficultés apparaîtront après quelques exercices.</p>';
 
         const recentSessions = (state.sessionHistory || []).slice(0, 8);
         const historyHtml = recentSessions.length ? recentSessions.map(function (item) {
@@ -3078,7 +3078,7 @@
             return found ? found.name : id;
           });
           return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(item.total) + '</td></tr>';
-        }).join("\\n") : '<tr><td colspan="4" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
+        }).join("\n") : '<tr><td colspan="4" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
 
         const rowsHtml = allSubtopics.map(function (item) {
           return [
@@ -3089,8 +3089,8 @@
             '  <td style="padding:8px;border-bottom:1px solid var(--border-soft);">Boîte ' + escapeHtml(item.box) + '/4</td>',
             '  <td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.correct) + ' / ' + escapeHtml(item.attempts) + '</td>',
             '</tr>'
-          ].join("\\n");
-        }).join("\\n");
+          ].join("\n");
+        }).join("\n");
 
         return [
           '<section class="card">',
@@ -3116,7 +3116,7 @@
           storageUnavailable ? '<p role="status" style="color:var(--warn-ink);font-size:13px;margin-top:10px;">Attention : les progrès ne peuvent pas être enregistrés sur cet appareil. Vérifie l’espace disponible.</p>' : "",
           '  <div class="row-between mt-4"><button class="btn" data-action="reset-progress">Réinitialiser les progrès locaux</button><button class="btn btn-primary" data-action="go-home">Retour accueil</button></div>',
           '</section>'
-        ].join("\\n");
+        ].join("\n");
       }
       function render() {
         document.body.classList.toggle("exercise-view", state.view === "exercise");

@@ -1711,6 +1711,16 @@
 
         // 9. CM1 — Fractions et décimaux (350+ combinaisons vs 30 initiales)
         if (mode === "proc_cm1_frac_dec") {
+          if (Math.random() < 0.28) {
+            const den=pickRandom([2,3,4,5,8,10]),num=randInt(1,den-1),factor=randInt(2,5);
+            const right=(num*factor)+"/"+(den*factor);
+            const wrong=[(num+1)+"/"+(den*factor),num+"/"+(den*factor),(num*factor)+"/"+den];
+            return {id:"gen-"+mode+"-equiv-"+num+"-"+den+"-"+factor,signature:mode+":equiv:"+num+":"+den+":"+factor,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Quelle fraction est équivalente à "+num+"/"+den+" ?",context:"Multiplie le numérateur et le dénominateur par le même nombre.",
+              options:shuffleArray([right].concat(wrong)),answer:right,
+              explanation:num+"/"+den+" = ("+num+" × "+factor+")/("+den+" × "+factor+") = "+right+".",funFact};
+          }
           const choice = randInt(1, 4);
           if (choice === 1) {
             const denom = pickRandom([2, 3, 4, 5, 6, 8, 10]);
@@ -1798,6 +1808,15 @@
 
         // 10. CM1 — Calculs et divisions (4 500+ combinaisons vs 459 initiales)
         if (mode === "proc_cm1_calc_div") {
+          if (Math.random() < 0.28) {
+            const factor=randInt(3,9),quot=randInt(3,9),product=factor*quot;
+            const answer=factor+" × "+quot;
+            return {id:"gen-"+mode+"-inverse-"+factor+"-"+quot,signature:mode+":inverse:"+factor+":"+quot,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Quel calcul permet de retrouver "+product+" en utilisant une multiplication ?",context:"Cherche une décomposition en facteurs.",
+              options:shuffleArray([answer, (factor+1)+" × "+quot, factor+" + "+quot, product+" × 2"]),answer,
+              explanation:factor+" × "+quot+" = "+product+".",funFact};
+          }
           const kind = randInt(1, 5);
           if (kind === 1) {
             const a = randInt(4, 19);
@@ -1884,6 +1903,19 @@
 
         // 11. CM1 — Longueurs, périmètres, aires et durées (2 800+ combinaisons vs 270 initiales)
         if (mode === "proc_cm1_mesures") {
+          if (Math.random() < 0.28) {
+            const item=pickRandom([{name:"une pomme",answer:"grammes",why:"La masse d'une pomme se mesure en grammes."},
+              {name:"une bouteille d'eau",answer:"litres",why:"La contenance d'une bouteille se mesure en litres."},
+              {name:"la distance entre deux villes",answer:"kilomètres",why:"Une grande distance se mesure en kilomètres."},
+              {name:"la durée d'un film",answer:"minutes",why:"Une durée de film se mesure en minutes."}]);
+            const choices=item.answer==="grammes"?["grammes","kilogrammes","litres","centimètres"]:
+              item.answer==="litres"?["litres","grammes","mètres","minutes"]:
+              item.answer==="kilomètres"?["kilomètres","centimètres","grammes","litres"]:["minutes","kilogrammes","mètres","litres"];
+            return {id:"gen-"+mode+"-unitchoice-"+item.answer,signature:mode+":unitchoice:"+item.answer,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"choice",
+              prompt:"Quelle unité convient le mieux pour mesurer "+item.name+" ?",context:"Choisis une unité adaptée à la grandeur mesurée.",
+              options:shuffleArray(choices),answer:item.answer,explanation:item.why,funFact};
+          }
           const kind = randInt(1, 7);
           if (kind === 1) {
             const convType = randInt(1, 3);
@@ -2001,6 +2033,16 @@
 
         // 12. CM1 — Défis et raisonnements (+1) : 6 000+ combinaisons vs 504 initiales
         if (mode === "proc_cm1_defis") {
+          if (Math.random() < 0.28) {
+            const step=pickRandom([3,4,5,6,7,8]),start=randInt(2,20),values=[start,start+step,start+2*step];
+            const answer=String(values[2]+step);
+            const distractors=[String(values[2]+step+1),String(values[2]+step*2),String(values[2]-step)];
+            return {id:"gen-"+mode+"-sequence-"+start+"-"+step,signature:mode+":sequence:"+start+":"+step,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Quel nombre complète cette suite : "+values.join(" — ")+" — ?",context:"Repère le pas constant entre deux nombres.",
+              options:shuffleArray([answer].concat(distractors)),answer,
+              explanation:"On ajoute "+step+" à chaque étape : "+values[2]+" + "+step+" = "+answer+".",funFact};
+          }
           const kind = randInt(1, 3);
           if (kind === 1) {
             const a = randInt(1, 25);
@@ -2052,6 +2094,14 @@
 
         // 13. CM1 — Géométrie et espace : propriétés, solides et repérage.
         if (mode === "proc_cm1_geo") {
+          if (Math.random() < 0.28) {
+            const shape=pickRandom([{name:"un carré",count:4},{name:"un rectangle qui n'est pas un carré",count:2},{name:"un triangle équilatéral",count:3}]);
+            return {id:"gen-"+mode+"-symmetry-"+shape.count,signature:mode+":symmetry:"+shape.count,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Combien d'axes de symétrie possède "+shape.name+" ?",context:"Un axe de symétrie partage une figure en deux parties superposables.",
+              options:shuffleArray(["1","2","3","4"]),answer:String(shape.count),
+              explanation:shape.name.charAt(0).toUpperCase()+shape.name.slice(1)+" possède "+shape.count+" axe(s) de symétrie.",funFact};
+          }
           const kind = randInt(1, 4);
           if (kind === 1) {
             const shape = pickRandom([

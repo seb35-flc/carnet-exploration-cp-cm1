@@ -2311,6 +2311,25 @@
         return (ex.profile || "") + ":" + (ex.subject || "") + ":" + (ex.subtopic || "") + ":" + (ex.prompt || "");
       }
 
+      // Choisit un candidat jamais utilisé dans la session, en privilégiant ceux absents de l'historique récent.
+      // Renvoie null si aucun candidat distinct n'est disponible : aucun doublon de session n'est alors injecté.
+      function selectUniqueCandidate(candidates, signatureOf, sessionSignatures, seenSignatures, random) {
+        const sessionSet = new Set(sessionSignatures || []);
+        const seenSet = new Set(seenSignatures || []);
+        const available = (candidates || []).filter(function (candidate) {
+          return !sessionSet.has(signatureOf(candidate));
+        });
+        if (!available.length) return null;
+
+        const unseen = available.filter(function (candidate) {
+          return !seenSet.has(signatureOf(candidate));
+        });
+        const pool = unseen.length ? unseen : available;
+        const randomValue = typeof random === "function" ? random() : Math.random();
+        const index = Math.min(pool.length - 1, Math.floor(Math.max(0, randomValue) * pool.length));
+        return pool[index];
+      }
+
       function buildSingleExercise(profile, subjectId, subtopicId, bonusActive, sessionSignatures, sessionUsedFacts) {
         const profObj = CURRICULUM[profile];
         const subjObj = profObj.subjects.find(function (s) { return s.id === subjectId; }) || profObj.subjects[0];
@@ -2331,50 +2350,38 @@
         const isBonus = Boolean(bonusActive && (subObj.bonus || Math.random() < 0.45));
 
         if (subObj.mode.indexOf("proc_") === 0) {
-          let fallbackUnseenInSession = null;
+          const candidates = [];
           for (let attempt = 0; attempt < 60; attempt++) {
             const ex = generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus, sessionUsedFacts);
-            const sig = getExerciseSignature(ex);
-            if (sessionSignatures.indexOf(sig) === -1) {
-              if (!fallbackUnseenInSession) fallbackUnseenInSession = ex;
-              if ((state.seenSignatures || []).indexOf(sig) === -1) {
-                return ex;
-              }
-            }
+            if (sessionSignatures.indexOf(getExerciseSignature(ex)) === -1) candidates.push(ex);
           }
-          if (fallbackUnseenInSession) return fallbackUnseenInSession;
-          return generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus, sessionUsedFacts);
+          return selectUniqueCandidate(
+            candidates,
+            getExerciseSignature,
+            sessionSignatures,
+            state.seenSignatures
+          );
         }
 
-        // Mode éditorial (Sciences CP & CM1) avec déduplication stricte de session et d'historique
+        // Mode éditorial : aucun exercice déjà posé dans la session ne peut être repris.
         const edMatches = EDITORIAL_BANK.filter(function (item) {
           return item.profile === profile && item.subject === subjObj.id && item.subtopic === subObj.id;
         });
         const basePool = edMatches.length ? edMatches : EDITORIAL_BANK.filter(function (item) { return item.profile === profile; });
+        const signatureOf = function (item) { return "ed:" + item.id; };
 
-        // 1. Non vu dans la session ET non vu récemment
-        let pool = basePool.filter(function (item) {
-          const sig = "ed:" + item.id;
-          return sessionSignatures.indexOf(sig) === -1 && (state.seenSignatures || []).indexOf(sig) === -1;
-        });
-        // 2. Sinon, au moins non vu dans la session en cours
-        if (!pool.length) {
-          pool = basePool.filter(function (item) {
-            return sessionSignatures.indexOf("ed:" + item.id) === -1;
+        let chosen = selectUniqueCandidate(basePool, signatureOf, sessionSignatures, state.seenSignatures);
+        // Si le sous-thème est épuisé, élargir à la matière entière, sans jamais reprendre un item de la session.
+        if (!chosen) {
+          const subjectPool = EDITORIAL_BANK.filter(function (item) {
+            return item.profile === profile && item.subject === subjObj.id;
           });
+          chosen = selectUniqueCandidate(subjectPool, signatureOf, sessionSignatures, state.seenSignatures);
         }
-        // 3. Si le sous-thème a moins de 6 items, piocher dans toute la matière du profil sans doublon de session
-        if (!pool.length) {
-          const subjPool = EDITORIAL_BANK.filter(function (item) {
-            return item.profile === profile && item.subject === subjObj.id && sessionSignatures.indexOf("ed:" + item.id) === -1;
-          });
-          if (subjPool.length) pool = subjPool;
-        }
-        if (!pool.length) pool = basePool;
+        if (!chosen) return null;
 
-        const chosen = pickRandom(pool);
         return Object.assign({}, chosen, {
-          signature: "ed:" + chosen.id,
+          signature: signatureOf(chosen),
           inputType: "choice",
           options: shuffleArray(chosen.options || []),
           funFact: pickFunFact(profile, subjObj.id, subObj.id, sessionUsedFacts)
@@ -2390,6 +2397,8 @@
 
         for (let i = 0; i < total; i++) {
           const ex = buildSingleExercise(profile, subjectId, subtopicId, bonusActive, sessionSignatures, sessionUsedFacts);
+          // La série peut être plus courte si la banque ne contient plus assez de questions distinctes.
+          if (!ex) break;
           const sig = getExerciseSignature(ex);
           sessionSignatures.push(sig);
           if (ex.funFact) sessionUsedFacts.push(ex.funFact);
@@ -2414,6 +2423,13 @@
       function startSession(profile, subjectId, subtopicId, length) {
         const total = length || 6;
         const exercises = generateUniqueSessionExercises(profile, subjectId, subtopicId, total, state.bonusMode);
+        if (!exercises.length) {
+          window.alert("Il n'y a plus assez de questions différentes dans ce thème pour démarrer une nouvelle série. Choisis un autre thème ou réessaie plus tard.");
+          return;
+        }
+        if (exercises.length < total) {
+          window.alert("La banque de questions distinctes est presque épuisée : cette série comportera " + exercises.length + " question(s), sans répétition.");
+        }
         const firstEx = exercises[0];
         state.session = {
           profile: profile,

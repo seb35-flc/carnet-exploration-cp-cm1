@@ -3320,13 +3320,24 @@
           const found = profile.subjects.find(function (subject) { return subject.id === id; });
           return found ? found.name : id;
         });
+        const statsBySubject = {};
+        (s.results || []).forEach(function (result) {
+          if (!statsBySubject[result.subject]) statsBySubject[result.subject] = { total: 0, firstTry: 0 };
+          statsBySubject[result.subject].total += 1;
+          if (result.firstTry) statsBySubject[result.subject].firstTry += 1;
+        });
+        const subjectStatsHtml = subjects.map(function (id) {
+          const found = profile.subjects.find(function (subject) { return subject.id === id; });
+          const stats = statsBySubject[id] || { total: 0, firstTry: 0 };
+          return '<div class="small">' + escapeHtml(found ? found.name : id) + ' : ' + stats.firstTry + ' / ' + stats.total + ' du premier coup</div>';
+        }).join("");
         const elapsed = Math.max(0, Math.round((Date.now() - new Date(s.startedAt || Date.now()).getTime()) / 60000));
         return [
           '<section class="card">',
           '  <h2 style="margin:0 0 8px;">Bien joué ! Session terminée</h2>',
           s.smartSession ? '  <p class="badge badge-leitner">Séance du jour terminée</p>' : '',
           '  <p class="muted">Score : <strong>' + escapeHtml(s.score) + ' / ' + escapeHtml(s.total) + '</strong> bonnes réponses du premier coup.</p>',
-          s.smartSession ? '  <div class="pin-card mt-3"><strong>Matières travaillées</strong><p class="small mt-2">' + escapeHtml(subjectLabels.join(" · ") || "Plusieurs matières") + '</p><p class="small">Durée : environ ' + elapsed + ' min</p></div>' : '',
+          s.smartSession ? '  <div class="pin-card mt-3"><strong>Matières travaillées</strong><p class="small mt-2">' + escapeHtml(subjectLabels.join(" · ") || "Plusieurs matières") + '</p>' + subjectStatsHtml + '<p class="small mt-2">Durée : environ ' + elapsed + ' min</p></div>' : '',
           '  <p class="small muted mt-2">Tes progrès et tes révisions sont enregistrés.</p>',
           '  <div class="row-between mt-4" style="flex-wrap:wrap;">',
           '    <button class="btn" data-action="back-dashboard">← Thèmes</button>',

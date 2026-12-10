@@ -100,6 +100,22 @@ async function openProfile(page, profile) {
 }
 
 
+async function openChoiceWorkshop(page, profile) {
+  await openProfile(page, profile);
+  const subjectCount = await page.locator(".subject-tile").count();
+  for (let subjectIndex = 0; subjectIndex < subjectCount; subjectIndex++) {
+    await page.locator(".subject-tile").nth(subjectIndex).click();
+    const topicCount = await page.locator(".subtopic-card").count();
+    for (let topicIndex = 0; topicIndex < topicCount; topicIndex++) {
+      await page.locator(".subtopic-card").nth(topicIndex).click();
+      if (await page.locator(".option-btn").count() >= 2) return;
+      await clickAction(page, "back-dashboard");
+      if (topicIndex < topicCount - 1) await page.locator(".subject-tile").nth(subjectIndex).click();
+    }
+  }
+  assert.fail("Aucun atelier à choix n'a été trouvé pour tester l'historique.");
+}
+
 async function inspectEveryWorkshop(page, profile) {
   await openProfile(page, profile);
   const subjectCount = await page.locator(".subject-tile").count();
@@ -238,9 +254,7 @@ try {
   await inspectEveryWorkshop(page, "CM1");
 
   // Phase 9 : une séance terminée est historisée et visible dans l'espace parents.
-  await openProfile(page, "CM1");
-  await page.locator(".subject-tile").first().click();
-  await page.locator(".subtopic-card").first().click();
+  await openChoiceWorkshop(page, "CM1");
   for (let question = 0; question < 6; question++) {
     await answerChoiceUntilCorrect(page);
     await clickAction(page, "next-exercise");

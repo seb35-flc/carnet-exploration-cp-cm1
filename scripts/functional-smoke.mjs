@@ -113,22 +113,12 @@ async function inspectEveryWorkshop(page, profile) {
 
 async function unlockSettings(page) {
   await clickAction(page, "open-settings");
-  const prompt = await page.locator("section.card").innerText();
-  const match = prompt.match(/(\\d+)\\s*\\+\\s*(\\d+)\\s*=\\s*\\?/);
-  assert.ok(match, "Les paramètres doivent demander une vérification parent.");
-  await page.locator("#parent-answer-input").fill(String(Number(match[1]) + Number(match[2])));
-  await clickAction(page, "check-parent");
+  await clickAction(page, "unlock-settings");
   await page.getByText(/Thème de l’application/).waitFor({ state: "visible" });
 }
 
 async function checkParentGate(page) {
-  await clickAction(page, "open-settings");
-  const prompt = await page.locator("section.card").innerText();
-  const match = prompt.match(/(\d+)\s*\+\s*(\d+)\s*=\s*\?/);
-  assert.ok(match, "Les paramètres doivent être protégés par le contrôle parental.");
-  await page.locator("#parent-answer-input").fill(String(Number(match[1]) + Number(match[2])));
-  await clickAction(page, "check-parent");
-  await page.getByText(/Thème de l’application/).waitFor({ state: "visible" });
+  await unlockSettings(page);
   await clickAction(page, "settings-parent");
   await page.getByText(/Suivi & réglages/).waitFor({ state: "visible" });
 }
@@ -139,6 +129,10 @@ try {
   const page = await context.newPage();
   await page.addInitScript(() => {
     window.__ttsCalls = [];
+    window.CarnetBiometric = {
+      isAvailable: async () => ({ isAvailable: true }),
+      verifyIdentity: async () => true
+    };
     window.CarnetTextToSpeech = {
       stop: async () => {},
       isLanguageSupported: async ({ lang }) => ({ supported: lang === "fr-FR" }),

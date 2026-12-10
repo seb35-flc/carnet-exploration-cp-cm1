@@ -1,0 +1,163 @@
+import assert from "node:assert/strict";
+import { createServer } from "node:http";
+import { readFile } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const html = await readFile(new URL("../www/index.html", import.meta.url));
+const server = createServer((req, res) => {
+  if (req.url !== "/") {
+    res.writeHead(404);
+    res.end("Not found");
+    return;
+  }
+  res.writeHead(200, { "content-type": "text/html; charset=utf-8" });
+  res.end(html);
+});
+await new Promise((resolve) => server.listen(0, "127.0.0.1", resolve));
+const address = server.address();
+const baseUrl = `http://127.0.0.1:${address.port}/`;
+let browser;
+
+async function clickAction(page, action) {
+  const button = page.locator(`[data-action="${action}"]`).first();
+  await button.waitFor({ state: "visible" });
+  await button.click();
+}
+
+async function answerChoiceUntilCorrect(page) {
+  const options = page.locator(".option-btn");
+  const count = await options.count();
+  assert.ok(count >= 2, "Un exercice à choix doit proposer au moins deux réponses.");
+  const labels = await options.allTextContents();
+  assert.equal(new Set(labels.map((label) => label.trim().toLocaleLowerCase("fr"))).size, labels.length,
+    "Les choix affichés ne doivent pas être dupliqués.");
+  for (let attempt = 0; attempt < count; attempt++) {
+    const available = page.locator(".option-btn:not(.wrong):not(:disabled)");
+    if (!(await available.count())) break;
+    await available.first().click();
+    const feedback = page.locator(".feedback-box");
+    await feedback.waitFor({ state: "visible" });
+    if (await feedback.evaluate((node) => node.classList.contains("ok"))) return;
+  }
+  assert.fail("Aucune des réponses proposées n'a permis de terminer l'exercice.");
+}
+
+async function inspectExercise(page) {
+  await page.locator(".question-text").waitFor({ state: "visible" });
+  const choiceCount = await page.locator(".option-btn").count();
+  const keypadCount = await page.locator(".numpad-key").count();
+  assert.ok(choiceCount >= 2 || keypadCount === 12,
+    "Chaque atelier doit afficher des choix ou le pavé numérique complet.");
+  if (choiceCount) {
+    const labels = await page.locator(".option-btn").allTextContents();
+    assert.equal(new Set(labels.map((label) => label.trim().toLocaleLowerCase("fr"))).size, labels.length,
+      "Un atelier affiche des réponses dupliquées.");
+  }
+}
+
+async function openProfile(page, profile) {
+  await clickAction(page, "go-home");
+  await page.locator(`[data-action="select-profile"][data-profile="${profile}"]`).click();
+  await page.locator(".subject-tile").first().waitFor({ state: "visible" });
+}
+
+async function checkParentGate(page) {
+  await clickAction(page, "open-parent");
+  const prompt = await page.locator("section.card").innerText();
+  const match = prompt.match(/(\d+)\s*\+\s*(\d+)\s*=\s*\?/);
+  assert.ok(match, "Le contrôle parental doit afficher une addition.");
+  await page.locator("#parent-answer-input").fill(String(Number(match[1]) + Number(match[2])));
+  await clickAction(page, "check-parent");
+  await page.getByText(/Suivi & réglages/).waitFor({ state: "visible" });
+  await clickAction(page, "lock-parent");
+  await page.locator("#parent-answer-input").waitFor({ state: "visible" });
+}
+
+try {
+  browser = await chromium.launch({ headless: true });
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  const page = await context.newPage();
+  const pageErrors = [];
+  page.on("pageerror", (error) => pageErrors.push(error.message));
+  await page.route("https://**/*", (route) => route.abort());
+  await page.goto(baseUrl, { waitUntil: "domcontentloaded" });
+
+  // Accueil, profils et parcours CP avec validation, épingle et persistance.
+  await page.getByText("Qui joue aujourd'hui ?").waitFor({ state: "visible" });
+  assert.equal(await page.locator('[data-action="select-profile"]').count(), 2,
+    "Les profils CP et CM1 doivent être proposés.");
+  await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  await page.locator(".subject-tile").first().click();
+  await page.locator(".subtopic-card").first().click();
+  await inspectExercise(page);
+  await clickAction(page, "toggle-pin");
+  await page.locator('[data-action="toggle-pin"].active').waitFor({ state: "visible" });
+
+  if (await page.locator(".option-btn").count()) {
+    await answerChoiceUntilCorrect(page);
+    await clickAction(page, "next-exercise");
+    await page.locator(".question-text").waitFor({ state: "visible" });
+    assert.match(await page.locator("section.card").innerText(), /2\s*\/\s*6/,
+      "La progression doit passer à la deuxième question.");
+  } else {
+    // Une saisie volontairement hors plage doit afficher une erreur sans bloquer l'atelier.
+    for (const digit of "999999") await page.locator('[data-action="numpad-key"][data-key="' + digit + '"]').first().click();
+    await clickAction(page, "submit-numeric");
+    await page.locator(".feedback-box.warn").waitFor({ state: "visible" });
+  }
+
+  await openProfile(page, "CP");
+  await clickAction(page, "open-pins");
+  await page.getByText("Réponse :").first().waitFor({ state: "visible" });
+  await page.reload();
+  await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  await clickAction(page, "open-pins");
+  await page.getByText("Réponse :").first().waitFor({ state: "visible" });
+
+  // Profil CM1 : options de thème, mode sombre et lancement d'un atelier.
+  await openProfile(page, "CM1");
+  await clickAction(page, "toggle-bonus");
+  await clickAction(page, "toggle-dark");
+  assert.ok(await page.locator("body.dark-cm1").count(), "Le mode sombre CM1 doit s'activer.");
+  await page.locator(".subject-tile").first().click();
+  await page.locator(".subtopic-card").first().click();
+  await inspectExercise(page);
+  if (await page.locator(".option-btn").count()) await answerChoiceUntilCorrect(page);
+  else {
+    for (const digit of "999999") await page.locator('[data-action="numpad-key"][data-key="' + digit + '"]').first().click();
+    await clickAction(page, "submit-numeric");
+    await page.locator(".feedback-box.warn").waitFor({ state: "visible" });
+  }
+
+  // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
+  await openProfile(page, "CM1");
+  await checkParentGate(page);
+  await clickAction(page, "toggle-voice");
+  await page.locator('[data-action="toggle-voice"]').waitFor({ state: "visible" });
+  page.once("dialog", (dialog) => dialog.accept());
+  await clickAction(page, "reset-progress");
+  await page.getByText("Qui joue aujourd'hui ?").waitFor({ state: "visible" });
+  const storedAfterReset = await page.evaluate(() => ({
+    current: localStorage.getItem("carnet_exploration_v5_state"),
+    previous: localStorage.getItem("carnet_exploration_state_v4")
+  }));
+  assert.equal(storedAfterReset.current, null, "La réinitialisation doit supprimer la sauvegarde actuelle.");
+  assert.equal(storedAfterReset.previous, null, "La réinitialisation doit supprimer l'ancienne sauvegarde.");
+
+  // Vérification des largeurs compactes et larges, utiles sur téléphone pliable.
+  for (const width of [360, 390, 720]) {
+    await page.setViewportSize({ width, height: 844 });
+    const dimensions = await page.evaluate(() => ({
+      viewport: document.documentElement.clientWidth,
+      content: document.documentElement.scrollWidth
+    }));
+    assert.ok(dimensions.content <= dimensions.viewport + 1,
+      `Débordement horizontal à ${width}px : ${dimensions.content}px de contenu pour ${dimensions.viewport}px.`);
+  }
+
+  assert.deepEqual(pageErrors, [], "Aucune erreur JavaScript ne doit apparaître pendant les parcours.");
+  console.log("Tests fonctionnels réussis : profils CP/CM1, navigation, exercice, correction, progression, épingles, sauvegarde, espace parents, réglages, réinitialisation et affichage compact.");
+} finally {
+  if (browser) await browser.close();
+  await new Promise((resolve) => server.close(resolve));
+}

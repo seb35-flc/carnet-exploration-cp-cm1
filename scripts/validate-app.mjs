@@ -9,7 +9,7 @@ const scripts = [...html.matchAll(/<script(?:\s[^>]*)?>([\s\S]*?)<\/script>/gi)]
 
 assert.ok(scripts.length > 0, "Aucun script JavaScript embarqué trouvé.");
 for (const [index, code] of scripts.entries()) {
-  new vm.Script(code, { filename: \`www/index.html:inline-script-\${index + 1}\` });
+  new vm.Script(code, { filename: `www/index.html:inline-script-${index + 1}` });
 }
 
 assert.match(html, /const STORAGE_KEYS = \[STORAGE_KEY, "carnet_exploration_state_v4"\]/,

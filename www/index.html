@@ -1711,6 +1711,16 @@
 
         // 9. CM1 — Fractions et décimaux (350+ combinaisons vs 30 initiales)
         if (mode === "proc_cm1_frac_dec") {
+          if (Math.random() < 0.28) {
+            const den=pickRandom([2,3,4,5,8,10]),num=randInt(1,den-1),factor=randInt(2,5);
+            const right=(num*factor)+"/"+(den*factor);
+            const wrong=[(num*factor+1)+"/"+(den*factor),num+"/"+(den*factor),(num*factor)+"/"+(den*factor+1)];
+            return {id:"gen-"+mode+"-equiv-"+num+"-"+den+"-"+factor,signature:mode+":equiv:"+num+":"+den+":"+factor,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Quelle fraction est équivalente à "+num+"/"+den+" ?",context:"Multiplie le numérateur et le dénominateur par le même nombre.",
+              options:shuffleArray([right].concat(wrong)),answer:right,
+              explanation:num+"/"+den+" = ("+num+" × "+factor+")/("+den+" × "+factor+") = "+right+".",funFact};
+          }
           const choice = randInt(1, 4);
           if (choice === 1) {
             const denom = pickRandom([2, 3, 4, 5, 6, 8, 10]);
@@ -1798,6 +1808,15 @@
 
         // 10. CM1 — Calculs et divisions (4 500+ combinaisons vs 459 initiales)
         if (mode === "proc_cm1_calc_div") {
+          if (Math.random() < 0.28) {
+            const factor=randInt(3,9),quot=randInt(3,9),product=factor*quot;
+            const answer=factor+" × "+quot;
+            return {id:"gen-"+mode+"-inverse-"+factor+"-"+quot,signature:mode+":inverse:"+factor+":"+quot,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Quel calcul permet de retrouver "+product+" en utilisant une multiplication ?",context:"Cherche une décomposition en facteurs.",
+              options:shuffleArray([answer, (factor+1)+" × "+quot, factor+" + "+quot, product+" × 2"]),answer,
+              explanation:factor+" × "+quot+" = "+product+".",funFact};
+          }
           const kind = randInt(1, 5);
           if (kind === 1) {
             const a = randInt(4, 19);
@@ -1884,6 +1903,19 @@
 
         // 11. CM1 — Longueurs, périmètres, aires et durées (2 800+ combinaisons vs 270 initiales)
         if (mode === "proc_cm1_mesures") {
+          if (Math.random() < 0.28) {
+            const item=pickRandom([{name:"une pomme",answer:"grammes",why:"La masse d'une pomme se mesure en grammes."},
+              {name:"une bouteille d'eau",answer:"litres",why:"La contenance d'une bouteille se mesure en litres."},
+              {name:"la distance entre deux villes",answer:"kilomètres",why:"Une grande distance se mesure en kilomètres."},
+              {name:"la durée d'un film",answer:"minutes",why:"Une durée de film se mesure en minutes."}]);
+            const choices=item.answer==="grammes"?["grammes","kilogrammes","litres","centimètres"]:
+              item.answer==="litres"?["litres","grammes","mètres","minutes"]:
+              item.answer==="kilomètres"?["kilomètres","centimètres","grammes","litres"]:["minutes","kilogrammes","mètres","litres"];
+            return {id:"gen-"+mode+"-unitchoice-"+item.answer,signature:mode+":unitchoice:"+item.answer,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"choice",
+              prompt:"Quelle unité convient le mieux pour mesurer "+item.name+" ?",context:"Choisis une unité adaptée à la grandeur mesurée.",
+              options:shuffleArray(choices),answer:item.answer,explanation:item.why,funFact};
+          }
           const kind = randInt(1, 7);
           if (kind === 1) {
             const convType = randInt(1, 3);
@@ -2001,6 +2033,16 @@
 
         // 12. CM1 — Défis et raisonnements (+1) : 6 000+ combinaisons vs 504 initiales
         if (mode === "proc_cm1_defis") {
+          if (Math.random() < 0.28) {
+            const step=pickRandom([3,4,5,6,7,8]),start=randInt(2,20),values=[start,start+step,start+2*step];
+            const answer=String(values[2]+step);
+            const distractors=[String(values[2]+step+1),String(values[2]+step*2),String(values[2]-step)];
+            return {id:"gen-"+mode+"-sequence-"+start+"-"+step,signature:mode+":sequence:"+start+":"+step,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Quel nombre complète cette suite : "+values.join(" — ")+" — ?",context:"Repère le pas constant entre deux nombres.",
+              options:shuffleArray([answer].concat(distractors)),answer,
+              explanation:"On ajoute "+step+" à chaque étape : "+values[2]+" + "+step+" = "+answer+".",funFact};
+          }
           const kind = randInt(1, 3);
           if (kind === 1) {
             const a = randInt(1, 25);
@@ -2052,6 +2094,14 @@
 
         // 13. CM1 — Géométrie et espace : propriétés, solides et repérage.
         if (mode === "proc_cm1_geo") {
+          if (Math.random() < 0.28) {
+            const shape=pickRandom([{name:"un carré",count:4},{name:"un rectangle qui n'est pas un carré",count:2},{name:"un triangle équilatéral",count:3}]);
+            return {id:"gen-"+mode+"-symmetry-"+shape.count,signature:mode+":symmetry:"+shape.count,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Combien d'axes de symétrie possède "+shape.name+" ?",context:"Un axe de symétrie partage une figure en deux parties superposables.",
+              options:shuffleArray(["1","2","3","4"]),answer:String(shape.count),
+              explanation:shape.name.charAt(0).toUpperCase()+shape.name.slice(1)+" possède "+shape.count+" axe(s) de symétrie.",funFact};
+          }
           const kind = randInt(1, 4);
           if (kind === 1) {
             const shape = pickRandom([
@@ -2125,56 +2175,105 @@
 
         // 14. CM1 — Données et proportionnalité : lire, comparer et modéliser.
         if (mode === "proc_cm1_donnees") {
-          const kind = randInt(1, 4);
+          const kind = randInt(1, 12);
+          const contexts = [
+            ["médiathèque", "club sportif", "jardin partagé", "atelier sciences"],
+            ["sortie scolaire", "festival", "rencontre sportive", "exposition"],
+            ["papeterie", "marché", "magasin de sport", "librairie"],
+            ["cuisine", "atelier bricolage", "collecte", "préparation d'une sortie"]
+          ];
+          const contextName = pickRandom(contexts[Math.floor((kind - 1) / 3) % contexts.length]);
           if (kind === 1) {
-            const a = randInt(8, 24), b = randInt(5, 20), c = randInt(4, 18);
+            const vals = [randInt(8, 34), randInt(8, 34), randInt(8, 34)];
             const names = ["romans", "documentaires", "bandes dessinées"];
-            const vals = [a, b, c];
-            const index = randInt(0, 2);
-            return {
-              id: "gen-" + mode + "-table-" + a + "-" + b + "-" + c + "-" + index,
-              signature: mode + ":table:" + a + ":" + b + ":" + c + ":" + index,
-              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
-              prompt: "Le tableau de la bibliothèque indique : romans " + a + ", documentaires " + b + ", bandes dessinées " + c + ". Quelle catégorie compte le plus d'emprunts ?",
-              context: "Lis les trois valeurs puis compare-les.",
-              options: shuffleArray(names.concat(["albums"]).map((n, i) => n)),
-              answer: names[vals.indexOf(Math.max(...vals))],
-              explanation: "La valeur la plus élevée est " + Math.max(...vals) + " : ce sont les " + names[vals.indexOf(Math.max(...vals))] + ".",
-              funFact
-            };
+            const ask = Math.random() < 0.5 ? "plus" : "moins";
+            const target = ask === "plus" ? Math.max(...vals) : Math.min(...vals);
+            const answer = names[vals.indexOf(target)];
+            return { id:"gen-"+mode+"-compare-"+vals.join("-"), signature:mode+":compare:"+vals.join(":")+":"+ask,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"choice",
+              prompt:"À la "+contextName+", on compte "+names[0]+" : "+vals[0]+", "+names[1]+" : "+vals[1]+", "+names[2]+" : "+vals[2]+". Quelle catégorie en compte le "+ask+" ?",
+              context:"Lis les trois données puis compare-les.",options:shuffleArray(names),answer,
+              explanation:"La valeur "+(ask==="plus"?"la plus élevée":"la plus faible")+" est "+target+" : "+answer+".",funFact };
           } else if (kind === 2) {
-            const morning = randInt(12, 35), afternoon = randInt(12, 35);
-            const total = morning + afternoon;
-            return {
-              id: "gen-" + mode + "-total-" + morning + "-" + afternoon,
-              signature: mode + ":total:" + morning + ":" + afternoon,
-              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "numeric",
-              prompt: "Un musée accueille " + morning + " visiteurs le matin et " + afternoon + " l'après-midi. Combien de visiteurs au total ?",
-              context: "Tableau de fréquentation : matin / après-midi.",
-              answer: String(total), explanation: morning + " + " + afternoon + " = " + total + " visiteurs.", funFact
-            };
+            const a=randInt(18,75),b=randInt(12,65),c=randInt(8,55),total=a+b+c;
+            return {id:"gen-"+mode+"-sum3-"+a+"-"+b+"-"+c,signature:mode+":sum3:"+a+":"+b+":"+c,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"numeric",
+              prompt:"Pendant une sortie, "+a+" élèves visitent le musée le matin, "+b+" à midi et "+c+" l'après-midi. Combien de visites au total ?",
+              context:"Additionne les trois groupes.",answer:String(total),
+              explanation:a+" + "+b+" + "+c+" = "+total+".",funFact};
           } else if (kind === 3) {
-            const unit = randInt(2, 8), quantity = randInt(2, 6);
-            const total = unit * quantity;
-            return {
-              id: "gen-" + mode + "-prop-" + unit + "-" + quantity,
-              signature: mode + ":prop:" + unit + ":" + quantity,
-              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "numeric",
-              prompt: "Un carnet coûte " + unit + " €. Combien coûtent " + quantity + " carnets identiques ?",
-              context: "Même prix pour chaque carnet : on peut additionner plusieurs fois ou multiplier.",
-              answer: String(total), explanation: quantity + " × " + unit + " € = " + total + " €.", funFact
-            };
+            const unit=randInt(2,9),qty=randInt(3,12),total=unit*qty;
+            return {id:"gen-"+mode+"-unit-"+unit+"-"+qty,signature:mode+":unit:"+unit+":"+qty,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"numeric",
+              prompt:"Dans une "+contextName+", un objet coûte "+unit+" €. Quel est le prix de "+qty+" objets identiques ?",
+              context:"Même prix unitaire : multiplication.",answer:String(total),
+              explanation:qty+" × "+unit+" € = "+total+" €.",funFact};
+          } else if (kind === 4) {
+            const groups=randInt(3,9),per=randInt(4,12),total=groups*per;
+            return {id:"gen-"+mode+"-groups-"+groups+"-"+per,signature:mode+":groups:"+groups+":"+per,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"numeric",
+              prompt:"On prépare "+groups+" lots contenant chacun "+per+" éléments. Combien faut-il d'éléments en tout ?",
+              context:"Des groupes de même taille.",answer:String(total),
+              explanation:groups+" groupes de "+per+" : "+groups+" × "+per+" = "+total+".",funFact};
+          } else if (kind === 5) {
+            const start=randInt(35,110),end=start+randInt(12,48),diff=end-start;
+            return {id:"gen-"+mode+"-diff-"+start+"-"+end,signature:mode+":diff:"+start+":"+end,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"numeric",
+              prompt:"La fréquentation passe de "+start+" personnes à "+end+" personnes. De combien a-t-elle augmenté ?",
+              context:"Cherche l'écart entre la valeur finale et la valeur initiale.",answer:String(diff),
+              explanation:end+" − "+start+" = "+diff+" personnes.",funFact};
+          } else if (kind === 6) {
+            const unit=randInt(3,8),qty=randInt(3,9),total=unit*qty,ask=randInt(2,qty-1);
+            return {id:"gen-"+mode+"-missing-"+unit+"-"+qty+"-"+ask,signature:mode+":missing:"+unit+":"+qty+":"+ask,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"numeric",
+              prompt:qty+" articles identiques coûtent "+total+" €. Combien coûtent "+ask+" articles au même tarif ?",
+              context:"Retrouve d'abord le prix d'un article, puis multiplie.",answer:String(unit*ask),
+              explanation:total+" ÷ "+qty+" = "+unit+" € par article, puis "+unit+" × "+ask+" = "+(unit*ask)+" €.",funFact};
+          } else if (kind === 7) {
+            const unitA=randInt(2,7),unitB=unitA+randInt(2,5),qtyA=randInt(3,8),qtyB=randInt(3,8);
+            const totalA=unitA*qtyA,totalB=unitB*qtyB;
+            return {id:"gen-"+mode+"-prices-"+unitA+"-"+unitB+"-"+qtyA+"-"+qtyB,signature:mode+":prices:"+unitA+":"+unitB+":"+qtyA+":"+qtyB,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"choice",
+              prompt:"Quel achat revient le moins cher ? Offre A : "+qtyA+" objets pour "+totalA+" €. Offre B : "+qtyB+" objets pour "+totalB+" €.",
+              context:"Compare le prix d'un objet dans chaque offre.",options:shuffleArray(["Offre A","Offre B"]),
+              answer:unitA<unitB?"Offre A":"Offre B",
+              explanation:"Offre A : "+totalA+" ÷ "+qtyA+" = "+unitA+" € par objet. Offre B : "+totalB+" ÷ "+qtyB+" = "+unitB+" € par objet. "+(unitA<unitB?"A":"B")+" est moins chère.",funFact};
+          } else if (kind === 8) {
+            const base=randInt(2,6),factor=randInt(2,4),total=base*factor;
+            return {id:"gen-"+mode+"-recipe-"+base+"-"+factor,signature:mode+":recipe:"+base+":"+factor,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"numeric",
+              prompt:"Une recette pour "+base+" personnes utilise "+(base*150)+" g de farine. Quelle quantité faut-il pour "+(base*factor)+" personnes ?",
+              context:"La recette est agrandie dans la même proportion.",answer:String(base*150*factor),
+              explanation:"On multiplie le nombre de personnes par "+factor+", donc "+(base*150)+" × "+factor+" = "+(base*150*factor)+" g.",funFact};
+          } else if (kind === 9) {
+            const unit=randInt(2,9),n=randInt(3,8),yes=unit*n;
+            const no=yes+randInt(2,9);
+            return {id:"gen-"+mode+"-propcheck-"+unit+"-"+n+"-"+no,signature:mode+":propcheck:"+unit+":"+n+":"+no,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Un ticket coûte "+unit+" €. Pour "+n+" tickets, le prix total est-il de "+no+" € ?",
+              context:"Dans une situation proportionnelle, le prix total est un multiple du prix unitaire.",options:shuffleArray(["Oui","Non"]),
+              answer:"Non",explanation:"Le bon total est "+unit+" × "+n+" = "+yes+" €, et non "+no+" €.",funFact};
+          } else if (kind === 10) {
+            const x=randInt(2,8),y=randInt(2,8),total=x+y;
+            return {id:"gen-"+mode+"-twostep-"+x+"-"+y,signature:mode+":twostep:"+x+":"+y,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"numeric",
+              prompt:"Une classe collecte "+(x*5)+" kg de papier lundi et "+(y*5)+" kg mardi. Combien cela représente-t-il de paquets de 5 kg ?",
+              context:"Additionne les masses puis partage en paquets de 5 kg.",answer:String(total),
+              explanation:"("+ (x*5)+" + "+(y*5)+") ÷ 5 = "+(total*5)+" ÷ 5 = "+total+" paquets.",funFact};
+          } else if (kind === 11) {
+            const a=randInt(12,45),b=randInt(12,45),c=randInt(12,45),max=Math.max(a,b,c),min=Math.min(a,b,c);
+            return {id:"gen-"+mode+"-range-"+a+"-"+b+"-"+c,signature:mode+":range:"+a+":"+b+":"+c,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:false,inputType:"numeric",
+              prompt:"Un graphique indique "+a+", "+b+" et "+c+" participants pour trois journées. Quel est l'écart entre le maximum et le minimum ?",
+              context:"Repère les deux valeurs extrêmes.",answer:String(max-min),
+              explanation:max+" − "+min+" = "+(max-min)+".",funFact};
           } else {
-            const packs = randInt(2, 5), perPack = randInt(3, 8);
-            const total = packs * perPack;
-            return {
-              id: "gen-" + mode + "-groups-" + packs + "-" + perPack,
-              signature: mode + ":groups:" + packs + ":" + perPack,
-              profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "numeric",
-              prompt: "Il y a " + packs + " boîtes contenant chacune " + perPack + " crayons. Combien de crayons en tout ?",
-              context: "Des groupes de même taille : multiplication.",
-              answer: String(total), explanation: packs + " groupes de " + perPack + " : " + packs + " × " + perPack + " = " + total + ".", funFact
-            };
+            const unit=randInt(2,8),qty=randInt(3,9),total=unit*qty,wrong=total+randInt(2,10);
+            return {id:"gen-"+mode+"-error-"+unit+"-"+qty+"-"+wrong,signature:mode+":error:"+unit+":"+qty+":"+wrong,
+              profile,subject:subjectId,subtopic:subtopicId,bonus:true,inputType:"choice",
+              prompt:"Lina affirme que "+qty+" objets à "+unit+" € chacun coûtent "+wrong+" €. Son résultat est-il correct ?",
+              context:"Vérifie le calcul en retrouvant le prix total.",options:shuffleArray(["Oui","Non"]),answer:"Non",
+              explanation:qty+" × "+unit+" = "+total+" € : le résultat annoncé est faux.",funFact};
           }
         }
 

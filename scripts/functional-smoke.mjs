@@ -93,6 +93,14 @@ function solveNumericPrompt(prompt) {
   if ((m = prompt.match(/périmètre .* rectangle de longueur ([0-9]+) cm et de largeur ([0-9]+) cm/))) return 2 * (Number(m[1]) + Number(m[2]));
   if ((m = prompt.match(/aire .* rectangle de ([0-9]+) cm sur ([0-9]+) cm/))) return Number(m[1]) * Number(m[2]);
   if ((m = prompt.match(/achète ([0-9]+) cahiers à ([0-9]+) € l'unité et une trousse à ([0-9]+) €/))) return Number(m[1]) * Number(m[2]) + Number(m[3]);
+  if ((m = prompt.match(/sortie, ([0-9]+) élèves visitent le musée le matin, ([0-9]+) à midi et ([0-9]+) l'après-midi/))) return Number(m[1]) + Number(m[2]) + Number(m[3]);
+  if ((m = prompt.match(/coûte ([0-9]+) €. Quel est le prix de ([0-9]+) objets/))) return Number(m[1]) * Number(m[2]);
+  if ((m = prompt.match(/prépare ([0-9]+) lots contenant chacun ([0-9]+) éléments/))) return Number(m[1]) * Number(m[2]);
+  if ((m = prompt.match(/passe de ([0-9]+) personnes à ([0-9]+) personnes/))) return Number(m[2]) - Number(m[1]);
+  if ((m = prompt.match(/([0-9]+) articles identiques coûtent ([0-9]+) €. Combien coûtent ([0-9]+) articles/))) return Number(m[2]) / Number(m[1]) * Number(m[3]);
+  if ((m = prompt.match(/recette pour ([0-9]+) personnes utilise ([0-9]+) g de farine.*pour ([0-9]+) personnes/))) return Number(m[2]) * Number(m[3]) / Number(m[1]);
+  if ((m = prompt.match(/collecte ([0-9]+) kg de papier lundi et ([0-9]+) kg mardi/))) return (Number(m[1]) + Number(m[2])) / 5;
+  if ((m = prompt.match(/graphique indique ([0-9]+), ([0-9]+) et ([0-9]+) participants/))) return Math.max(Number(m[1]), Number(m[2]), Number(m[3])) - Math.min(Number(m[1]), Number(m[2]), Number(m[3]));
   if ((m = prompt.match(/calcule ([0-9]+) × 9/))) return Number(m[1]) * 9;
   throw new Error("Le test ne sait pas résoudre cette consigne numérique : " + prompt);
 }

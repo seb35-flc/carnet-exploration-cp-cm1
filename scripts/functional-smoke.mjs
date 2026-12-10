@@ -140,10 +140,10 @@ try {
   assert.equal(await page.locator('[data-action="select-profile"]').count(), 2,
     "Les profils CP et CM1 doivent être proposés.");
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
-  await page.locator(".subject-tile").first().click();
   const progress = page.locator('.progress-wrap[role="progressbar"]').first();
   assert.ok(Number(await progress.getAttribute("aria-valuenow")) >= 0,
     "La progression visuelle doit aussi être annoncée aux lecteurs d'écran.");
+  await page.locator(".subject-tile").first().click();
   await page.locator(".subtopic-card").first().click();
   await inspectExercise(page);
   const targetHeights = await page.evaluate(() => [".btn", ".option-btn", ".numpad-key"]

@@ -319,7 +319,7 @@ try {
   await clickAction(page, "quick-smart-session");
   await page.locator(".question-text").waitFor({ state: "visible" });
   const smartSessionScreen = await page.locator("section.card").innerText();
-  assert.match(smartSessionScreen, /1\\s*\\/\\s*8/, "La séance intelligente doit démarrer avec huit questions.");
+  assert.match(smartSessionScreen, /1\s*\/\s*8/, "La séance intelligente doit démarrer avec huit questions.");
   assert.ok((await page.locator(".question-text").innerText()).trim().length > 0,
     "La première question de la séance intelligente doit être affichée.");
   await assertNoLiteralNewlineMarkers(page, "séance intelligente");

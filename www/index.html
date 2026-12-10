@@ -2311,6 +2311,25 @@
         return (ex.profile || "") + ":" + (ex.subject || "") + ":" + (ex.subtopic || "") + ":" + (ex.prompt || "");
       }
 
+      // Choisit un candidat jamais utilisé dans la session, en privilégiant ceux absents de l'historique récent.
+      // Renvoie null si aucun candidat distinct n'est disponible : aucun doublon de session n'est alors injecté.
+      function selectUniqueCandidate(candidates, signatureOf, sessionSignatures, seenSignatures, random) {
+        const sessionSet = new Set(sessionSignatures || []);
+        const seenSet = new Set(seenSignatures || []);
+        const available = (candidates || []).filter(function (candidate) {
+          return !sessionSet.has(signatureOf(candidate));
+        });
+        if (!available.length) return null;
+
+        const unseen = available.filter(function (candidate) {
+          return !seenSet.has(signatureOf(candidate));
+        });
+        const pool = unseen.length ? unseen : available;
+        const randomValue = typeof random === "function" ? random() : Math.random();
+        const index = Math.min(pool.length - 1, Math.floor(Math.max(0, randomValue) * pool.length));
+        return pool[index];
+      }
+
       function buildSingleExercise(profile, subjectId, subtopicId, bonusActive, sessionSignatures, sessionUsedFacts) {
         const profObj = CURRICULUM[profile];
         const subjObj = profObj.subjects.find(function (s) { return s.id === subjectId; }) || profObj.subjects[0];
@@ -2331,57 +2350,45 @@
         const isBonus = Boolean(bonusActive && (subObj.bonus || Math.random() < 0.45));
 
         if (subObj.mode.indexOf("proc_") === 0) {
-          let fallbackUnseenInSession = null;
+          const candidates = [];
           for (let attempt = 0; attempt < 60; attempt++) {
             const ex = generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus, sessionUsedFacts);
-            const sig = getExerciseSignature(ex);
-            if (sessionSignatures.indexOf(sig) === -1) {
-              if (!fallbackUnseenInSession) fallbackUnseenInSession = ex;
-              if ((state.seenSignatures || []).indexOf(sig) === -1) {
-                return ex;
-              }
-            }
+            if (sessionSignatures.indexOf(getExerciseSignature(ex)) === -1) candidates.push(ex);
           }
-          if (fallbackUnseenInSession) return fallbackUnseenInSession;
-          return generateProceduralExercise(subObj.mode, profile, subjObj.id, subObj.id, isBonus, sessionUsedFacts);
+          return selectUniqueCandidate(
+            candidates,
+            getExerciseSignature,
+            sessionSignatures,
+            state.seenSignatures
+          );
         }
 
-        // Mode éditorial (Sciences CP & CM1) avec déduplication stricte de session et d'historique
+        // Mode éditorial : aucun exercice déjà posé dans la session ne peut être repris.
         const edMatches = EDITORIAL_BANK.filter(function (item) {
           return item.profile === profile && item.subject === subjObj.id && item.subtopic === subObj.id;
         });
         const basePool = edMatches.length ? edMatches : EDITORIAL_BANK.filter(function (item) { return item.profile === profile; });
+        const signatureOf = function (item) { return "ed:" + item.id; };
 
-        // 1. Non vu dans la session ET non vu récemment
-        let pool = basePool.filter(function (item) {
-          const sig = "ed:" + item.id;
-          return sessionSignatures.indexOf(sig) === -1 && (state.seenSignatures || []).indexOf(sig) === -1;
-        });
-        // 2. Sinon, au moins non vu dans la session en cours
-        if (!pool.length) {
-          pool = basePool.filter(function (item) {
-            return sessionSignatures.indexOf("ed:" + item.id) === -1;
+        let chosen = selectUniqueCandidate(basePool, signatureOf, sessionSignatures, state.seenSignatures);
+        // Si le sous-thème est épuisé, élargir à la matière entière, sans jamais reprendre un item de la session.
+        if (!chosen) {
+          const subjectPool = EDITORIAL_BANK.filter(function (item) {
+            return item.profile === profile && item.subject === subjObj.id;
           });
+          chosen = selectUniqueCandidate(subjectPool, signatureOf, sessionSignatures, state.seenSignatures);
         }
-        // 3. Si le sous-thème a moins de 6 items, piocher dans toute la matière du profil sans doublon de session
-        if (!pool.length) {
-          const subjPool = EDITORIAL_BANK.filter(function (item) {
-            return item.profile === profile && item.subject === subjObj.id && sessionSignatures.indexOf("ed:" + item.id) === -1;
-          });
-          if (subjPool.length) pool = subjPool;
-        }
-        if (!pool.length) pool = basePool;
+        if (!chosen) return null;
 
-        const chosen = pickRandom(pool);
         return Object.assign({}, chosen, {
-          signature: "ed:" + chosen.id,
+          signature: signatureOf(chosen),
           inputType: "choice",
           options: shuffleArray(chosen.options || []),
           funFact: pickFunFact(profile, subjObj.id, subObj.id, sessionUsedFacts)
         });
       }
 
-      // Pré-génération garantie sans doublon de toute la série de 6 questions
+      // Pré-génération d'une série sans répétition, éventuellement raccourcie si le stock distinct est épuisé.
       function generateUniqueSessionExercises(profile, subjectId, subtopicId, length, bonusActive) {
         const total = length || 6;
         const list = [];
@@ -2390,6 +2397,8 @@
 
         for (let i = 0; i < total; i++) {
           const ex = buildSingleExercise(profile, subjectId, subtopicId, bonusActive, sessionSignatures, sessionUsedFacts);
+          // La série peut être plus courte si la banque ne contient plus assez de questions distinctes.
+          if (!ex) break;
           const sig = getExerciseSignature(ex);
           sessionSignatures.push(sig);
           if (ex.funFact) sessionUsedFacts.push(ex.funFact);
@@ -2414,6 +2423,13 @@
       function startSession(profile, subjectId, subtopicId, length) {
         const total = length || 6;
         const exercises = generateUniqueSessionExercises(profile, subjectId, subtopicId, total, state.bonusMode);
+        if (!exercises.length) {
+          window.alert("Il n'y a plus assez de questions différentes dans ce thème pour démarrer une nouvelle série. Choisis un autre thème ou réessaie plus tard.");
+          return;
+        }
+        if (exercises.length < total) {
+          window.alert("La banque de questions distinctes est presque épuisée : cette série comportera " + exercises.length + " question(s), sans répétition.");
+        }
         const firstEx = exercises[0];
         state.session = {
           profile: profile,
@@ -2427,7 +2443,9 @@
           answered: false,
           selectedOption: null,
           typedValue: "",
-          isCorrect: null
+          isCorrect: null,
+          feedbackShown: false,
+          hadWrongAttempt: false
         };
         state.view = "exercise";
         saveState();
@@ -2467,31 +2485,50 @@
         render();
       }
 
+      function normalizeAnswerValue(value) {
+        return String(value == null ? "" : value)
+          .normalize("NFKC")
+          .trim()
+          .replace(/\s+/g, " ")
+          .toLocaleLowerCase("fr");
+      }
+
       function submitAnswer(chosenOrNumber) {
         const s = state.session;
         if (!s || s.answered) return;
         const ex = s.current;
         let correct = false;
+        const submitted = chosenOrNumber !== undefined ? chosenOrNumber : s.typedValue;
 
         if (ex.inputType === "numeric") {
-          const userNum = parseFrNumber(chosenOrNumber !== undefined ? chosenOrNumber : s.typedValue);
+          const userNum = parseFrNumber(submitted);
           const expectedNum = parseFrNumber(ex.answer);
           correct = !Number.isNaN(userNum) && !Number.isNaN(expectedNum) && Math.abs(userNum - expectedNum) < 0.0001;
-          s.selectedOption = formatFrNumber(chosenOrNumber !== undefined ? chosenOrNumber : s.typedValue);
+          s.selectedOption = formatFrNumber(submitted);
         } else {
-          s.selectedOption = chosenOrNumber;
-          correct = String(chosenOrNumber) === String(ex.answer);
+          s.selectedOption = String(submitted == null ? "" : submitted);
+          correct = normalizeAnswerValue(submitted) === normalizeAnswerValue(ex.answer);
+        }
+
+        s.isCorrect = correct;
+        s.feedbackShown = true;
+        if (!correct) {
+          // Une erreur est signalée immédiatement, mais l'enfant peut corriger sa réponse.
+          s.answered = false;
+          s.hadWrongAttempt = true;
+          playSoftTone("warn");
+          recordMastery(ex.subtopic, false);
+          render();
+          if (s.profile === "CP") speakFrench("Ce n'est pas encore la bonne réponse. Essaie encore.", false);
+          return;
         }
 
         s.answered = true;
-        s.isCorrect = correct;
-        if (correct) s.score += 1;
-        playSoftTone(correct ? "ok" : "warn");
-        recordMastery(ex.subtopic, correct);
+        if (!s.hadWrongAttempt) s.score += 1;
+        playSoftTone("ok");
+        recordMastery(ex.subtopic, true);
         render();
-        if (s.profile === "CP") {
-          speakFrench((correct ? "Bravo ! " : "Regarde bien : ") + ex.explanation, false);
-        }
+        if (s.profile === "CP") speakFrench("Bravo ! " + ex.explanation, false);
       }
 
       function nextExercise() {
@@ -2512,6 +2549,8 @@
         s.selectedOption = null;
         s.typedValue = "";
         s.isCorrect = null;
+        s.feedbackShown = false;
+        s.hadWrongAttempt = false;
         render();
         if (s.profile === "CP") speakFrench(nextEx.spokenPrompt || nextEx.prompt, false);
       }
@@ -2676,10 +2715,8 @@
             const label = optionLabel(opt);
             const pict = optionPict(opt);
             let cls = "option-btn";
-            if (s.answered) {
-              if (String(label) === String(ex.answer)) cls += " correct";
-              else if (String(label) === String(s.selectedOption) && !s.isCorrect) cls += " wrong";
-            }
+            if (s.answered && String(label) === String(ex.answer)) cls += " correct";
+            else if (s.feedbackShown && String(label) === String(s.selectedOption) && !s.isCorrect) cls += " wrong";
             return [
               '<button type="button" class="' + cls + '" data-action="choose-option" data-value="' + escapeHtml(label) + '"' + (s.answered ? " disabled" : "") + '>',
               '  <span>' + escapeHtml(label) + '</span>',
@@ -2691,23 +2728,23 @@
         }
 
         let feedbackHtml = "";
-        if (s.answered) {
+        if (s.answered || s.feedbackShown) {
           const fbClass = s.isCorrect ? "feedback-box ok" : "feedback-box warn";
-          const fbTitle = s.isCorrect
-            ? "Bravo ! Bonne réponse."
-            : "Réponse attendue : " + formatFrNumber(ex.answer);
+          const fbTitle = s.isCorrect ? "Bravo ! Bonne réponse." : "Pas tout à fait. Essaie encore.";
           feedbackHtml = [
-            '<div class="' + fbClass + '">',
+            '<div class="' + fbClass + '" role="status" aria-live="polite">',
             '  <div class="row-between">',
             '    <strong>' + escapeHtml(fbTitle) + '</strong>',
-            '<button type="button" class="btn btn-audio" data-action="speak-feedback">🔊 Écouter</button>',
+            s.isCorrect ? '<button type="button" class="btn btn-audio" data-action="speak-feedback">🔊 Écouter</button>' : "",
             '  </div>',
-            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(ex.explanation) + '</p>',
-            ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
-            '  <div class="mt-3 row-between">',
-            '    <span></span>',
-            '    <button type="button" class="btn btn-primary" data-action="next-exercise">' + (s.index >= s.total ? "Bilan ✓" : "Suivant →") + "</button>",
-            '  </div>',
+            '  <p class="mt-2" style="margin-bottom:0;font-size:14px;">' + escapeHtml(s.isCorrect ? ex.explanation : "Ta réponse a été prise en compte. Relis la consigne et choisis une autre réponse.") + '</p>',
+            s.isCorrect && ex.funFact ? '<div class="funfact-box"><strong>Fun fact :</strong> ' + escapeHtml(ex.funFact) + "</div>" : "",
+            s.answered ? [
+              '  <div class="mt-3 row-between">',
+              '    <span></span>',
+              '    <button type="button" class="btn btn-primary" data-action="next-exercise">' + (s.index >= s.total ? "Bilan ✓" : "Suivant →") + "</button>",
+              '  </div>'
+            ].join("\n") : "",
             '</div>'
           ].join("\n");
         }
@@ -2948,13 +2985,16 @@
           const k = target.getAttribute("data-key");
           if (k === "⌫") {
             s.typedValue = (s.typedValue || "").slice(0, -1);
+            s.feedbackShown = false;
           } else if (k === ",") {
             if ((s.typedValue || "").indexOf(",") === -1 && (s.typedValue || "").indexOf(".") === -1) {
               s.typedValue = (s.typedValue || "0") + ",";
+              s.feedbackShown = false;
             }
           } else {
             if ((s.typedValue || "").length < 8) {
               s.typedValue = (s.typedValue || "") + k;
+              s.feedbackShown = false;
             }
           }
           render();
@@ -2997,7 +3037,9 @@
               answered: false,
               selectedOption: null,
               typedValue: "",
-              isCorrect: null
+              isCorrect: null,
+              feedbackShown: false,
+              hadWrongAttempt: false
             };
             state.view = "exercise";
             render();
@@ -3052,14 +3094,17 @@
         if (!ex || ex.inputType !== "numeric") return;
         if (ev.key >= "0" && ev.key <= "9") {
           state.session.typedValue = (state.session.typedValue || "") + ev.key;
+          state.session.feedbackShown = false;
           render();
         } else if (ev.key === "," || ev.key === ".") {
           if ((state.session.typedValue || "").indexOf(",") === -1) {
             state.session.typedValue = (state.session.typedValue || "0") + ",";
+            state.session.feedbackShown = false;
             render();
           }
         } else if (ev.key === "Backspace") {
           state.session.typedValue = (state.session.typedValue || "").slice(0, -1);
+          state.session.feedbackShown = false;
           render();
         } else if (ev.key === "Enter" && state.session.typedValue) {
           submitAnswer(state.session.typedValue);

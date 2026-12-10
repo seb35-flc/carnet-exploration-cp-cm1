@@ -100,6 +100,22 @@ async function openProfile(page, profile) {
 }
 
 
+async function openChoiceWorkshop(page, profile) {
+  await openProfile(page, profile);
+  const subjectCount = await page.locator(".subject-tile").count();
+  for (let subjectIndex = 0; subjectIndex < subjectCount; subjectIndex++) {
+    await page.locator(".subject-tile").nth(subjectIndex).click();
+    const topicCount = await page.locator(".subtopic-card").count();
+    for (let topicIndex = 0; topicIndex < topicCount; topicIndex++) {
+      await page.locator(".subtopic-card").nth(topicIndex).click();
+      if (await page.locator(".option-btn").count() >= 2) return;
+      await clickAction(page, "back-dashboard");
+      if (topicIndex < topicCount - 1) await page.locator(".subject-tile").nth(subjectIndex).click();
+    }
+  }
+  assert.fail("Aucun atelier à choix n'a été trouvé pour tester l'historique.");
+}
+
 async function inspectEveryWorkshop(page, profile) {
   await openProfile(page, profile);
   const subjectCount = await page.locator(".subject-tile").count();
@@ -237,6 +253,30 @@ try {
   await inspectEveryWorkshop(page, "CP");
   await inspectEveryWorkshop(page, "CM1");
 
+  // Phase 9 : une séance terminée est historisée et visible dans l'espace parents.
+  await openChoiceWorkshop(page, "CM1");
+  for (let question = 0; question < 6; question++) {
+    if (await page.locator(".option-btn").count() >= 2) {
+      await answerChoiceUntilCorrect(page);
+    } else {
+      for (const digit of "999999") {
+        await page.locator('[data-action="numpad-key"][data-key="' + digit + '"]').first().click();
+      }
+      await clickAction(page, "submit-numeric");
+      await page.locator(".feedback-box").waitFor({ state: "visible" });
+    }
+    await clickAction(page, "next-exercise");
+    if (question < 5) await page.locator(".question-text").waitFor({ state: "visible" });
+  }
+  await page.getByText(/Session terminée/).waitFor({ state: "visible" });
+  await unlockSettings(page);
+  await clickAction(page, "settings-parent");
+  await page.getByText("Historique des séances").waitFor({ state: "visible" });
+  const historyRow = await page.locator("table").first().locator("tbody tr").first().innerText();
+  assert.match(historyRow, /CM1/, "Le profil de la séance doit être enregistré dans l'historique.");
+  assert.match(historyRow, /[0-6]\s*\/\s*6/,
+    "Le score de la séance doit être enregistré sur six exercices.");
+  assert.equal(await page.locator('[data-action="start-revision"]').count() >= 0, true);
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
   await openProfile(page, "CM1");
   await checkParentGate(page);

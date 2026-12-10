@@ -1869,7 +1869,7 @@
 
         // 11. CM1 — Longueurs, périmètres, aires et durées (2 800+ combinaisons vs 270 initiales)
         if (mode === "proc_cm1_mesures") {
-          const kind = randInt(1, 5);
+          const kind = randInt(1, 7);
           if (kind === 1) {
             const convType = randInt(1, 3);
             if (convType === 1) {
@@ -1929,7 +1929,7 @@
               context: "Aire d'un rectangle = Longueur × largeur",
               answer: String(area), explanation: L + " cm × " + l + " cm = " + area + " cm².", funFact: funFact
             };
-          } else {
+          } else if (kind === 5) {
             const startH = randInt(7, 18);
             const startM = pickRandom([0, 5, 10, 15, 20, 25, 30, 35, 40, 45, 50]);
             const addM = pickRandom([15, 20, 25, 30, 35, 40, 45, 50, 75, 90]);
@@ -1953,6 +1953,32 @@
               options: shuffleArray(optsSet),
               answer: endStr,
               explanation: startM + " min + " + addM + " min = " + (startM + addM) + " min, soit une fin à " + endStr + ".",
+              funFact: funFact
+            };
+          } else if (kind === 6) {
+            const litres = randInt(2, 18);
+            return {
+              id: "gen-" + mode + "-capacity-" + litres,
+              signature: mode + ":capacity:" + litres,
+              profile: profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "numeric",
+              prompt: "Convertis " + litres + " L en centilitres (cL).",
+              context: "Contenances : 1 L = 100 cL.",
+              answer: String(litres * 100),
+              explanation: litres + " × 100 = " + (litres * 100) + " cL.",
+              funFact: funFact
+            };
+          } else {
+            const first = randInt(20, 85), second = randInt(20, 85);
+            const small = Math.min(first, second), large = Math.max(first, second);
+            return {
+              id: "gen-" + mode + "-angle-" + small + "-" + large,
+              signature: mode + ":angle:" + small + ":" + large,
+              profile: profile, subject: subjectId, subtopic: subtopicId, bonus: false, inputType: "choice",
+              prompt: "Compare deux angles : le premier mesure " + small + "° et le second " + large + "°. Lequel est le plus grand ?",
+              context: "Pour comparer des angles, on peut les superposer en conservant leur sommet.",
+              options: shuffleArray(["Le premier", "Le second"]),
+              answer: "Le second",
+              explanation: large + "° est supérieur à " + small +° : le second angle est le plus grand.",
               funFact: funFact
             };
           }

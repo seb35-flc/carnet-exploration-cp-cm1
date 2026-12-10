@@ -286,6 +286,15 @@ function auditMathSemantics(mode, exercise) {
     if ((m = exercise.prompt.match(/Calcule : (\d+) ([+−]) (\d+)/))) {
       numericAnswer(exercise, Number(m[1]) + (m[2] === "+" ? 1 : -1) * Number(m[3]), mode); return;
     }
+    if ((m = exercise.prompt.match(/multiple de (\d+)/))) {
+      const base = Number(m[1]), answer = Number(exercise.answer);
+      assert.equal(answer % base, 0, mode + " : la réponse doit être un multiple du nombre demandé");
+      for (const option of exercise.options) {
+        const value = Number(option && typeof option === "object" ? option.label : option);
+        if (value !== answer) assert.notEqual(value % base, 0, mode + " : un distracteur est aussi un multiple");
+      }
+      return;
+    }
   } else if (mode === "proc_cm1_mesures") {
     if ((m = exercise.prompt.match(/Convertis (\d+) km en mètres/))) {
       numericAnswer(exercise, Number(m[1]) * 1000, mode); return;

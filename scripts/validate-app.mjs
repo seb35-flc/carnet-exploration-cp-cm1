@@ -783,3 +783,41 @@ assert.ok(html.includes('data-action="filter-parent-profile"') &&
 assert.ok(html.includes("durationSeconds") && html.includes("correctFirstTry"),
   "Les durées et scores de premier essai doivent être exploités dans le tableau de bord.");
 console.log("Phase 19 : tableau de bord parents et statistiques vérifiés.");
+ 
+// Phase 20 — nouveaux domaines CP/CM1 et philosophie réellement non notée.
+const reflectionMatch = html.match(/const REFLECTION_BANK = (\\[[\\s\\S]*?\\n      \\]);/);
+assert.ok(reflectionMatch, "La banque de questions philosophiques ouvertes doit être présente.");
+const reflectionBank = vm.runInNewContext(reflectionMatch[1]);
+assert.ok(reflectionBank.length >= 8, "La philosophie doit proposer plusieurs situations de réflexion.");
+for (const item of reflectionBank) {
+  assert.ok(item.profile === "CM1" && item.subject === "philosophie" && item.prompt && item.context &&
+    Array.isArray(item.perspectives) && item.perspectives.length >= 3 && item.explanation,
+    "Une question philosophique doit contenir une situation, une question, des pistes et une invitation à argumenter.");
+  assert.ok(curriculumSubtopics.has([item.profile, item.subject, item.subtopic].join("|")),
+    "Question philosophique rattachée à un thème absent.");
+}
+const requiredSubjects = ["histoire","geographie","philosophie","logique","creativite","medias","relations","sciences_quotidien","culture"];
+for (const subjectId of requiredSubjects) {
+  assert.ok(curriculumData.CM1.subjects.some((subject) => subject.id === subjectId),
+    "Matière CM1 absente : " + subjectId);
+}
+for (const subtopicId of ["cp_temps_histoire","cp_espace_geographie"]) {
+  assert.ok(curriculumData.CP.subjects.some((subject) => subject.subtopics.some((topic) => topic.id === subtopicId)),
+    "Repère CP absent : " + subtopicId);
+}
+for (const profile of ["CP","CM1"]) {
+  for (const subject of curriculumData[profile].subjects) {
+    for (const topic of subject.subtopics) {
+      const hasEditorial = editorialBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
+      const hasReflection = reflectionBank.some((item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id);
+      assert.ok(hasEditorial || hasReflection, "Atelier sans contenu : " + profile + " / " + subject.id + " / " + topic.id);
+    }
+  }
+}
+assert.ok(html.includes('inputType === "reflection"') && html.includes('data-action="finish-reflection"') &&
+  html.includes("firstTry:null,reflection:true"),
+  "Une réflexion doit être validée comme activité terminée, sans réponse juste/fausse ni score.");
+assert.ok(html.includes("evaluatedTotal") && html.includes("reflectionCount"),
+  "Les réflexions ne doivent pas fausser les statistiques de réussite.");
+console.log("Phase 20 : Histoire, Géographie, philosophie ouverte, logique, créativité, médias, émotions, sciences quotidiennes et culture générale vérifiés.");
+

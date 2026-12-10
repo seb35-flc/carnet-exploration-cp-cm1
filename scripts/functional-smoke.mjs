@@ -101,6 +101,7 @@ function solveNumericPrompt(prompt) {
   if ((m = prompt.match(/recette pour ([0-9]+) personnes utilise ([0-9]+) g de farine.*pour ([0-9]+) personnes/))) return Number(m[2]) * Number(m[3]) / Number(m[1]);
   if ((m = prompt.match(/collecte ([0-9]+) kg de papier lundi et ([0-9]+) kg mardi/))) return (Number(m[1]) + Number(m[2])) / 5;
   if ((m = prompt.match(/graphique indique ([0-9]+), ([0-9]+) et ([0-9]+) participants/))) return Math.max(Number(m[1]), Number(m[2]), Number(m[3])) - Math.min(Number(m[1]), Number(m[2]), Number(m[3]));
+  if ((m = prompt.match(/calcule rapidement : ([0-9]+) × ([0-9]+)/i))) return Number(m[1]) * Number(m[2]);
   if ((m = prompt.match(/calcule ([0-9]+) × 9/))) return Number(m[1]) * 9;
   throw new Error("Le test ne sait pas résoudre cette consigne numérique : " + prompt);
 }
@@ -121,7 +122,7 @@ async function inspectExercise(page) {
   const reflection = page.locator('[data-action="finish-reflection"]');
   if (await reflection.count()) {
     assert.equal(await page.locator(".option-btn").count(), 0,
-      "Une question philosophique ne doit pas présenter de réponse réputée correcte.");
+      "Une activité ouverte ne doit pas présenter de réponse réputée correcte.");
     await reflection.click();
     await page.locator('[role="status"]').waitFor({ state: "visible" });
     const feedback = await page.locator('[role="status"]').innerText();

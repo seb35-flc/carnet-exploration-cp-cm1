@@ -2191,6 +2191,7 @@
           seenSignatures: [],
           pins: { CP: [], CM1: [] },
           masteryBySubtopic: {},
+          sessionHistory: [],
           session: null,
           parentUnlocked: false,
           parentPinPrompt: null
@@ -2212,7 +2213,8 @@
             lastFunFactId: parsed.lastFunFactId || "",
             seenSignatures: Array.isArray(parsed.seenSignatures) ? parsed.seenSignatures.slice(-1000) : [],
             pins: Object.assign({ CP: [], CM1: [] }, parsed.pins || {}),
-            masteryBySubtopic: parsed.masteryBySubtopic || {}
+            masteryBySubtopic: parsed.masteryBySubtopic || {},
+            sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory.slice(0, 50) : []
           });
         } catch (e) {
           return defaultState();
@@ -2236,6 +2238,7 @@
             lastFunFactId: state.lastFunFactId || "",
             seenSignatures: (state.seenSignatures || []).slice(-1000),
             masteryBySubtopic: state.masteryBySubtopic || {},
+            sessionHistory: (state.sessionHistory || []).slice(0, 50),
             pins: state.pins || { CP: [], CM1: [] }
           }));
           storageUnavailable = false;
@@ -2587,6 +2590,8 @@
           index: 1,
           total: exercises.length,
           score: 0,
+          startedAt: new Date().toISOString(),
+          historySaved: false,
           current: firstEx,
           answered: false,
           selectedOption: null,
@@ -2679,10 +2684,29 @@
         if (s.profile === "CP") speakFrench("Bravo ! " + ex.explanation, false);
       }
 
+      function recordCompletedSession(session) {
+        if (!session || session.historySaved) return;
+        const exercises = Array.isArray(session.exercises) ? session.exercises : [];
+        const subjectIds = Array.from(new Set(exercises.map(function (ex) { return ex.subject; }).filter(Boolean)));
+        const record = {
+          id: "session-" + Date.now(),
+          date: new Date().toISOString(),
+          profile: session.profile || "CP",
+          subjectIds: subjectIds,
+          subtopicId: session.subtopicId || null,
+          score: Number(session.score) || 0,
+          total: Number(session.total) || exercises.length || 0
+        };
+        state.sessionHistory = [record].concat(state.sessionHistory || []).slice(0, 50);
+        session.historySaved = true;
+        saveState();
+      }
+
       function nextExercise() {
         const s = state.session;
         if (!s) return;
         if (s.index >= s.total) {
+          recordCompletedSession(s);
           state.view = "summary";
           render();
           return;
@@ -3007,7 +3031,7 @@
             '    <button class="btn btn-primary" data-action="check-parent">Valider</button>',
             '  </div>',
             '</section>'
-          ].join("\n");
+          ].join("\\n");
         }
 
         const allSubtopics = [];
@@ -3017,15 +3041,44 @@
               const m = getSubtopicMastery(stObj.id);
               allSubtopics.push({
                 profile: pKey,
+                subjectId: sObj.id,
                 subject: sObj.name,
+                subtopicId: stObj.id,
                 name: stObj.name,
                 box: m.box,
                 correct: m.correct,
-                attempts: m.attempts
+                attempts: m.attempts,
+                accuracy: m.attempts ? m.correct / m.attempts : null
               });
             });
           });
         });
+
+        const weakTopics = allSubtopics
+          .filter(function (item) { return item.attempts >= 3 && item.accuracy !== null && item.accuracy < 0.7; })
+          .sort(function (a, b) { return a.accuracy - b.accuracy || b.attempts - a.attempts; })
+          .slice(0, 5);
+        const weakHtml = weakTopics.length ? weakTopics.map(function (item) {
+          return [
+            '<div class="pin-card">',
+            '  <div class="row-between"><strong>' + escapeHtml(item.name) + '</strong><span class="badge badge-leitner">' + Math.round(item.accuracy * 100) + '% de réussite</span></div>',
+            '  <div class="small">' + escapeHtml(item.profile) + ' · ' + escapeHtml(item.subject) + ' · ' + item.correct + ' bonne(s) réponse(s) sur ' + item.attempts + ' réponse(s) enregistrée(s)</div>',
+            '  <button class="btn btn-primary mt-2" data-action="start-revision" data-profile="' + escapeHtml(item.profile) + '" data-subject="' + escapeHtml(item.subjectId) + '" data-subtopic="' + escapeHtml(item.subtopicId) + '">Réviser ce thème</button>',
+            '</div>'
+          ].join("\\n");
+        }).join("\\n") : '<p class="muted">Pas encore assez de réponses pour identifier un thème à retravailler. Les difficultés apparaîtront après quelques exercices.</p>';
+
+        const recentSessions = (state.sessionHistory || []).slice(0, 8);
+        const historyHtml = recentSessions.length ? recentSessions.map(function (item) {
+          const date = item.date ? new Date(item.date) : null;
+          const dateLabel = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("fr-FR", { day: "2-digit", month: "short", year: "numeric" }) : "Date inconnue";
+          const profileSubjects = (item.subjectIds || []).map(function (id) {
+            const p = CURRICULUM[item.profile];
+            const found = p && p.subjects.find(function (subject) { return subject.id === id; });
+            return found ? found.name : id;
+          });
+          return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '</td><td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(item.total) + '</td></tr>';
+        }).join("\\n") : '<tr><td colspan="4" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
 
         const rowsHtml = allSubtopics.map(function (item) {
           return [
@@ -3036,8 +3089,8 @@
             '  <td style="padding:8px;border-bottom:1px solid var(--border-soft);">Boîte ' + escapeHtml(item.box) + '/4</td>',
             '  <td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.correct) + ' / ' + escapeHtml(item.attempts) + '</td>',
             '</tr>'
-          ].join("\n");
-        }).join("\n");
+          ].join("\\n");
+        }).join("\\n");
 
         return [
           '<section class="card">',
@@ -3045,40 +3098,26 @@
           '    <h2 style="margin:0;">Espace parents · Suivi & réglages</h2>',
           '    <button class="btn" data-action="lock-parent">Verrouiller</button>',
           '  </div>',
+          '  <h3 class="mt-3">À retravailler</h3>',
+          '  <p class="small">Les thèmes sont proposés à partir des réponses enregistrées (au moins 3 réponses par thème). Les résultats restent enregistrés sur cet appareil.</p>',
+          '  <div>' + weakHtml + '</div>',
+          '  <h3 class="mt-4">Historique des séances</h3>',
+          '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;"><thead><tr><th style="text-align:left;padding:8px;">Date</th><th style="text-align:left;padding:8px;">Profil</th><th style="text-align:left;padding:8px;">Matière(s)</th><th style="text-align:left;padding:8px;">Score</th></tr></thead><tbody>' + historyHtml + '</tbody></table></div>',
+          '  <h3 class="mt-4">Progression par thème</h3>',
+          '  <div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:13px;">',
+          '    <thead><tr><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Profil</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Matière</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Thème</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Leitner</th><th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Réussites</th></tr></thead>',
+          '    <tbody>' + rowsHtml + '</tbody>',
+          '  </table></div>',
           '  <div class="row-between mt-3" style="padding:12px;background:var(--bg-subtle);border-radius:var(--radius-md);">',
-          '    <div>',
-          '      <strong>Lecture vocale automatique (profil CP)</strong>',
-          '      <div class="small">Lit automatiquement les consignes et explications pour le profil CP (bouton 🔊 disponible partout).</div>',
-          '    </div>',
-          '    <div style="display:flex;gap:8px;flex-wrap:wrap;">',
-          '      <button class="btn btn-audio" data-action="test-voice">🔊 Tester</button>',
-          '      <button class="btn ' + (state.voiceEnabled ? "btn-primary" : "") + '" data-action="toggle-voice">' + (state.voiceEnabled ? "Activée" : "Désactivée") + '</button>',
-          '    </div>',
+          '    <div><strong>Lecture vocale automatique (profil CP)</strong><div class="small">Lit automatiquement les consignes et explications pour le profil CP.</div></div>',
+          '    <div style="display:flex;gap:8px;flex-wrap:wrap;"><button class="btn btn-audio" data-action="test-voice">🔊 Tester</button><button class="btn ' + (state.voiceEnabled ? "btn-primary" : "") + '" data-action="toggle-voice">' + (state.voiceEnabled ? "Activée" : "Désactivée") + '</button></div>',
           '  </div>',
           state.voiceStatusNote ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
           storageUnavailable ? '<p role="status" style="color:var(--warn-ink);font-size:13px;margin-top:10px;">Attention : les progrès ne peuvent pas être enregistrés sur cet appareil. Vérifie l’espace disponible.</p>' : "",
-          '  <div style="overflow-x:auto;margin-top:16px;">',
-          '    <table style="width:100%;border-collapse:collapse;font-size:13px;">',
-          '      <thead>',
-          '        <tr>',
-          '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Profil</th>',
-          '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Matière</th>',
-          '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Thème</th>',
-          '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Leitner</th>',
-          '          <th style="text-align:left;padding:8px;border-bottom:1px solid var(--border-soft);">Réussites</th>',
-          '        </tr>',
-          '      </thead>',
-          '      <tbody>' + rowsHtml + '</tbody>',
-          '    </table>',
-          '  </div>',
-          '  <div class="row-between mt-4">',
-          '    <button class="btn" data-action="reset-progress">Réinitialiser les progrès locaux</button>',
-          '    <button class="btn btn-primary" data-action="go-home">Retour accueil</button>',
-          '  </div>',
+          '  <div class="row-between mt-4"><button class="btn" data-action="reset-progress">Réinitialiser les progrès locaux</button><button class="btn btn-primary" data-action="go-home">Retour accueil</button></div>',
           '</section>'
-        ].join("\n");
+        ].join("\\n");
       }
-
       function render() {
         document.body.classList.toggle("exercise-view", state.view === "exercise");
         applyBodyClasses();
@@ -3185,6 +3224,12 @@
           state.activeSubject = target.getAttribute("data-subject");
           state.view = "subject";
           render();
+        } else if (action === "start-revision") {
+          const profile = target.getAttribute("data-profile");
+          const subject = target.getAttribute("data-subject");
+          const subtopic = target.getAttribute("data-subtopic");
+          state.parentUnlocked = false;
+          startSession(profile, subject, subtopic, 6);
         } else if (action === "start-subtopic") {
           startSession(state.activeProfile, target.getAttribute("data-subject"), target.getAttribute("data-subtopic"), 6);
         } else if (action === "start-mixed-subject") {

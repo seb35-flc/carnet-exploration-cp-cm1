@@ -600,6 +600,9 @@ for (const [mode, profile, subject, subtopic, count] of exhaustiveBanks) {
     if (mode === "proc_cp_sons" && exercise.prompt.includes("son [o] au début")) {
       assert.equal(exercise.answer, "autobus", "Le son [o] fermé doit être illustré par « autobus », pas « orange ».");
     }
+    if (mode === "proc_cm1_homo" && exercise.prompt.includes("choisir le vélo")) {
+      assert.ok(!exercise.prompt.includes("entre le vélo"), "Ne pas employer « entre ... ou » dans la phrase.");
+    }
   }
 }
 console.log("Banques exhaustives réussies : 30 sons, 30 contraires, 52 déterminants et 24 phrases d'homophones.");

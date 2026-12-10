@@ -31,7 +31,7 @@ async function clickAction(page, action) {
 }
 
 async function assertNoLiteralNewlineMarkers(page, screen) {
-  const hasMarker = await page.locator("body").evaluate((node) => node.innerText.includes("\\\\n"));
+  const hasMarker = await page.locator("body").evaluate((node) => node.innerText.includes("\\n"));
   assert.equal(hasMarker, false, `Des caractères "\\n" ne doivent pas apparaître à l’écran (${screen}).`);
 }
 

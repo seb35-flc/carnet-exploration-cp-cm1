@@ -3209,6 +3209,7 @@
             answer: ex.answer,
             explanation: ex.explanation,
             funFact: ex.funFact || "",
+            perspectives: ex.perspectives || [],
             pinnedAt: new Date().toISOString()
           });
         }
@@ -3699,6 +3700,7 @@
           return sum + (Number.isFinite(Number(item.correctFirstTry)) ? Number(item.correctFirstTry) : (Number(item.score) || 0));
         }, 0);
         const totalDuration = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.durationSeconds) || 0); }, 0);
+        const totalReflections = history.reduce(function (sum, item) { return sum + Math.max(0, Number(item.reflectionCount) || 0); }, 0);
         const successRate = totalQuestions ? Math.round(totalCorrect / totalQuestions * 100) : 0;
         const durationLabel = totalDuration >= 3600
           ? Math.floor(totalDuration / 3600) + " h " + Math.round((totalDuration % 3600) / 60) + " min"
@@ -3742,7 +3744,8 @@
 
         const trendSessions = history.slice(0, 7).reverse();
         const trendHtml = trendSessions.length ? trendSessions.map(function (item) {
-          const pct = Math.round((Number(item.correctFirstTry !== undefined ? item.correctFirstTry : item.score) || 0) / Math.max(1, Number(item.total) || 0) * 100);
+          const denominator = Number.isFinite(Number(item.evaluatedTotal)) ? Number(item.evaluatedTotal) : (Number(item.total) || 0);
+          const pct = denominator ? Math.round((Number(item.correctFirstTry !== undefined ? item.correctFirstTry : item.score) || 0) / denominator * 100) : 0;
           const date = item.date ? new Date(item.date) : null;
           const label = date && !Number.isNaN(date.getTime()) ? date.toLocaleDateString("fr-FR", { day: "2-digit", month: "2-digit" }) : "—";
           return '<div style="display:grid;grid-template-columns:42px minmax(0,1fr) 42px;gap:8px;align-items:center;margin:8px 0;">' +
@@ -3765,7 +3768,7 @@
           return '<tr><td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(dateLabel) + '</td>' +
             '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(item.profile) + '</td>' +
             '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + escapeHtml(profileSubjects.join(", ") || "Plusieurs thèmes") + '<div class="small muted">' + mode + '</div></td>' +
-            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(item.total) + '</td>' +
+            '<td style="padding:8px;border-bottom:1px solid var(--border-soft);font-weight:700;">' + escapeHtml(item.score) + ' / ' + escapeHtml(Number.isFinite(Number(item.evaluatedTotal)) ? item.evaluatedTotal : item.total) + '</td>' +
             '<td style="padding:8px;border-bottom:1px solid var(--border-soft);">' + duration + '</td></tr>';
         }).join("\n") : '<tr><td colspan="5" class="muted" style="padding:10px;">Aucune séance terminée pour le moment.</td></tr>';
 
@@ -3801,6 +3804,7 @@
             metricCard("Réussite au premier essai", successRate + "%", totalCorrect + " / " + totalQuestions + " questions") +
             metricCard("Temps d’apprentissage", durationLabel, "Durée cumulée") +
             metricCard("Thèmes travaillés", reviewedTopics.length, "Compétences avec réponses") +
+            metricCard("Réflexions menées", totalReflections, "Questions ouvertes explorées") +
           '</div>',
           '  <h3 class="mt-4">Évolution des résultats</h3>',
           '  <p class="small muted">Score de premier essai sur les sept dernières séances.</p>',

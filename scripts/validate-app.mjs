@@ -353,8 +353,8 @@ const conjugationData = vm.runInContext("CONJUGATION_DATA", generatorSandbox);
 const pronouns = vm.runInContext("SUBJECT_PRONOUNS", generatorSandbox);
 const tenseNames = vm.runInContext("TENSE_NAMES", generatorSandbox);
 const verbKeys = Object.keys(conjugationData);
-assert.equal(verbKeys.length, 18,
-  "Le programme annonce 18 verbes : la banque de conjugaison doit en contenir exactement 18.");
+assert.equal(verbKeys.length, 20,
+  "Le programme annonce 20 verbes : la banque de conjugaison doit en contenir exactement 20.");
 assert.deepEqual([...tenseNames], ["présent", "futur", "imparfait"],
   "Les trois temps annoncés doivent être présents.");
 assert.deepEqual([...pronouns], ["je", "tu", "il / elle", "nous", "vous", "ils / elles"],
@@ -396,7 +396,7 @@ for (const [verb, tense, pronoun, expected] of conjugationAnchors) {
 generatorSandbox.__conjugationTarget = null;
 vm.runInContext(`
   pickRandom = function (items) {
-    if (items.length === 18) return __conjugationTarget.verb;
+    if (items.length === 20) return __conjugationTarget.verb;
     if (items.length === 3) return __conjugationTarget.tense;
     if (items.length === 6) return __conjugationTarget.pronoun;
     return items[0];

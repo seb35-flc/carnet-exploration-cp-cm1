@@ -33,3 +33,8 @@ npx cap open android
 - Repère principal `main` et valeurs de progression exposées aux technologies d'assistance.
 - Mise en page dédiée aux petits écrans (dont 360 px), aux téléphones pliables en paysage et aux préférences de réduction des animations.
 - Tests Chromium : repères accessibles, focus clavier, tailles tactiles, progression annoncée, absence de débordement en portrait/paysage et respect de `prefers-reduced-motion`.
+
+
+## Phase 10 — Référentiel pédagogique
+
+Le référentiel et l'audit pédagogique CM1 2026-2027 sont suivis dans [`docs/PHASE-10-REFERENTIEL-CM1.md`](docs/PHASE-10-REFERENTIEL-CM1.md). Il inventorie les ateliers existants, cadre les compétences avec les textes officiels et définit les contrôles à mener avant l'ajout de nouveaux contenus.

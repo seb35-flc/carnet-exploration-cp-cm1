@@ -2184,6 +2184,7 @@
       }
 
       let state = loadState();
+      let settingsReturnView = "home";
 
       let storageUnavailable = false;
 
@@ -2942,7 +2943,7 @@
           '<div class="row-between mt-3"><strong>Thème de l’application</strong><button class="btn btn-primary" data-action="toggle-dark">' + (state.darkCm1 ? "Passer au thème clair" : "Passer au thème sombre") + '</button></div>',
           '<button class="btn btn-primary mt-3" data-action="settings-parent">Ouvrir l’espace parents</button>',
           '<button class="btn mt-3" data-action="exit-app">Quitter l’application</button>',
-          '<button class="btn mt-3" data-action="go-home">Fermer les paramètres</button></section>'
+          '<button class="btn mt-3" data-action="close-settings">Fermer les paramètres</button></section>'
         ].join("\\n");
       }
 
@@ -3094,7 +3095,7 @@
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
         } else if (state.view === "settings") {
-          state.view = "home";
+          state.view = settingsReturnView || "home";
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
         } else if (state.view === "parent") {
@@ -3175,10 +3176,16 @@
         } else if (action === "unlock-settings") {
           authenticateParent();
         } else if (action === "open-settings") {
+          settingsReturnView = state.view;
           state.view = "settings";
           state.parentUnlocked = false;
           state.parentPinPrompt = null;
           state.settingsAuthError = "";
+          render();
+        } else if (action === "close-settings") {
+          state.view = settingsReturnView || "home";
+          state.parentUnlocked = false;
+          state.parentPinPrompt = null;
           render();
         } else if (action === "settings-parent") {
           state.view = "parent";
@@ -3271,6 +3278,7 @@
         } else if (action === "speak-dashboard") {
           speakFrench("Choisis une activité : nombres et calculs, sons et mots, ou découvrir le monde.", true);
         } else if (action === "open-parent") {
+          settingsReturnView = state.view;
           state.view = "settings";
           state.parentUnlocked = false;
           state.parentPinPrompt = null;

@@ -5,13 +5,15 @@
   "description": "Carnet d'Exploration CP & CM1 — Application éducative hors-ligne",
   "scripts": {
     "build": "echo 'Web app ready for Capacitor'",
-    "test": "node scripts/validate-app.mjs"
+    "test": "node scripts/validate-app.mjs",
+    "test:functional": "node scripts/functional-smoke.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",
     "@capacitor/core": "^7.4.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "^7.4.3"
+    "@capacitor/cli": "^7.4.3",
+    "playwright": "^1.56.1"
   }
 }

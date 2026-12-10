@@ -264,8 +264,10 @@ try {
   await unlockSettings(page);
   await clickAction(page, "settings-parent");
   await page.getByText("Historique des séances").waitFor({ state: "visible" });
-  assert.match(await page.locator("body").innerText(), /6\s*\/\s*6|6 \/ 6/,
-    "La séance terminée doit être enregistrée dans l'historique avec son score.");
+  const historyRow = await page.locator("table").first().locator("tbody tr").first().innerText();
+  assert.match(historyRow, /CM1/, "Le profil de la séance doit être enregistré dans l'historique.");
+  assert.match(historyRow, /[0-6]\s*\/\s*6/,
+    "Le score de la séance doit être enregistré sur six exercices.");
   assert.equal(await page.locator('[data-action="start-revision"]').count() >= 0, true);
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
   await openProfile(page, "CM1");

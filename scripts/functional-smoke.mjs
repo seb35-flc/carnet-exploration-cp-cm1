@@ -61,6 +61,28 @@ async function openProfile(page, profile) {
   await page.locator(".subject-tile").first().waitFor({ state: "visible" });
 }
 
+
+async function inspectEveryWorkshop(page, profile) {
+  await openProfile(page, profile);
+  const subjectCount = await page.locator(".subject-tile").count();
+  let inspected = 0;
+  for (let subjectIndex = 0; subjectIndex < subjectCount; subjectIndex++) {
+    await page.locator(".subject-tile").nth(subjectIndex).click();
+    const topicCount = await page.locator(".subtopic-card").count();
+    for (let topicIndex = 0; topicIndex < topicCount; topicIndex++) {
+      await page.locator(".subtopic-card").nth(topicIndex).click();
+      await inspectExercise(page);
+      inspected++;
+      await clickAction(page, "back-dashboard");
+      if (topicIndex < topicCount - 1) {
+        await page.locator(".subject-tile").nth(subjectIndex).click();
+      }
+    }
+  }
+  assert.ok(inspected > 0, `Aucun atelier n'a été parcouru pour ${profile}.`);
+  console.log(`Parcours ${profile} : ${inspected} ateliers ouverts et vérifiés.`);
+}
+
 async function checkParentGate(page) {
   await clickAction(page, "open-parent");
   const prompt = await page.locator("section.card").innerText();
@@ -127,6 +149,10 @@ try {
     await page.locator(".feedback-box.warn").waitFor({ state: "visible" });
   }
 
+  // Parcours de tous les ateliers CP et CM1, sans se limiter aux premiers écrans.
+  await inspectEveryWorkshop(page, "CP");
+  await inspectEveryWorkshop(page, "CM1");
+
   // Contrôle parental, paramètres vocaux et réinitialisation confirmée.
   await openProfile(page, "CM1");
   await checkParentGate(page);
@@ -157,7 +183,7 @@ try {
   }
 
   assert.deepEqual(pageErrors, [], "Aucune erreur JavaScript ne doit apparaître pendant les parcours.");
-  console.log("Tests fonctionnels réussis : profils CP/CM1, navigation, exercice, correction, progression, épingles, sauvegarde, espace parents, réglages, réinitialisation et affichage compact.");
+  console.log("Tests fonctionnels réussis : profils CP/CM1, parcours de tous les ateliers, correction, progression, épingles, sauvegarde, espace parents, réglages, réinitialisation et affichage compact.");
 } finally {
   if (browser) await browser.close();
   await new Promise((resolve) => server.close(resolve));

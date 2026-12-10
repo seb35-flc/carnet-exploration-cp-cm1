@@ -471,6 +471,57 @@
       background: var(--bg-card);
       margin-bottom: 12px;
     }
+
+    /* Phase 8 — confort tactile, clavier et petits écrans */
+    button, [role="button"], input, select {
+      -webkit-tap-highlight-color: transparent;
+    }
+    button:focus-visible, [role="button"]:focus-visible,
+    input:focus-visible, select:focus-visible {
+      outline: 3px solid var(--accent-maths);
+      outline-offset: 3px;
+      box-shadow: 0 0 0 2px var(--bg-card);
+    }
+    .btn { min-height: 48px; }
+    .option-btn { min-height: 56px; }
+    .brand {
+      border: 0; padding: 0; background: transparent; color: inherit;
+      font: inherit; text-align: left; min-height: 48px; flex-shrink: 0;
+    }
+    .brand:focus-visible { border-radius: var(--radius-sm); }
+    @media (max-width: 560px) {
+      .app-shell { padding: 12px 10px 32px; }
+      .topbar { align-items: stretch; flex-direction: column; gap: 10px; margin-bottom: 14px; padding: 12px; }
+      .topbar-actions { width: 100%; gap: 6px; }
+      .topbar-actions .btn { flex: 1 1 auto; padding: 10px 8px; }
+      .card { padding: 16px; border-radius: 16px; }
+      .profile-grid, .subjects-grid, .subtopic-list, .options-grid { grid-template-columns: minmax(0, 1fr); }
+      .option-btn { min-height: 60px; padding: 14px; }
+      .num-display-box { font-size: 19px; padding: 12px; }
+      .row-between { gap: 8px; }
+      .question-text { line-height: 1.4; }
+    }
+    @media (max-width: 380px) {
+      .app-shell { padding-left: 8px; padding-right: 8px; }
+      .card { padding: 13px; }
+      .brand-title { font-size: 15px; }
+      .topbar-actions .btn { font-size: 12px; }
+      .cp-mode .option-btn { font-size: 16px; padding: 14px 12px; }
+      .num-display-box { align-items: stretch; flex-direction: column; }
+      .num-display-box .btn { width: 100%; }
+    }
+    @media (orientation: landscape) and (max-height: 520px) {
+      .app-shell { max-width: 980px; padding-top: 8px; padding-bottom: 20px; }
+      .topbar { margin-bottom: 10px; padding: 8px 12px; }
+      .card { padding: 14px 18px; }
+      .options-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        scroll-behavior: auto !important; animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important; transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
@@ -2586,13 +2637,13 @@
         const pinsCount = ((state.pins && state.pins[state.activeProfile]) || []).length;
         return [
           '<header class="topbar">',
-          '  <div class="brand" data-action="go-home">',
+          '  <button type="button" class="brand" data-action="go-home" aria-label="Retour à l’accueil">',
           '    <div class="brand-mark">CE</div>',
           '    <div>',
           '      <div class="brand-title">Carnet d\'Exploration</div>',
           '      <div class="brand-sub">CP & CM1</div>',
           '    </div>',
-          '  </div>',
+          '  </button>',
           '  <div class="topbar-actions">',
           state.activeProfile ? '<button class="btn" data-action="open-pins">📌 (' + escapeHtml(pinsCount) + ')</button>' : "",
           showDarkToggle ? '<button class="btn" data-action="toggle-dark">' + (state.darkCm1 ? "Mode clair" : "Mode sombre") + "</button>" : "",
@@ -2639,7 +2690,7 @@
             '    <span class="badge badge-leitner">' + escapeHtml(pct) + '%</span>',
             '  </div>',
             '  <strong style="font-size:17px;margin-top:4px;">' + escapeHtml(subj.name) + '</strong>',
-            '  <div class="progress-wrap"><div class="progress-bar" style="width:' + pct + '%"></div></div>',
+            '  <div class="progress-wrap" role="progressbar" aria-label="Progression de la matière" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-bar" style="width:' + pct + '%"></div></div>',
             '</button>'
           ].join("\n");
         }).join("\n");
@@ -2947,7 +2998,7 @@
         else if (state.view === "summary") mainHtml = renderSummary();
         else mainHtml = renderHome();
 
-        root.innerHTML = renderTopbar() + "\n" + mainHtml;
+        root.innerHTML = renderTopbar() + "\n" + '<main id="main-content">' + mainHtml + '</main>';
       }
 
       document.addEventListener("click", function (ev) {

@@ -16,8 +16,8 @@ function captureSequence(name, startMarker, endMarker) {
   const end = html.indexOf(endMarker, start);
   if (start < 0 || end <= start) throw new Error("Séquence de banque introuvable : " + name);
   const sandbox = Object.create(null);
-  vm.runInNewContext(html.slice(start, end), sandbox, { timeout: 1000 });
-  return sandbox[name];
+  vm.runInNewContext(html.slice(start, end) + "\\nglobalThis.__capturedBank = " + name + ";", sandbox, { timeout: 1000 });
+  return sandbox.__capturedBank;
 }
 const reflections = captureSequence("REFLECTION_BANK", "const REFLECTION_BANK = [", "const CREATIVE_BANK = [");
 const creative = captureSequence("CREATIVE_BANK", "const CREATIVE_BANK = [", "// Générateur procédural massivement étoffé");

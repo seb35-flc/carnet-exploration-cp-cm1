@@ -374,6 +374,15 @@ try {
   const allProgressRows = await page.locator("table").last().locator("tbody").innerText();
   assert.ok(allProgressRows.includes("CP") && allProgressRows.includes("CM1"),
     "La vue globale doit réunir les deux profils.");
+  await page.getByText("Missions & découvertes").waitFor({ state: "visible" });
+  assert.ok(await page.locator('[data-action="parent-propose-mission"]').count() > 0,
+    "Les parents doivent pouvoir proposer une mission non terminée.");
+  await page.locator('[data-action="parent-propose-mission"]').first().click();
+  await page.getByText("Une mission t’attend !").waitFor({ state: "visible" });
+  await clickAction(page, "open-missions");
+  assert.ok((await page.locator(".subtopic-card").allTextContents()).some((text) => text.includes("Proposée par un adulte")),
+    "La mission proposée doit être repérable dans les aventures de l’enfant.");
+  await clickAction(page, "back-dashboard");
 
   // Phase 18 : la séance du jour doit démarrer sur huit questions et afficher une consigne.
   await openProfile(page, "CM1");
@@ -419,6 +428,171 @@ try {
   }));
   assert.equal(storedAfterReset.current, null, "La réinitialisation doit supprimer la sauvegarde actuelle.");
   assert.equal(storedAfterReset.previous, null, "La réinitialisation doit supprimer l'ancienne sauvegarde.");
+
+  // Phase 28.1 : parcours réel de missions CP et CM1, avec choix, calcul, classement et sauvegarde.
+  async function completeMission(id, numericAnswers, orderAnswer) {
+    await page.locator('[data-action="start-mission"][data-mission="' + id + '"]').click();
+    for (let stepIndex = 0; stepIndex < 3; stepIndex++) {
+      if (await page.locator(".option-btn").count()) {
+        const count = await page.locator(".option-btn").count();
+        let solved = false;
+        for (let optionIndex = 0; optionIndex < count && !solved; optionIndex++) {
+          await page.locator(".option-btn").nth(optionIndex).click();
+          await clickAction(page, "mission-check-choice");
+          await page.locator(".feedback-box[role=\"status\"]").waitFor({ state: "visible" });
+          solved = await page.locator(".feedback-box[role=\"status\"]").evaluate((node) => node.classList.contains("ok"));
+        }
+        assert.equal(solved, true, "Une étape à choix doit pouvoir être résolue.");
+      } else if (await page.locator("#mission-number").count()) {
+        await page.locator("#mission-number").fill(String(numericAnswers[stepIndex]));
+        await clickAction(page, "mission-check-number");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else {
+        const expected = orderAnswer;
+        for (let position = 0; position < expected.length; position++) {
+          let currentTexts = await page.locator(".subtopic-list .pin-card.row-between .small").allTextContents();
+          let currentIndex = currentTexts.indexOf(expected[position]);
+          while (currentIndex > position) {
+            await page.locator(".subtopic-list .pin-card.row-between").nth(currentIndex)
+              .locator('[data-action="mission-move"][data-direction="-1"]').click();
+            currentIndex--;
+          }
+        }
+        await clickAction(page, "mission-check-order");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      }
+      await clickAction(page, "mission-next");
+      if (stepIndex < 2) await page.locator("section.card h2").filter({ hasNotText: "Mission accomplie" }).waitFor({ state: "visible" });
+    }
+    await page.getByText("Mission accomplie !").waitFor({ state: "visible" });
+  }
+
+  await openProfile(page, "CP");
+  await clickAction(page, "open-missions");
+  await page.getByText("Mes aventures").waitFor({ state: "visible" });
+  assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
+    "Le profil CP doit présenter cinq missions.");
+  await completeMission("cp-pont", { 0: 8, 2: 6 });
+  const cpMissionState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));
+  assert.equal(cpMissionState.missionProgress.CP["cp-pont"].completed, true,
+    "Une mission CP terminée doit être enregistrée localement.");
+  await clickAction(page, "mission-hub");
+  await clickAction(page, "back-dashboard");
+  await openProfile(page, "CM1");
+  await clickAction(page, "open-missions");
+  assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
+    "Le profil CM1 doit présenter cinq missions.");
+  await completeMission("cm1-pont", { 0: 6 }, ["Étudier le terrain et les besoins", "Construire les fondations", "Tester la structure"]);
+  const cm1MissionState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));
+  assert.equal(cm1MissionState.missionProgress.CM1["cm1-pont"].completed, true,
+    "Une mission CM1 terminée doit être enregistrée localement.");
+  assert.equal(cm1MissionState.missionProgress.CP["cp-pont"].completed, true,
+    "La progression CP doit rester indépendante et être préservée.");
+  await clickAction(page, "mission-hub");
+  await openProfile(page, "CM1");
+
+  // Phase 28.2 : les formats d'enquête, d'expérience, de scénario et de construction sont jouables.
+  async function solveMissionChoice() {
+    const choices = page.locator('[data-action="mission-choice"]');
+    const count = await choices.count();
+    let solved = false;
+    for (let index = 0; index < count && !solved; index++) {
+      await page.locator('[data-action="mission-choice"]').nth(index).click();
+      await clickAction(page, "mission-check-choice");
+      await page.locator(".feedback-box[role=\"status\"]").waitFor({ state: "visible" });
+      solved = await page.locator(".feedback-box[role=\"status\"]").evaluate((node) => node.classList.contains("ok"));
+    }
+    assert.equal(solved, true, "La conclusion d'une mission doit pouvoir être validée.");
+  }
+  async function completeAdvancedMission(id, numericAnswers, orderAnswer, buildItems) {
+    await page.locator('[data-action="start-mission"][data-mission="' + id + '"]').click();
+    for (let stepIndex = 0; stepIndex < 3; stepIndex++) {
+      if (await page.locator('[data-action="mission-reveal-clue"]').count()) {
+        while (await page.locator('[data-action="mission-reveal-clue"]:not(:disabled)').count()) {
+          await clickAction(page, "mission-reveal-clue");
+        }
+        await solveMissionChoice();
+      } else if (await page.locator('[data-action="mission-run-experiment"]').count()) {
+        await page.locator('[data-action="mission-hypothesis"]').first().click();
+        await clickAction(page, "mission-run-experiment");
+        await solveMissionChoice();
+      } else if (await page.locator('[data-action="mission-scenario"]').count()) {
+        await page.locator('[data-action="mission-scenario"]').first().click();
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator('[data-action="mission-build-toggle"]').count()) {
+        for (const item of buildItems) {
+          await page.locator('[data-action="mission-build-toggle"]').filter({ hasText: item }).click();
+        }
+        await clickAction(page, "mission-check-build");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator("#mission-number").count()) {
+        await page.locator("#mission-number").fill(String(numericAnswers[stepIndex]));
+        await clickAction(page, "mission-check-number");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator('[data-action="mission-check-order"]').count()) {
+        for (let position = 0; position < orderAnswer.length; position++) {
+          const texts = await page.locator(".subtopic-list .pin-card.row-between .small").allTextContents();
+          let currentIndex = texts.indexOf(orderAnswer[position]);
+          while (currentIndex > position) {
+            await page.locator(".subtopic-list .pin-card.row-between").nth(currentIndex)
+              .locator('[data-action="mission-move"][data-direction="-1"]').click();
+            currentIndex--;
+          }
+        }
+        await clickAction(page, "mission-check-order");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator('[data-action="mission-check-choice"]').count()) {
+        const choices = page.locator('[data-action="mission-choice"]');
+        const count = await choices.count();
+        let solved = false;
+        for (let index = 0; index < count && !solved; index++) {
+          await page.locator('[data-action="mission-choice"]').nth(index).click();
+          await clickAction(page, "mission-check-choice");
+          await page.locator(".feedback-box[role=\"status\"]").waitFor({ state: "visible" });
+          solved = await page.locator(".feedback-box[role=\"status\"]").evaluate((node) => node.classList.contains("ok"));
+        }
+        assert.equal(solved, true, "Une étape à choix doit être résoluble.");
+      }
+      await clickAction(page, "mission-next");
+    }
+    await page.getByText("Mission accomplie !").waitFor({ state: "visible" });
+  }
+
+  await clickAction(page, "open-exploration");
+  await page.getByText("Carte d’exploration").waitFor({ state: "visible" });
+  await page.getByText("Mon carnet des découvertes").waitFor({ state: "visible" });
+  await clickAction(page, "back-dashboard");
+  await clickAction(page, "open-missions");
+  await completeAdvancedMission("cm1-robot", { 1: 20 }, null, ["Des roues adaptées au terrain", "Un capteur de distance"]);
+  await clickAction(page, "mission-hub");
+  await completeAdvancedMission("cm1-info", {}, ["Lire le message sans se fier au seul titre", "Identifier l’auteur et la date", "Chercher une confirmation indépendante"]);
+  await clickAction(page, "mission-hub");
+  await completeAdvancedMission("cm1-voyage", { 1: 20 }, null, []);
+  await clickAction(page, "mission-hub");
+  await openProfile(page, "CP");
+  await clickAction(page, "open-missions");
+  await completeAdvancedMission("cp-foret", {}, ["La graine germe", "La jeune pousse apparaît", "La plante grandit"]);
+  const discoveryState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));
+  assert.ok(discoveryState.discoveryLog.some((entry) => entry.id === "cp-foret" && entry.profile === "CP"),
+    "Une mission terminée doit alimenter le carnet des découvertes.");
+  assert.ok(discoveryState.missionProgress.CM1["cm1-robot"].completed &&
+    discoveryState.missionProgress.CM1["cm1-info"].completed &&
+    discoveryState.missionProgress.CM1["cm1-voyage"].completed,
+    "Les interactions de construction, enquête et scénario doivent être historisées.");
+
+  // Une mission interrompue doit reprendre à la bonne étape après rechargement.
+  await clickAction(page, "mission-hub");
+  await page.locator('[data-action="start-mission"][data-mission="cp-expedition"]').click();
+  await solveMissionChoice();
+  await clickAction(page, "mission-next");
+  await page.reload();
+  await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  await clickAction(page, "open-missions");
+  await page.locator('[data-action="start-mission"][data-mission="cp-expedition"]').click();
+  await page.getByText("Étape 2 sur 3").waitFor({ state: "visible" });
+  await clickAction(page, "mission-hub");
+  await clickAction(page, "back-dashboard");
+  await openProfile(page, "CM1");
 
   // Phase 23 : les trois formats interactifs sont intégrés à l'interface.
   const phase23Contracts = await page.evaluate(() => ({

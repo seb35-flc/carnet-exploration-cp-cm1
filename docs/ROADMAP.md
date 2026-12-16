@@ -124,6 +124,37 @@ Familles de défis à développer : inventer, imaginer, raconter, résoudre, tra
 - Tests de rendu sur largeurs compactes et dépliées ; essai réel sur Z Flip6 à effectuer séparément.
 - Audit de compatibilité des anciennes données et des statistiques parents.
 
+## Phase 28 — Missions, aventures et progression
+
+**État : tranches 28.1 à 28.4 implémentées dans la branche `phase-28/missions-aventures-progression`, en attente de CI finale et de revue.** Cette phase transforme une partie de l'expérience en missions courtes à scénario, sans remplacer les séances classiques ni le système Leitner.
+
+### 28.1 — Moteur de missions et première collection
+
+- Catalogue initial de dix missions : cinq CP et cinq CM1.
+- Chaque mission possède un scénario concret, un objectif, une durée indicative, plusieurs domaines et trois étapes.
+- Trois interactions réutilisables : choix argumenté, réponse numérique et remise en ordre.
+- Chaque étape fournit un indice facultatif et une explication après réussite ; une erreur permet de réessayer sans pénalité.
+- Les missions sont jouables sans intervention obligatoire d'un adulte.
+- La progression et la mission en cours sont sauvegardées localement pour permettre la reprise après fermeture.
+- Les profils CP et CM1 gardent des progressions séparées.
+- Les missions sont suivies dans l'espace parents, mais ne modifient ni les scores scolaires ni les boîtes Leitner.
+
+### Étapes suivantes de la Phase 28
+
+1. **28.2 — Diversifier les formats** : enquêtes à indices, tris/classements, expériences avec hypothèse et résultat, décisions à conséquences et mini-défis de construction.
+2. **28.3 — Carte d'exploration** : territoires, carnet des découvertes et repères de progression compréhensibles par l'enfant.
+3. **28.4 — Espace parents** : suivi des missions, compétences sollicitées, difficultés et sélection d'une mission à proposer.
+4. **28.5 — Validation pédagogique et technique** : essais CP/CM1, reprise après fermeture, absence d'interférence avec Leitner, ergonomie sur écran pliable et APK.
+
+### Critères d'acceptation de la Phase 28
+
+- Les dix missions sont réellement différenciées selon le niveau et couvrent plusieurs domaines.
+- Chaque mission propose au moins deux types d'interactions, un indice et une explication.
+- Les erreurs n'entraînent ni perte de progression scolaire ni pénalité.
+- La sauvegarde permet de reprendre une mission interrompue.
+- Les profils restent indépendants et les activités n'altèrent pas les statistiques de réussite aux exercices.
+- Tests de validation, tests fonctionnels navigateur et compilation Android réussis ; essai physique sur Galaxy Z Flip6 à effectuer séparément.
+
 ## Chantiers de fond à conserver dans le backlog
 
 1. **Densité des banques** : reprendre progressivement les 30 sous-thèmes signalés « à renforcer » par l’audit de la Phase 22. Prioriser la variété des compétences et des formulations, pas seulement le nombre de questions.

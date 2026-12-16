@@ -20,11 +20,11 @@ Le nombre de variantes procédurales est un échantillonnage reproductible, pas 
 Le score de densité combine les entrées statiques et les variantes procédurales observées :
 
 - **CRITIQUE** : moins de 8 contenus observés ;
-- **FAIBLE** : de 8 à 14 ;
-- **À RENFORCER** : de 15 à 29 ;
-- **CORRECT** : 30 ou plus.
+- **FAIBLE** : de 8 à 9 ;
+- **À RENFORCER** : de 10 à 19 ;
+- **CORRECT** : 20 ou plus.
 
-Ces seuils sont des indicateurs de volume, pas une évaluation de la qualité pédagogique. Les activités ouvertes et les questions à choix ne sont pas strictement interchangeables ; les compteurs restent donc séparés.
+Ces seuils sont des indicateurs de volume, pas une évaluation de la qualité pédagogique. Un thème classé « à renforcer » peut déjà offrir un stock utilisable, mais mérite davantage de diversité. Les activités ouvertes et les questions à choix ne sont pas strictement interchangeables ; les compteurs restent donc séparés.
 
 ## Règles d'enrichissement
 

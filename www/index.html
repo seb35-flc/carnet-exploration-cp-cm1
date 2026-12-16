@@ -4380,6 +4380,7 @@
           sessionHistory: [],
           missionProgress: { CP: {}, CM1: {} },
           missionSession: null,
+          discoveryLog: [],
           parentProfileFilter: "ALL",
           session: null,
           parentUnlocked: false,
@@ -4405,7 +4406,8 @@
             masteryBySubtopic: parsed.masteryBySubtopic || {},
             sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory.slice(0, 50) : [],
             missionProgress: Object.assign({ CP: {}, CM1: {} }, parsed.missionProgress || {}),
-            missionSession: parsed.missionSession && typeof parsed.missionSession === "object" ? parsed.missionSession : null
+            missionSession: parsed.missionSession && typeof parsed.missionSession === "object" ? parsed.missionSession : null,
+            discoveryLog: Array.isArray(parsed.discoveryLog) ? parsed.discoveryLog.slice(-100) : []
           });
         } catch (e) {
           return defaultState();
@@ -4432,6 +4434,7 @@
             sessionHistory: (state.sessionHistory || []).slice(0, 50),
             missionProgress: state.missionProgress || { CP: {}, CM1: {} },
             missionSession: state.missionSession || null,
+            discoveryLog: (state.discoveryLog || []).slice(-100),
             pins: state.pins || { CP: [], CM1: [] }
           }));
           storageUnavailable = false;
@@ -5229,6 +5232,34 @@
         if (profile === "CP") speakFrench(mission.title + ". " + step.prompt, false);
       }
 
+
+      const EXPLORATION_TERRITORIES = [
+        { name:"Nature & sciences", pict:"🌿", description:"Observer le vivant, comprendre les plantes et les animaux." },
+        { name:"Construire & inventer", pict:"🛠️", description:"Imaginer des solutions, mesurer et comprendre les objets techniques." },
+        { name:"Explorer le monde", pict:"🧭", description:"Lire des cartes, se repérer et préparer des expéditions." },
+        { name:"Voyager dans le temps", pict:"⌛", description:"Enquêter sur le passé et remettre les événements en perspective." },
+        { name:"Comprendre le numérique", pict:"🔎", description:"Vérifier les informations et développer son esprit critique." }
+      ];
+      function renderExplorationMap() {
+        const profile = state.activeProfile || "CP";
+        const sections = EXPLORATION_TERRITORIES.map(function (territory) {
+          const missions = MISSION_CATALOG.filter(function (mission) { return mission.profile === profile && mission.territory === territory.name; });
+          if (!missions.length) return "";
+          const completed = missions.filter(function (mission) { return missionProgressFor(profile, mission.id).completed; }).length;
+          const cards = missions.map(function (mission) {
+            const progress = missionProgressFor(profile, mission.id);
+            return '<button class="subtopic-card" data-action="start-mission" data-mission="' + escapeHtml(mission.id) + '" style="text-align:left;"><div class="row-between"><strong>' + escapeHtml(mission.title) + '</strong><span class="badge badge-leitner">' + (progress.completed ? "Découverte" : "À explorer") + '</span></div><span class="small">' + escapeHtml(mission.domains.join(" · ")) + '</span></button>';
+          }).join("");
+          return '<section class="pin-card mt-3"><div class="row-between"><div><span style="font-size:25px;">' + territory.pict + '</span><h3 style="margin:4px 0;">' + escapeHtml(territory.name) + '</h3></div><span class="badge badge-leitner">' + completed + '/' + missions.length + '</span></div><p class="small muted">' + escapeHtml(territory.description) + '</p><div class="subtopic-list">' + cards + '</div></section>';
+        }).join("");
+        const discoveries = (state.discoveryLog || []).filter(function (entry) { return entry.profile === profile; }).slice().reverse();
+        const discoveryHtml = discoveries.length ? discoveries.map(function (entry) {
+          const date = entry.completedAt ? new Date(entry.completedAt).toLocaleDateString("fr-FR", { day:"2-digit", month:"short" }) : "";
+          return '<div class="pin-card"><div class="row-between"><strong>' + escapeHtml(entry.title) + '</strong><span class="small muted">' + escapeHtml(date) + '</span></div><span class="small">' + escapeHtml(entry.territory || entry.domains.join(" · ")) + '</span></div>';
+        }).join("") : '<p class="small muted">Tes découvertes apparaîtront ici après tes premières missions.</p>';
+        return '<section class="card"><div class="row-between"><div><span class="badge ' + (profile === "CP" ? "badge-cp" : "badge-cm1") + '">' + profile + '</span><h2 style="margin:8px 0 4px;">Carte d’exploration</h2><p class="small muted">Choisis un territoire et pars découvrir quelque chose.</p></div><button class="btn" data-action="back-dashboard">Retour</button></div>' + sections + '<h3 class="mt-4">📖 Mon carnet des découvertes</h3><div class="subtopic-list">' + discoveryHtml + '</div><button class="btn mt-3" data-action="open-missions">Voir toutes les missions</button></section>';
+      }
+
       function renderMissionHub() {
         const profile = state.activeProfile || "CP";
         const missions = MISSION_CATALOG.filter(function (mission) { return mission.profile === profile; });
@@ -5341,6 +5372,7 @@
           '  </div>',
           '  <div class="row-between mt-3" style="flex-wrap:wrap;">',
           '    <button class="btn btn-primary" data-action="open-missions">🧭 Mes aventures · Missions</button>',
+            '    <button class="btn" data-action="open-exploration">🗺️ Carte d’exploration</button>',
           '    <button class="btn" data-action="quick-session">Séance libre · 6 questions</button>',
           '  </div>',
           state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
@@ -5839,6 +5871,7 @@
         else if (state.view === "pins") mainHtml = renderPins();
         else if (state.view === "dashboard") mainHtml = renderDashboard();
         else if (state.view === "missions") mainHtml = renderMissionHub();
+        else if (state.view === "exploration") mainHtml = renderExplorationMap();
         else if (state.view === "mission") mainHtml = renderMission();
         else if (state.view === "subject") mainHtml = renderSubjectExplorer();
         else if (state.view === "exercise") mainHtml = renderExercise();
@@ -5944,6 +5977,8 @@
         } else if (action === "open-missions") {
           state.view = "missions";
           render();
+        } else if (action === "open-exploration") {
+          state.view = "exploration"; render();
         } else if (action === "start-mission") {
           startMission(state.activeProfile || "CP", target.getAttribute("data-mission"));
         } else if (action === "mission-hub") {
@@ -5953,6 +5988,7 @@
         } else if (action === "mission-hint") {
           if (state.missionSession && !state.missionSession.stepDone) {
             state.missionSession.hintVisible = !state.missionSession.hintVisible;
+            if (state.missionSession.hintVisible) state.missionSession.hintsUsed = Number(state.missionSession.hintsUsed || 0) + 1;
             saveState();
             render();
           }
@@ -6040,7 +6076,10 @@
             if (ms.stepIndex >= mm.steps.length - 1) {
               if (!state.missionProgress) state.missionProgress = { CP: {}, CM1: {} };
               if (!state.missionProgress[ms.profile]) state.missionProgress[ms.profile] = {};
-              state.missionProgress[ms.profile][ms.id] = { completed: true, completedAt: new Date().toISOString() };
+              const completedAt = new Date().toISOString();
+              state.missionProgress[ms.profile][ms.id] = { completed: true, completedAt: completedAt, attempts: Number(ms.wrongAttempts || 0) + mm.steps.length, hintsUsed: Number(ms.hintsUsed || 0) };
+              if (!Array.isArray(state.discoveryLog)) state.discoveryLog = [];
+              if (!state.discoveryLog.some(function (entry) { return entry.profile === ms.profile && entry.id === ms.id; })) state.discoveryLog.push({ profile: ms.profile, id: ms.id, title: mm.title, territory: mm.territory || "", domains: mm.domains.slice(), completedAt: completedAt });
               ms.finished = true;
             } else {
               ms.stepIndex += 1; ms.selected = null; ms.numberValue = ""; ms.feedback = ""; ms.stepDone = false; ms.hintVisible = false; ms.order = null;

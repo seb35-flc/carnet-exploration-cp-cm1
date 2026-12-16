@@ -986,3 +986,15 @@ assert.ok(html.includes("boîtes de révision") && html.includes("missionComplet
   html.includes("suggestedMissions") && html.includes("Une mission t’attend !"),
   "Les parents doivent suivre les missions, proposer une aventure et laisser Leitner indépendant.");
 console.log("Phase 28.1 : 10 missions, deux profils, interactions variées, indices, explications et sauvegarde vérifiés.");
+
+
+// Phase 29 — navigation enfant simplifiée en trois activités principales.
+assert.ok(html.includes('class="activity-hub"') && html.includes('data-action="go-learning"') &&
+  html.includes('data-action="open-missions"') && html.includes('data-action="quick-smart-session"'),
+  "Le tableau de bord doit présenter trois entrées principales : Apprendre, Explorer et Réviser.");
+assert.ok(html.includes("function renderLearningHub()") && html.includes('state.view === "learning"') &&
+  html.includes('data-action="go-learning"'),
+  "L'entrée Apprendre doit ouvrir un écran dédié aux matières.");
+assert.ok(html.includes("Une mission t’attend") && html.includes("activity-progress"),
+  "La mission proposée et la progression des aventures doivent rester visibles dans l'accueil.");
+console.log("Phase 29 : architecture enfant Apprendre / Explorer / Réviser vérifiée.");

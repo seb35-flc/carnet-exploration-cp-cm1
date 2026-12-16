@@ -5722,7 +5722,7 @@
         const missionDetailsHtml = MISSION_CATALOG.filter(function (mission) { return missionProfiles.includes(mission.profile); }).map(function (mission) {
           const progress = missionProgressFor(mission.profile, mission.id);
           return '<div class="pin-card"><div class="row-between"><strong>' + escapeHtml(mission.title) + '</strong><span class="badge badge-leitner">' + (progress.completed ? "Terminée" : "À proposer") + '</span></div><p class="small muted">' + escapeHtml(mission.profile + " · " + mission.domains.join(" · ")) + '</p>' +
-            (progress.completed ? '<p class="small">Indices utilisés : ' + Number(progress.hintsUsed || 0) + ' · Réponses à corriger : ' + Number(progress.attempts || 0) + '</p>' : '') +
+            (progress.completed ? '<p class="small">Indices utilisés : ' + Number(progress.hintsUsed || 0) + ' · Essais incorrects : ' + Number(progress.wrongAttempts || 0) + '</p>' : '') +
             (!progress.completed ? '<button class="btn btn-primary mt-2" data-action="parent-propose-mission" data-profile="' + mission.profile + '" data-mission="' + mission.id + '">Proposer cette mission</button>' : '') + '</div>';
         }).join("");
         const totalSessions = history.length;
@@ -6095,7 +6095,8 @@
               if (!state.missionProgress) state.missionProgress = { CP: {}, CM1: {} };
               if (!state.missionProgress[ms.profile]) state.missionProgress[ms.profile] = {};
               const completedAt = new Date().toISOString();
-              state.missionProgress[ms.profile][ms.id] = { completed: true, completedAt: completedAt, attempts: Number(ms.wrongAttempts || 0) + mm.steps.length, hintsUsed: Number(ms.hintsUsed || 0) };
+              state.missionProgress[ms.profile][ms.id] = { completed: true, completedAt: completedAt, wrongAttempts: Number(ms.wrongAttempts || 0), hintsUsed: Number(ms.hintsUsed || 0) };
+              if (state.suggestedMissions && state.suggestedMissions[ms.profile] === ms.id) state.suggestedMissions[ms.profile] = null;
               if (!Array.isArray(state.discoveryLog)) state.discoveryLog = [];
               if (!state.discoveryLog.some(function (entry) { return entry.profile === ms.profile && entry.id === ms.id; })) state.discoveryLog.push({ profile: ms.profile, id: ms.id, title: mm.title, territory: mm.territory || "", domains: mm.domains.slice(), completedAt: completedAt });
               ms.finished = true;

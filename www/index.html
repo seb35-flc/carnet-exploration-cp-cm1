@@ -4647,7 +4647,7 @@
 
       function buildSingleExercise(profile, subjectId, subtopicId, bonusActive, sessionSignatures, sessionUsedFacts) {
         const profObj = CURRICULUM[profile];
-        const subjObj = profObj.subjects.find(function (s) { return s.id === subjectId; }) || profObj.subjects[0];
+        const subjObj = profObj.subjects.find(function (s) { return s.id === subjectId && !HIDDEN_SUBJECT_IDS.has(s.id); }) || profObj.subjects.find(function (s) { return !HIDDEN_SUBJECT_IDS.has(s.id); }) || profObj.subjects[0];
         let subObj = subtopicId ? subjObj.subtopics.find(function (st) { return st.id === subtopicId; }) : null;
 
         if (!subObj) {
@@ -4804,6 +4804,7 @@
         const now = Date.now();
         const candidates = [];
         profObj.subjects.forEach(function (subject) {
+          if (HIDDEN_SUBJECT_IDS.has(subject.id)) return;
           subject.subtopics.forEach(function (subtopic) {
             if (subtopic.bonus && !bonusActive) return;
             const mastery = getSubtopicMastery(subtopic.id);
@@ -5104,11 +5105,14 @@
         ].join("\n");
       }
 
+      // Les ateliers restent dans le code et les banques, mais sont temporairement masqués aux enfants.
+      const HIDDEN_SUBJECT_IDS = new Set(["philosophie", "creativite"]);
+
       function renderDashboard() {
         const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
         const isCp = state.activeProfile === "CP";
 
-        const subjectsHtml = prof.subjects.map(function (subj) {
+        const subjectsHtml = prof.subjects.filter(function (subj) { return !HIDDEN_SUBJECT_IDS.has(subj.id); }).map(function (subj) {
           let totalBox = 0;
           subj.subtopics.forEach(function (st) { totalBox += getSubtopicMastery(st.id).box; });
           const maxBox = subj.subtopics.length * 5;
@@ -5163,7 +5167,7 @@
 
       function renderSubjectExplorer() {
         const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
-        const subj = prof.subjects.find(function (s) { return s.id === state.activeSubject; }) || prof.subjects[0];
+        const subj = prof.subjects.find(function (s) { return s.id === state.activeSubject && !HIDDEN_SUBJECT_IDS.has(s.id); }) || prof.subjects.find(function (s) { return !HIDDEN_SUBJECT_IDS.has(s.id); }) || prof.subjects[0];
         const isCp = state.activeProfile === "CP";
 
         const cardsHtml = subj.subtopics.map(function (st, idx) {

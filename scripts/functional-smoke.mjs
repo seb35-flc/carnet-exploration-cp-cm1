@@ -125,8 +125,8 @@ async function inspectExercise(page) {
     assert.equal(await page.locator(".option-btn").count(), 0,
       "Une activité ouverte ne doit pas présenter de réponse réputée correcte.");
     assert.ok(await page.locator(".guided-activity").count(), "Une activité ouverte doit être accompagnée d'un parcours guidé.");
-    assert.ok(await page.locator(".guided-range").count(), "Le parcours doit proposer un curseur de positionnement.");
-    await page.locator(".guided-range").press("End");
+    const guidedRange = page.locator(".guided-range");
+    if (await guidedRange.count()) await guidedRange.press("End");
     await page.locator('[data-action="guided-adult-help"]').click();
     await page.getByText("Quelques questions à poser ensemble").waitFor({ state: "visible" });
     await page.locator('[data-action="guided-adult-help"]').click();

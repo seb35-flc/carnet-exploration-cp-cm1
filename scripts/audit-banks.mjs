@@ -1,0 +1,111 @@
+import { readFile } from "node:fs/promises";
+import vm from "node:vm";
+
+const html = await readFile(new URL("../www/index.html", import.meta.url), "utf8");
+
+function capture(name, pattern) {
+  const match = html.match(pattern);
+  if (!match) throw new Error("Banque introuvable : " + name);
+  return vm.runInNewContext(match[1], Object.create(null), { timeout: 1000 });
+}
+
+const curriculum = capture("CURRICULUM", /const CURRICULUM = (\{[\s\S]*?\n\s*\});/);
+const editorial = capture("EDITORIAL_BANK", /const EDITORIAL_BANK = (\[[\s\S]*?\n\s*\]);/);
+const reflections = capture("REFLECTION_BANK", /const REFLECTION_BANK = (\[[\s\S]*?\n\s*\]);/);
+const creative = capture("CREATIVE_BANK", /const CREATIVE_BANK = (\[[\s\S]*?\n\s*\]);/);
+
+const dataStart = html.indexOf("const CONJUGATION_DATA =");
+const generatorStart = html.indexOf("function generateProceduralExercise(");
+const generatorEnd = html.indexOf("\n      function defaultState", generatorStart);
+if (dataStart < 0 || generatorStart <= dataStart || generatorEnd <= generatorStart) {
+  throw new Error("Impossible d'isoler le moteur de génération procédurale.");
+}
+
+let seed = 0x22A0D17;
+const sandbox = { Math: Object.create(Math) };
+sandbox.Math.random = () => {
+  seed = (1664525 * seed + 1013904223) >>> 0;
+  return seed / 0x100000000;
+};
+vm.createContext(sandbox);
+vm.runInContext(html.slice(dataStart, generatorStart), sandbox);
+vm.runInContext(`
+  function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+  function pickRandom(items) { return items[Math.floor(Math.random() * items.length)]; }
+  function shuffleArray(items) {
+    const copy = items.slice();
+    for (let i = copy.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [copy[i], copy[j]] = [copy[j], copy[i]];
+    }
+    return copy;
+  }
+  pickFunFact = function () { return ""; };
+  ${html.slice(generatorStart, generatorEnd)}
+`, sandbox);
+
+const rows = [];
+for (const [profile, profileData] of Object.entries(curriculum)) {
+  for (const subject of profileData.subjects) {
+    for (const topic of subject.subtopics) {
+      const filter = (item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id;
+      const editorialCount = editorial.filter(filter).length;
+      const reflectionCount = reflections.filter(filter).length;
+      const creativeCount = creative.filter(filter).length;
+      let proceduralUnique = 0;
+      if (topic.mode && topic.mode.startsWith("proc_")) {
+        const signatures = new Set();
+        for (let i = 0; i < 500; i++) {
+          const exercise = sandbox.generateProceduralExercise(
+            topic.mode, profile, subject.id, topic.id, Boolean(topic.bonus), []
+          );
+          if (exercise && exercise.prompt && exercise.answer !== undefined) {
+            const options = (exercise.options || []).map((option) =>
+              option && typeof option === "object" ? option.label : option
+            );
+            signatures.add(JSON.stringify([exercise.prompt, exercise.answer, options]));
+          }
+        }
+        proceduralUnique = signatures.size;
+      }
+      const totalStatic = editorialCount + reflectionCount + creativeCount;
+      const totalAvailableSampled = totalStatic + proceduralUnique;
+      const status = totalAvailableSampled < 8 ? "CRITIQUE" :
+        totalAvailableSampled < 15 ? "FAIBLE" :
+        totalAvailableSampled < 30 ? "À RENFORCER" : "CORRECT";
+      rows.push({
+        profile, subject: subject.id, subjectName: subject.name,
+        subtopic: topic.id, subtopicName: topic.name,
+        mode: topic.mode || "",
+        editorial: editorialCount, reflections: reflectionCount, creative: creativeCount,
+        proceduralSampleUnique: proceduralUnique,
+        sampledTotal: totalAvailableSampled, status
+      });
+    }
+  }
+}
+
+const totals = rows.reduce((acc, row) => {
+  acc[row.profile] ??= { topics: 0, editorial: 0, reflections: 0, creative: 0, proceduralSampleUnique: 0, critical: 0, weak: 0 };
+  const p = acc[row.profile];
+  p.topics++;
+  p.editorial += row.editorial;
+  p.reflections += row.reflections;
+  p.creative += row.creative;
+  p.proceduralSampleUnique += row.proceduralSampleUnique;
+  if (row.status === "CRITIQUE") p.critical++;
+  if (row.status === "FAIBLE") p.weak++;
+  return acc;
+}, {});
+
+console.log("AUDIT DES BANQUES CP / CM1");
+console.log("Banques statiques : " + editorial.length + " éditoriales, " +
+  reflections.length + " réflexions, " + creative.length + " défis créatifs.");
+console.log("Échantillonnage procédural : jusqu'à 500 tirages par sous-thème ; les valeurs indiquent des variantes distinctes observées, pas le nombre mathématique exhaustif.");
+console.log(JSON.stringify({ totals, rows }, null, 2));
+
+const critical = rows.filter((row) => row.status === "CRITIQUE");
+if (critical.length) {
+  console.error("Sous-thèmes critiques : " + critical.map((row) => row.profile + "/" + row.subtopic).join(", "));
+  process.exitCode = 1;
+}

@@ -922,3 +922,14 @@ assert.ok(html.includes("const REFLECTION_BANK = [") && html.includes("const CRE
   html.includes("CLUB DES PETITS PHILOSOPHES") && html.includes("LABORATOIRE DES INVENTEURS"),
   "Le code, les banques et les parcours masqués doivent rester disponibles pour une réactivation ultérieure.");
 console.log("Phase 27 : masquage réversible des ateliers Philosophie/Créativité vérifié.");
+
+const phase27Questions = editorialBank.filter((item) => item.id.startsWith("p27a-"));
+assert.equal(phase27Questions.length, 34, "La première vague Phase 27 doit ajouter 34 questions éditoriales distinctes.");
+assert.ok(phase27Questions.every((item) => item.prompt && item.explanation && item.options.length === 4 &&
+  item.options.some((option) => (typeof option === "string" ? option : option.label) === item.answer)),
+  "Chaque nouvelle question doit avoir une consigne, quatre choix, une réponse présente parmi les choix et une explication.");
+assert.ok(phase27Questions.every((item) => ["CP", "CM1"].includes(item.profile) &&
+  ["sciences", "histoire", "geographie"].includes(item.subject)),
+  "La première vague doit rester dans les matières scolaires ciblées.");
+console.log("Phase 27 : 34 nouvelles questions sciences, histoire et géographie vérifiées.");
+

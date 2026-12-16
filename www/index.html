@@ -1882,6 +1882,140 @@
     }
   }
 ]);
+      REFLECTION_BANK.push(...[
+  {
+    "id": "philo-cp-05",
+    "profile": "CP",
+    "subject": "philosophie",
+    "subtopic": "cp_philo_choix",
+    "context": "Deux amis veulent choisir le jeu de la récréation. L'un veut courir, l'autre préfère construire.",
+    "prompt": "Comment choisir quand on n'a pas la même envie ?",
+    "perspectives": [
+      "Peut-on mélanger les deux jeux ?",
+      "Peut-on alterner les jours ?",
+      "Comment chacun peut-il être écouté ?"
+    ],
+    "explanation": "Décider ensemble demande parfois d'écouter, de proposer et d'alterner.",
+    "interaction": {
+      "type": "scenario",
+      "label": "Le jeu de la récré",
+      "instruction": "Choisis une façon de décider ensemble.",
+      "options": [
+        {
+          "label": "Ils alternent chaque jour.",
+          "consequence": "Chacun voit son idée choisie à son tour."
+        },
+        {
+          "label": "Ils inventent un jeu qui mélange course et construction.",
+          "consequence": "Leurs idées peuvent créer un jeu nouveau."
+        },
+        {
+          "label": "Un seul décide sans écouter.",
+          "consequence": "L'autre risque de ne plus avoir envie de jouer ensemble."
+        }
+      ]
+    }
+  },
+  {
+    "id": "philo-cp-06",
+    "profile": "CP",
+    "subject": "philosophie",
+    "subtopic": "cp_philo_choix",
+    "context": "Zoé sait faire du vélo sans petites roues. Son ami apprend encore et tombe parfois.",
+    "prompt": "Est-ce juste de demander la même chose à tout le monde ?",
+    "perspectives": [
+      "Tout le monde apprend-il à la même vitesse ?",
+      "De quelle aide chacun a-t-il besoin ?",
+      "Est-ce que juste veut toujours dire pareil ?"
+    ],
+    "explanation": "Être juste, ce n'est pas forcément demander exactement la même chose à chacun.",
+    "interaction": {
+      "type": "scenario",
+      "label": "La balade à vélo",
+      "instruction": "Comment faire pour que chacun participe ?",
+      "options": [
+        {
+          "label": "Choisir un chemin facile pour tous.",
+          "consequence": "Le groupe reste ensemble et chacun peut progresser."
+        },
+        {
+          "label": "Partir très vite sans attendre.",
+          "consequence": "L'ami qui apprend risque de rester derrière."
+        },
+        {
+          "label": "Faire des pauses et s'entraider.",
+          "consequence": "Chacun avance à son rythme."
+        }
+      ]
+    }
+  },
+  {
+    "id": "philo-cp-07",
+    "profile": "CP",
+    "subject": "philosophie",
+    "subtopic": "cp_philo_choix",
+    "context": "Un enfant gagne souvent aux jeux. Son amie dit qu'il a de la chance, mais il s'entraîne beaucoup.",
+    "prompt": "Réussir, est-ce seulement avoir de la chance ?",
+    "perspectives": [
+      "À quoi sert l'entraînement ?",
+      "La chance peut-elle aider parfois ?",
+      "Comment féliciter quelqu'un sans se comparer ?"
+    ],
+    "explanation": "La réussite peut venir de plusieurs choses : l'entraînement, l'aide, les idées et parfois la chance.",
+    "interaction": {
+      "type": "scenario",
+      "label": "Le prochain défi",
+      "instruction": "Que pourrait faire l'amie ?",
+      "options": [
+        {
+          "label": "Demander comment il s'entraîne.",
+          "consequence": "Elle peut découvrir une méthode et apprendre à son tour."
+        },
+        {
+          "label": "Dire qu'il gagne toujours par chance.",
+          "consequence": "Elle ne découvre pas ce qui l'aide à progresser."
+        },
+        {
+          "label": "Proposer de s'entraîner ensemble.",
+          "consequence": "Ils peuvent apprendre l'un de l'autre."
+        }
+      ]
+    }
+  },
+  {
+    "id": "philo-cp-08",
+    "profile": "CP",
+    "subject": "philosophie",
+    "subtopic": "cp_philo_choix",
+    "context": "Un camarade raconte une histoire qui semble incroyable. Tu ne sais pas si elle est vraie.",
+    "prompt": "Comment savoir si une histoire est vraie ?",
+    "perspectives": [
+      "Peut-on demander où il l'a entendue ?",
+      "Une histoire inventée peut-elle être amusante ?",
+      "Pourquoi faut-il parfois vérifier ?"
+    ],
+    "explanation": "On peut écouter avec curiosité et chercher des indices avant de croire ou de partager une histoire.",
+    "interaction": {
+      "type": "scenario",
+      "label": "L'histoire étonnante",
+      "instruction": "Quelle question pourrait aider à comprendre ?",
+      "options": [
+        {
+          "label": "Demander où il a appris cette histoire.",
+          "consequence": "Tu peux retrouver une source ou un indice."
+        },
+        {
+          "label": "La répéter tout de suite à tout le monde.",
+          "consequence": "Si elle est fausse, elle risque de se répandre."
+        },
+        {
+          "label": "Dire qu'il ment sans écouter.",
+          "consequence": "Tu risques de juger trop vite."
+        }
+      ]
+    }
+  }
+]);
       const CREATIVE_BANK = [
   {
     "id": "crea-01",
@@ -2656,6 +2790,150 @@
           "label": "Un coin lecture confortable",
           "category": "Se reposer et partager"
         }
+      ]
+    }
+  }
+]);
+      CREATIVE_BANK.push(...[
+  {
+    "id": "crea-cp-05",
+    "profile": "CP",
+    "subject": "creativite",
+    "subtopic": "cp_crea_missions",
+    "activityLabel": "Mission jardin",
+    "context": "Un escargot cherche un jardin où il peut jouer, manger et se cacher.",
+    "prompt": "Imagine le jardin parfait pour cet escargot.",
+    "perspectives": [
+      "Où peut-il se cacher ?",
+      "Quelles plantes trouve-t-il ?",
+      "Comment s'amuse-t-il quand il pleut ?"
+    ],
+    "explanation": "Dessine le jardin vu du dessus ou raconte une journée de l'escargot.",
+    "interaction": {
+      "type": "classify",
+      "label": "Le jardin de l'escargot",
+      "instruction": "Classe les idées selon leur rôle.",
+      "categories": [
+        "Pour se protéger",
+        "Pour explorer"
+      ],
+      "items": [
+        {
+          "label": "Une grande feuille",
+          "category": "Pour se protéger"
+        },
+        {
+          "label": "Un tunnel de brindilles",
+          "category": "Pour explorer"
+        },
+        {
+          "label": "Une pierre à l'ombre",
+          "category": "Pour se protéger"
+        },
+        {
+          "label": "Un chemin de mousse",
+          "category": "Pour explorer"
+        }
+      ]
+    }
+  },
+  {
+    "id": "crea-cp-06",
+    "profile": "CP",
+    "subject": "creativite",
+    "subtopic": "cp_crea_missions",
+    "activityLabel": "Mission planète",
+    "context": "Tu découvres une planète où les arbres poussent à l'envers et les rivières brillent la nuit.",
+    "prompt": "Invente les habitants et les jeux de cette planète.",
+    "perspectives": [
+      "Comment se déplacent-ils ?",
+      "Que mangent-ils ?",
+      "Quel jeu n'existe que là-bas ?"
+    ],
+    "explanation": "Donne un nom à ta planète et invente au moins une chose surprenante.",
+    "interaction": {
+      "type": "scenario",
+      "label": "Une invention locale",
+      "instruction": "Choisis une invention qui aiderait les habitants.",
+      "options": [
+        {
+          "label": "Des bottes pour marcher au plafond.",
+          "consequence": "Les habitants explorent les arbres à l'envers."
+        },
+        {
+          "label": "Des lanternes à lucioles.",
+          "consequence": "Les chemins restent visibles la nuit."
+        },
+        {
+          "label": "Des bateaux à feuilles.",
+          "consequence": "Ils naviguent sur les rivières brillantes."
+        }
+      ]
+    }
+  },
+  {
+    "id": "crea-cp-07",
+    "profile": "CP",
+    "subject": "creativite",
+    "subtopic": "cp_crea_missions",
+    "activityLabel": "Mission super-héros",
+    "context": "Un super-héros n'a pas de super-pouvoir. Il veut quand même aider son quartier.",
+    "prompt": "Invente son costume, son gadget et sa première mission.",
+    "perspectives": [
+      "Quel objet ordinaire devient un gadget ?",
+      "Qui a besoin d'aide ?",
+      "Comment aider sans se mettre en danger ?"
+    ],
+    "explanation": "Dessine ton héros et raconte son exploit. Un héros peut être malin ou débrouillard.",
+    "interaction": {
+      "type": "scenario",
+      "label": "Son premier gadget",
+      "instruction": "Quel gadget pourrait l'aider ?",
+      "options": [
+        {
+          "label": "Un sac qui transporte les courses.",
+          "consequence": "Il aide un voisin à porter des objets."
+        },
+        {
+          "label": "Un mégaphone qui traduit les animaux.",
+          "consequence": "Il comprend mieux les besoins des animaux."
+        },
+        {
+          "label": "Une cape-parachute.",
+          "consequence": "Il doit apprendre à l'utiliser prudemment avec un adulte."
+        }
+      ]
+    }
+  },
+  {
+    "id": "crea-cp-08",
+    "profile": "CP",
+    "subject": "creativite",
+    "subtopic": "cp_crea_missions",
+    "activityLabel": "Mini-musée",
+    "context": "Les jouets veulent ouvrir un musée pour raconter leurs aventures.",
+    "prompt": "Imagine trois objets exposés et l'histoire de chacun.",
+    "perspectives": [
+      "Quel objet est le plus ancien ?",
+      "Quel objet a un pouvoir secret ?",
+      "Comment les visiteurs découvrent-ils les histoires ?"
+    ],
+    "explanation": "Dessine les objets, écris leurs étiquettes ou raconte la visite.",
+    "interaction": {
+      "type": "sort",
+      "label": "La visite du musée",
+      "instruction": "Replace les étapes dans l'ordre.",
+      "items": [
+        "Choisir les objets à montrer",
+        "Installer les objets et leurs étiquettes",
+        "Accueillir les visiteurs",
+        "Raconter les histoires"
+      ],
+      "correctOrder": [
+        "Choisir les objets à montrer",
+        "Installer les objets et leurs étiquettes",
+        "Accueillir les visiteurs",
+        "Raconter les histoires"
       ]
     }
   }

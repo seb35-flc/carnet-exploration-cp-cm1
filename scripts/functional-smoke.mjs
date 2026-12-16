@@ -374,6 +374,15 @@ try {
   const allProgressRows = await page.locator("table").last().locator("tbody").innerText();
   assert.ok(allProgressRows.includes("CP") && allProgressRows.includes("CM1"),
     "La vue globale doit réunir les deux profils.");
+  await page.getByText("Missions & découvertes").waitFor({ state: "visible" });
+  assert.ok(await page.locator('[data-action="parent-propose-mission"]').count() > 0,
+    "Les parents doivent pouvoir proposer une mission non terminée.");
+  await page.locator('[data-action="parent-propose-mission"]').first().click();
+  await page.getByText("Une mission t’attend !").waitFor({ state: "visible" });
+  await clickAction(page, "open-missions");
+  assert.ok((await page.locator(".subtopic-card").allTextContents()).some((text) => text.includes("Proposée par un adulte")),
+    "La mission proposée doit être repérable dans les aventures de l’enfant.");
+  await clickAction(page, "back-dashboard");
 
   // Phase 18 : la séance du jour doit démarrer sur huit questions et afficher une consigne.
   await openProfile(page, "CM1");

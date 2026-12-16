@@ -5997,6 +5997,9 @@
           if (state.activeProfile === "CP") {
             speakFrench("Bienvenue dans ton carnet. Choisis une activité.", false);
           }
+        } else if (action === "go-learning") {
+          state.view = "learning";
+          render();
         } else if (action === "back-dashboard") {
           state.view = "dashboard";
           render();

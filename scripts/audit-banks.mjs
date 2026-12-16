@@ -11,8 +11,15 @@ function capture(name, pattern) {
 
 const curriculum = capture("CURRICULUM", /const CURRICULUM = (\{[\s\S]*?\n\s*\});/);
 const editorial = capture("EDITORIAL_BANK", /const EDITORIAL_BANK = (\[[\s\S]*?\n\s*\]);/);
-const reflections = capture("REFLECTION_BANK", /const REFLECTION_BANK = (\[[\s\S]*?\n\s*\]);/);
-const creative = capture("CREATIVE_BANK", /const CREATIVE_BANK = (\[[\s\S]*?\n\s*\]);/);
+function captureSequence(name, startMarker, endMarker) {
+  const start = html.indexOf(startMarker);
+  const end = html.indexOf(endMarker, start);
+  if (start < 0 || end <= start) throw new Error("Séquence de banque introuvable : " + name);
+  const sandbox = Object.create(null);
+  return vm.runInNewContext(html.slice(start, end) + "\n" + name + ";", sandbox, { timeout: 1000 });
+}
+const reflections = captureSequence("REFLECTION_BANK", "const REFLECTION_BANK = [", "const CREATIVE_BANK = [");
+const creative = captureSequence("CREATIVE_BANK", "const CREATIVE_BANK = [", "// Générateur procédural massivement étoffé");
 
 const dataStart = html.indexOf("const CONJUGATION_DATA =");
 const generatorStart = html.indexOf("function generateProceduralExercise(");

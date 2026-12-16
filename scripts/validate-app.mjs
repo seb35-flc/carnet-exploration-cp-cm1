@@ -785,17 +785,22 @@ assert.ok(html.includes("durationSeconds") && html.includes("correctFirstTry"),
 console.log("Phase 19 : tableau de bord parents et statistiques vérifiés.");
  
 // Phase 20 — nouveaux domaines CP/CM1 et philosophie réellement non notée.
-const reflectionMatch = html.match(/const REFLECTION_BANK = (\[[\s\S]*?\n\s*\]);/);
-assert.ok(reflectionMatch, "La banque de questions philosophiques ouvertes doit être présente.");
-const reflectionBank = vm.runInNewContext(reflectionMatch[1]);
-assert.ok(reflectionBank.length >= 8, "La philosophie doit proposer plusieurs situations de réflexion.");
+const reflectionStart = html.indexOf("const REFLECTION_BANK = [");
+const reflectionEnd = html.indexOf("const CREATIVE_BANK = [", reflectionStart);
+assert.ok(reflectionStart >= 0 && reflectionEnd > reflectionStart, "La banque de questions philosophiques ouvertes doit être présente.");
+const reflectionBank = vm.runInNewContext(html.slice(reflectionStart, reflectionEnd) + "; REFLECTION_BANK;");
+assert.ok(reflectionBank.length >= 24, "La philosophie doit proposer des situations de réflexion CP et CM1.");
 for (const item of reflectionBank) {
-  assert.ok(item.profile === "CM1" && item.subject === "philosophie" && item.prompt && item.context &&
+  assert.ok(["CP", "CM1"].includes(item.profile) && item.subject === "philosophie" && item.prompt && item.context &&
     Array.isArray(item.perspectives) && item.perspectives.length >= 3 && item.explanation,
-    "Une question philosophique doit contenir une situation, une question, des pistes et une invitation à argumenter.");
+    "Une question philosophique doit contenir une situation adaptée au profil, une question, des pistes et une invitation à argumenter.");
   assert.ok(curriculumSubtopics.has([item.profile, item.subject, item.subtopic].join("|")),
     "Question philosophique rattachée à un thème absent.");
 }
+assert.ok(reflectionBank.some((item) => item.profile === "CP") && reflectionBank.some((item) => item.profile === "CM1"),
+  "La philosophie doit posséder deux banques éditoriales distinctes CP et CM1.");
+assert.ok(reflectionBank.filter((item) => item.profile === "CP").every((item) => item.interaction?.type === "scenario"),
+  "Les dilemmes CP doivent proposer un choix interactif et des conséquences.");
 const requiredSubjects = ["histoire","geographie","philosophie","logique","creativite","medias","relations","sciences_quotidien","culture"];
 for (const subjectId of requiredSubjects) {
   assert.ok(curriculumData.CM1.subjects.some((subject) => subject.id === subjectId),
@@ -808,9 +813,10 @@ for (const subtopicId of ["cp_hist_temps_naturel","cp_hist_representations","cp_
   assert.ok(curriculumData.CP.subjects.some((subject) => subject.subtopics.some((topic) => topic.id === subtopicId)),
     "Repère CP absent : " + subtopicId);
 }
-const creativeMatch = html.match(/const CREATIVE_BANK = (\[[\s\S]*?\n\s*\]);/);
-assert.ok(creativeMatch, "La banque de défis créatifs doit être présente.");
-const creativeBank = vm.runInNewContext(creativeMatch[1]);
+const creativeStart = html.indexOf("const CREATIVE_BANK = [");
+const creativeEnd = html.indexOf("// Générateur procédural massivement étoffé", creativeStart);
+assert.ok(creativeStart >= 0 && creativeEnd > creativeStart, "La banque de défis créatifs doit être présente.");
+const creativeBank = vm.runInNewContext(html.slice(creativeStart, creativeEnd) + "; CREATIVE_BANK;");
 for (const profile of ["CP","CM1"]) {
   for (const subject of curriculumData[profile].subjects) {
     for (const topic of subject.subtopics) {
@@ -885,5 +891,21 @@ assert.ok(html.includes('s.current.inputType !== "reflection"') &&
   html.includes('finish-reflection'),
   "Les ateliers restent des activités ouvertes, non notées.");
 console.log("Phase 24 : parcours Philosophie/Créativité, différenciation CP/CM1, exemples et indices progressifs vérifiés.");
+
+// Phase 25 — ateliers ludiques distincts, banques CP dédiées et choix interactifs non notés.
+assert.ok(html.includes('CLUB DES PETITS PHILOSOPHES') && html.includes('LABORATOIRE DES INVENTEURS') &&
+  html.includes('workshop-scene-label') && html.includes('workshop-banner'),
+  "Les ateliers doivent avoir une identité visuelle et une mise en situation distinctes.");
+assert.ok(reflectionBank.filter((item) => item.profile === "CP").length >= 10 &&
+  creativeBank.filter((item) => item.profile === "CP").length >= 10 &&
+  creativeBank.filter((item) => item.profile === "CM1").length >= 19,
+  "Les banques doivent contenir des missions CP et CM1 en nombre suffisant.");
+assert.ok(creativeBank.filter((item) => item.profile === "CP").every((item) => item.interaction) &&
+  creativeBank.filter((item) => item.profile === "CM1" && item.id.startsWith("crea-cm1-")).every((item) => item.interaction),
+  "Les nouvelles missions créatives doivent proposer une manipulation ou un choix interactif.");
+assert.ok(html.includes('guidedSteps.splice(isReflection ? 1 : 2, 0, chosen.interaction)'),
+  "Les choix interactifs doivent être intégrés à la réflexion comme à la création.");
+console.log("Phase 25 : banques CP/CM1, dilemmes interactifs et identité des deux ateliers vérifiés.");
+
 
 

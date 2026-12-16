@@ -71,8 +71,8 @@ for (const [profile, profileData] of Object.entries(curriculum)) {
       const totalStatic = editorialCount + reflectionCount + creativeCount;
       const totalAvailableSampled = totalStatic + proceduralUnique;
       const status = totalAvailableSampled < 8 ? "CRITIQUE" :
-        totalAvailableSampled < 15 ? "FAIBLE" :
-        totalAvailableSampled < 30 ? "À RENFORCER" : "CORRECT";
+        totalAvailableSampled < 10 ? "FAIBLE" :
+        totalAvailableSampled < 20 ? "À RENFORCER" : "CORRECT";
       rows.push({
         profile, subject: subject.id, subjectName: subject.name,
         subtopic: topic.id, subtopicName: topic.name,
@@ -119,4 +119,5 @@ const critical = rows.filter((row) => row.status === "CRITIQUE");
 const weak = rows.filter((row) => row.status === "FAIBLE");
 console.log("\nSynthèse : " + critical.length + " sous-thème(s) critique(s), " +
   weak.length + " sous-thème(s) faible(s), sur " + rows.length + " sous-thèmes.");
-console.log("Audit informatif : les seuils signalent les priorités d'enrichissement sans bloquer la compilation.");
+console.log("Audit : aucun contenu non rattaché ni identifiant dupliqué n'est attendu.");
+if (critical.length || unmapped.length || duplicateIds.length) process.exitCode = 1;

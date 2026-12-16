@@ -396,6 +396,7 @@ try {
 
   // Phase 18 : la séance du jour doit démarrer sur huit questions et afficher une consigne.
   await openProfile(page, "CM1");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "quick-smart-session");
   await page.locator(".question-text").waitFor({ state: "visible" });
   const smartSessionScreen = await page.locator("section.card").innerText();

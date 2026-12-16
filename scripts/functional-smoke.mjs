@@ -401,6 +401,15 @@ try {
   assert.equal(storedAfterReset.current, null, "La réinitialisation doit supprimer la sauvegarde actuelle.");
   assert.equal(storedAfterReset.previous, null, "La réinitialisation doit supprimer l'ancienne sauvegarde.");
 
+  // Phase 23 : les trois formats interactifs sont intégrés à l'interface.
+  const phase23Contracts = await page.evaluate(() => ({
+    sort: document.documentElement.innerHTML.includes("guided-sort-check"),
+    classify: document.documentElement.innerHTML.includes("guided-classify-check"),
+    scenario: document.documentElement.innerHTML.includes("guided-scenario-pick")
+  }));
+  assert.deepEqual(phase23Contracts, { sort: true, classify: true, scenario: true },
+    "Les trois formats interactifs doivent être intégrés à l'interface.");
+
   // Vérification des largeurs compactes et larges, utiles sur téléphone pliable.
   for (const width of [360, 390, 720]) {
     await page.setViewportSize({ width, height: 844 });

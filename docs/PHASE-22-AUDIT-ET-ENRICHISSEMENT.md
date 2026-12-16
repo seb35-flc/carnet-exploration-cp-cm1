@@ -39,3 +39,19 @@ Ces seuils sont des indicateurs de volume, pas une évaluation de la qualité p�
 ## Limites
 
 L'échantillonnage procédural dépend du générateur et de son hasard contrôlé. Il fournit un indicateur comparable entre versions. Les fallbacks de la phase 21 évitent les séances trop courtes, mais ne remplacent pas un stock suffisant dans chaque sous-thème.
+
+## Résultat de la première passe d'enrichissement
+
+L'audit automatisé porte sur **49 sous-thèmes** (15 CP et 34 CM1).
+
+Après enrichissement :
+
+- **297 questions éditoriales** : 83 CP et 214 CM1 ;
+- **20 activités de réflexion guidées** ;
+- **15 défis créatifs** ;
+- **1 639 variantes procédurales CP** et **4 152 CM1** observées sur les échantillons déterministes ;
+- **19 sous-thèmes classés corrects** et **30 à renforcer** ;
+- aucun sous-thème critique ou faible ;
+- aucun contenu orphelin et aucun identifiant dupliqué.
+
+La première passe a ajouté 174 questions éditoriales, 12 activités de réflexion et 3 défis créatifs. Les seuils de densité ne mesurent pas la qualité pédagogique : les 30 thèmes « à renforcer » constituent les prochaines priorités de diversification et de relecture.

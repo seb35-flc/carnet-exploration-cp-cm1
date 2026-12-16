@@ -4378,6 +4378,8 @@
           pins: { CP: [], CM1: [] },
           masteryBySubtopic: {},
           sessionHistory: [],
+          missionProgress: { CP: {}, CM1: {} },
+          missionSession: null,
           parentProfileFilter: "ALL",
           session: null,
           parentUnlocked: false,
@@ -4401,7 +4403,9 @@
             seenSignatures: Array.isArray(parsed.seenSignatures) ? parsed.seenSignatures.slice(-1000) : [],
             pins: Object.assign({ CP: [], CM1: [] }, parsed.pins || {}),
             masteryBySubtopic: parsed.masteryBySubtopic || {},
-            sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory.slice(0, 50) : []
+            sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory.slice(0, 50) : [],
+            missionProgress: Object.assign({ CP: {}, CM1: {} }, parsed.missionProgress || {}),
+            missionSession: parsed.missionSession && typeof parsed.missionSession === "object" ? parsed.missionSession : null
           });
         } catch (e) {
           return defaultState();
@@ -4426,6 +4430,8 @@
             seenSignatures: (state.seenSignatures || []).slice(-1000),
             masteryBySubtopic: state.masteryBySubtopic || {},
             sessionHistory: (state.sessionHistory || []).slice(0, 50),
+            missionProgress: state.missionProgress || { CP: {}, CM1: {} },
+            missionSession: state.missionSession || null,
             pins: state.pins || { CP: [], CM1: [] }
           }));
           storageUnavailable = false;
@@ -5145,6 +5151,133 @@
       // Les ateliers restent dans le code et les banques, mais sont temporairement masqués aux enfants.
       const HIDDEN_SUBJECT_IDS = new Set(["philosophie", "creativite"]);
 
+
+      // Phase 28 — missions scénarisées, autonomes et indépendantes de Leitner.
+      const MISSION_CATALOG = [
+        { id:"cp-foret", profile:"CP", title:"Le mystère de la forêt", pict:"🌳", domains:["Sciences","Lecture"], duration:5, intro:"Les arbres de la forêt changent au fil des saisons. Aide Lila à comprendre ce qu’elle observe.", steps:[
+          { type:"choice", title:"Observer les arbres", prompt:"En automne, que font beaucoup d’arbres à feuilles caduques ?", options:["Ils perdent leurs feuilles","Ils deviennent des animaux","Ils fabriquent de la neige"], answer:"Ils perdent leurs feuilles", hint:"Regarde le sol sous les arbres en automne.", explanation:"Beaucoup d’arbres perdent leurs feuilles pour mieux traverser la saison froide." },
+          { type:"choice", title:"Comprendre le vivant", prompt:"De quoi une plante a-t-elle besoin pour grandir ?", options:["D’eau et de lumière","De bonbons","De bruit"], answer:"D’eau et de lumière", hint:"Pense à ce qu’on apporte à une plante en pot.", explanation:"L’eau, la lumière, l’air et des éléments nutritifs aident les plantes à grandir." },
+          { type:"order", title:"Remettre dans l’ordre", prompt:"Replace les étapes de la vie d’une plante dans l’ordre.", items:["La jeune pousse apparaît","La graine germe","La plante grandit"], answer:["La graine germe","La jeune pousse apparaît","La plante grandit"], hint:"Tout commence par la graine.", explanation:"La graine germe, une jeune pousse apparaît, puis la plante grandit." }
+        ]},
+        { id:"cp-pont", profile:"CP", title:"Le pont des petits castors", pict:"🪵", domains:["Maths","Sciences"], duration:6, intro:"Les castors veulent traverser un ruisseau. Aide-les à choisir et compter les planches.", steps:[
+          { type:"number", title:"Compter les planches", prompt:"Il faut 4 planches sur chaque rive. Combien faut-il de planches en tout ?", answer:8, hint:"Tu peux faire 4 + 4.", explanation:"4 + 4 = 8 planches." },
+          { type:"choice", title:"Choisir un matériau", prompt:"Quel matériau résiste bien à l’eau s’il est adapté pour la construction ?", options:["Un bois convenablement protégé","Du papier fin","Du sucre"], answer:"Un bois convenablement protégé", hint:"Les castors utilisent des branches et du bois.", explanation:"Le bois est utilisé pour construire, mais il faut choisir une essence et une conception adaptées à l’eau." },
+          { type:"number", title:"Vérifier la longueur", prompt:"Une planche mesure 3 unités. Quelle longueur font 2 planches mises bout à bout ?", answer:6, hint:"Additionne 3 et 3.", explanation:"3 + 3 = 6 unités." }
+        ]},
+        { id:"cp-expedition", profile:"CP", title:"La petite expédition", pict:"🧭", domains:["Géographie","Maths"], duration:5, intro:"Tu pars explorer les environs. Observe les repères pour retrouver ton chemin.", steps:[
+          { type:"choice", title:"Lire un plan", prompt:"Sur un plan, à quoi sert un symbole ?", options:["À représenter un lieu ou un objet","À décorer seulement","À donner la météo"], answer:"À représenter un lieu ou un objet", hint:"Une petite image peut représenter une école ou un parc.", explanation:"Les symboles permettent de représenter les lieux sur un plan." },
+          { type:"order", title:"Préparer le sac", prompt:"Range ces actions dans un ordre logique avant de partir.", items:["Vérifier la météo","Choisir un itinéraire","Préparer ce qu’il faut emporter"], answer:["Vérifier la météo","Choisir un itinéraire","Préparer ce qu’il faut emporter"], hint:"On se renseigne avant de choisir ce qu’on emporte.", explanation:"On vérifie les conditions, on choisit le trajet puis on prépare son sac." },
+          { type:"choice", title:"Se repérer", prompt:"Quel repère est le plus utile pour retrouver l’école ?", options:["Un bâtiment facile à reconnaître","La couleur de ses chaussures","Le nom d’un animal"], answer:"Un bâtiment facile à reconnaître", hint:"Cherche un élément visible et stable.", explanation:"Un bâtiment remarquable peut servir de repère pour s’orienter." }
+        ]},
+        { id:"cp-temps", profile:"CP", title:"Le voyage dans le temps", pict:"⌛", domains:["Histoire","Français"], duration:5, intro:"Une vieille photo a été retrouvée. Aide Noé à comprendre ce qui s’est passé avant et après.", steps:[
+          { type:"order", title:"Ranger les moments", prompt:"Range ces moments du plus ancien au plus récent.", items:["Aujourd’hui","Quand j’étais bébé","Quand j’étais à la maternelle"], answer:["Quand j’étais bébé","Quand j’étais à la maternelle","Aujourd’hui"], hint:"Pense à ton âge et aux étapes de ta vie.", explanation:"Bébé vient avant la maternelle, qui vient avant aujourd’hui." },
+          { type:"choice", title:"Découvrir une source", prompt:"Que peut nous apprendre une vieille photographie ?", options:["Des informations sur une époque","La météo de demain avec certitude","Le futur"], answer:"Des informations sur une époque", hint:"Une photo montre des personnes, des objets et des lieux.", explanation:"Une photographie est une source qui donne des indices sur le passé." },
+          { type:"choice", title:"Comparer", prompt:"Quel objet est le plus souvent associé à la vie quotidienne d’autrefois ?", options:["Une lampe à pétrole","Une tablette récente","Une montre connectée"], answer:"Une lampe à pétrole", hint:"Pense à l’éclairage avant l’électricité dans les maisons.", explanation:"La lampe à pétrole a servi à éclairer avant la généralisation de l’électricité." }
+        ]},
+        { id:"cp-animaux", profile:"CP", title:"Les détectives des animaux", pict:"🐾", domains:["Sciences","Lecture"], duration:5, intro:"Des traces mystérieuses sont apparues près de la mare. Observe les indices et découvre qui est passé.", steps:[
+          { type:"choice", title:"Observer les traces", prompt:"Quel indice peut aider à reconnaître un animal ?", options:["La forme de ses empreintes","La couleur du ciel","Le nombre de nuages"], answer:"La forme de ses empreintes", hint:"Regarde ce que ses pattes laissent sur le sol.", explanation:"Les empreintes, les plumes, les poils ou les restes de nourriture sont des indices." },
+          { type:"choice", title:"Comprendre son milieu", prompt:"Où une grenouille adulte trouve-t-elle souvent de quoi vivre ?", options:["Près de l’eau et dans des milieux humides","Au milieu d’un désert sec","Dans un volcan"], answer:"Près de l’eau et dans des milieux humides", hint:"La grenouille a besoin d’un milieu humide.", explanation:"Les grenouilles vivent souvent près des mares et autres milieux humides." },
+          { type:"number", title:"Compter les pattes", prompt:"Un insecte a 6 pattes. Combien de pattes ont 2 insectes ?", answer:12, hint:"Fais 6 + 6.", explanation:"Deux insectes ont 6 + 6 = 12 pattes." }
+        ]},
+        { id:"cm1-pont", profile:"CM1", title:"Construire un pont solide", pict:"🌉", domains:["Maths","Sciences","Logique"], duration:7, intro:"Une rivière coupe le chemin du village. Tu dois concevoir un pont en respectant les mesures et les contraintes.", steps:[
+          { type:"number", title:"Calculer la portée", prompt:"Le pont doit mesurer 18 m. Chaque module mesure 3 m. Combien de modules faut-il ?", answer:6, hint:"Divise 18 par 3.", explanation:"18 ÷ 3 = 6 modules." },
+          { type:"choice", title:"Choisir une structure", prompt:"Quelle forme aide souvent une structure triangulée à rester rigide ?", options:["Des triangles","Des cercles isolés","Des lignes sans liaison"], answer:"Des triangles", hint:"Un triangle garde sa forme plus facilement qu’un quadrilatère articulé.", explanation:"Les triangles sont utilisés dans les structures car ils résistent bien à la déformation." },
+          { type:"order", title:"Organiser le chantier", prompt:"Place les étapes dans un ordre logique.", items:["Tester la structure","Étudier le terrain et les besoins","Construire les fondations"], answer:["Étudier le terrain et les besoins","Construire les fondations","Tester la structure"], hint:"On étudie avant de construire, puis on vérifie.", explanation:"On commence par l’étude, on construit, puis on teste la sécurité de l’ouvrage." }
+        ]},
+        { id:"cm1-voyage", profile:"CM1", title:"Organiser une expédition", pict:"🗺️", domains:["Géographie","Maths"], duration:7, intro:"Ton équipe prépare un voyage. Il faut lire les informations, choisir un trajet et gérer les distances.", steps:[
+          { type:"choice", title:"Choisir une carte", prompt:"Quelle carte est la plus utile pour comparer les reliefs d’une région ?", options:["Une carte topographique","Un plan des lignes de bus","Une affiche publicitaire"], answer:"Une carte topographique", hint:"Elle représente notamment les altitudes.", explanation:"Une carte topographique représente le relief avec des courbes de niveau et des repères." },
+          { type:"number", title:"Calculer la distance", prompt:"L’équipe parcourt 12 km le matin et 8 km l’après-midi. Quelle distance totale parcourt-elle ?", answer:20, hint:"Additionne les deux distances.", explanation:"12 + 8 = 20 km." },
+          { type:"order", title:"Préparer le départ", prompt:"Range les décisions dans un ordre prudent.", items:["Vérifier les conditions et le matériel","Définir l’objectif et l’itinéraire","Informer un adulte du trajet prévu"], answer:["Définir l’objectif et l’itinéraire","Vérifier les conditions et le matériel","Informer un adulte du trajet prévu"], hint:"On définit d’abord le projet, puis on vérifie et on prévient.", explanation:"Un départ se prépare en définissant le trajet, en vérifiant le matériel et en informant une personne responsable." }
+        ]},
+        { id:"cm1-enquete-temps", profile:"CM1", title:"L’enquête des archives", pict:"📜", domains:["Histoire","Français"], duration:7, intro:"Tu dois reconstituer l’histoire d’un lieu à partir de documents qui ne racontent pas tous la même chose.", steps:[
+          { type:"order", title:"Reconstituer la chronologie", prompt:"Replace ces événements dans l’ordre chronologique.", items:["La Révolution française commence","Le Moyen Âge se termine en Europe occidentale","La monarchie absolue se développe en France"], answer:["Le Moyen Âge se termine en Europe occidentale","La monarchie absolue se développe en France","La Révolution française commence"], hint:"Le Moyen Âge précède l’époque moderne, puis vient 1789.", explanation:"La fin du Moyen Âge précède l’époque moderne et la Révolution française de 1789." },
+          { type:"choice", title:"Comparer les sources", prompt:"Deux documents donnent des versions différentes. Que faut-il faire ?", options:["Comparer leur date, leur auteur et leur contexte","Choisir celui qui semble le plus joli","Ignorer les deux"], answer:"Comparer leur date, leur auteur et leur contexte", hint:"Demande-toi qui a produit chaque document et pourquoi.", explanation:"Le contexte, l’auteur et la date aident à comprendre la portée et les limites d’une source." },
+          { type:"number", title:"Lire une frise", prompt:"Sur une frise, un événement date de 1789 et un autre de 1792. Combien d’années les séparent ?", answer:3, hint:"Calcule 1792 − 1789.", explanation:"1792 − 1789 = 3 ans." }
+        ]},
+        { id:"cm1-info", profile:"CM1", title:"Alerte à la fausse information", pict:"🕵️", domains:["Esprit critique","Français","Numérique"], duration:7, intro:"Un message étonnant circule dans le village. Avant de le partager, mène l’enquête.", steps:[
+          { type:"choice", title:"Repérer une source", prompt:"Quel indice renforce le plus la fiabilité d’une information ?", options:["Une source identifiable qui donne des preuves vérifiables","Un titre écrit en très gros","Beaucoup d’émojis"], answer:"Une source identifiable qui donne des preuves vérifiables", hint:"Il faut pouvoir retrouver l’origine et vérifier les éléments.", explanation:"Une source identifiable, des preuves et des confirmations indépendantes renforcent la fiabilité." },
+          { type:"choice", title:"Vérifier une image", prompt:"Une photo peut-elle être vraie mais utilisée pour raconter une fausse histoire ?", options:["Oui, si elle vient d’un autre lieu ou d’une autre date","Non, une photo prouve toujours le texte","Seulement si elle est en noir et blanc"], answer:"Oui, si elle vient d’un autre lieu ou d’une autre date", hint:"Une image peut être sortie de son contexte.", explanation:"Une image authentique peut être présentée hors contexte. Il faut vérifier sa date et son origine." },
+          { type:"order", title:"Vérifier avant de partager", prompt:"Range les réflexes dans un ordre utile.", items:["Chercher une confirmation indépendante","Identifier l’auteur et la date","Lire le message sans se fier au seul titre"], answer:["Lire le message sans se fier au seul titre","Identifier l’auteur et la date","Chercher une confirmation indépendante"], hint:"Commence par lire, puis identifie la source et recoupe.", explanation:"Lire le contenu, identifier la source et recouper l’information sont de bons réflexes." }
+        ]},
+        { id:"cm1-robot", profile:"CM1", title:"La mission du robot explorateur", pict:"🤖", domains:["Sciences","Maths","Technologie"], duration:7, intro:"Un petit robot doit explorer une salle sans heurter les obstacles. Programme son parcours avec méthode.", steps:[
+          { type:"choice", title:"Comprendre le capteur", prompt:"À quoi sert un capteur de distance sur un robot ?", options:["À détecter qu’un obstacle est proche","À choisir une couleur préférée","À recharger la batterie"], answer:"À détecter qu’un obstacle est proche", hint:"Le capteur mesure ou estime l’éloignement d’un objet.", explanation:"Un capteur de distance aide le robot à détecter les obstacles autour de lui." },
+          { type:"number", title:"Calculer le déplacement", prompt:"Le robot avance de 4 cm à chaque instruction. Quelle distance parcourt-il avec 5 instructions identiques ?", answer:20, hint:"Multiplie 4 par 5.", explanation:"4 × 5 = 20 cm." },
+          { type:"order", title:"Programmer la sécurité", prompt:"Range les actions pour éviter une collision.", items:["Reprendre le déplacement si le chemin est libre","Détecter l’obstacle","S’arrêter si un obstacle est proche"], answer:["Détecter l’obstacle","S’arrêter si un obstacle est proche","Reprendre le déplacement si le chemin est libre"], hint:"Le robot doit d’abord détecter, puis décider.", explanation:"Le robot détecte l’obstacle, s’arrête si nécessaire, puis repart quand le chemin est libre." }
+        ]}
+      ];
+
+      function getMission(profile, id) {
+        return MISSION_CATALOG.find(function (mission) { return mission.profile === profile && mission.id === id; }) || null;
+      }
+
+      function missionProgressFor(profile, id) {
+        const profileProgress = state.missionProgress && state.missionProgress[profile];
+        return profileProgress && profileProgress[id] ? profileProgress[id] : { completed: false, completedAt: null };
+      }
+
+      function startMission(profile, id) {
+        const mission = getMission(profile, id);
+        if (!mission) return;
+        const saved = state.missionSession && state.missionSession.profile === profile && state.missionSession.id === id && !state.missionSession.finished
+          ? state.missionSession : null;
+        state.missionSession = saved || { profile: profile, id: id, stepIndex: 0, selected: null, order: null, hintVisible: false, feedback: "", stepDone: false, finished: false };
+        const step = mission.steps[state.missionSession.stepIndex] || mission.steps[0];
+        if (step.type === "order" && !Array.isArray(state.missionSession.order)) state.missionSession.order = step.items.slice();
+        state.view = "mission";
+        saveState();
+        render();
+        if (profile === "CP") speakFrench(mission.title + ". " + step.prompt, false);
+      }
+
+      function renderMissionHub() {
+        const profile = state.activeProfile || "CP";
+        const missions = MISSION_CATALOG.filter(function (mission) { return mission.profile === profile; });
+        const completed = missions.filter(function (mission) { return missionProgressFor(profile, mission.id).completed; }).length;
+        const cards = missions.map(function (mission) {
+          const progress = missionProgressFor(profile, mission.id);
+          const active = state.missionSession && state.missionSession.profile === profile && state.missionSession.id === mission.id && !state.missionSession.finished;
+          return '<button class="subtopic-card" data-action="start-mission" data-mission="' + escapeHtml(mission.id) + '" style="text-align:left;">' +
+            '<div class="row-between"><span style="font-size:25px;">' + mission.pict + '</span><span class="badge badge-leitner">' + (progress.completed ? "Terminée" : active ? "À reprendre" : mission.duration + " min") + '</span></div>' +
+            '<strong>' + escapeHtml(mission.title) + '</strong><span class="small">' + escapeHtml(mission.intro) + '</span>' +
+            '<span class="small muted">' + escapeHtml(mission.domains.join(" · ")) + ' · ' + mission.steps.length + ' étapes</span></button>';
+        }).join("");
+        return '<section class="card"><div class="row-between"><div><span class="badge ' + (profile === "CP" ? "badge-cp" : "badge-cm1") + '">' + profile + '</span><h2 style="margin:8px 0 4px;">Mes aventures</h2><p class="small muted">Des missions courtes pour apprendre en enquêtant, construisant et explorant.</p></div><button class="btn" data-action="back-dashboard">Retour</button></div>' +
+          '<div class="pin-card mt-2"><strong>' + completed + ' / ' + missions.length + ' missions terminées</strong><div class="progress-wrap mt-2"><div class="progress-bar" style="width:' + Math.round(completed / missions.length * 100) + '%"></div></div></div>' +
+          '<div class="subtopic-list mt-3">' + cards + '</div></section>';
+      }
+
+      function renderMission() {
+        const session = state.missionSession;
+        const mission = session && getMission(session.profile, session.id);
+        if (!mission) return renderMissionHub();
+        if (session.finished) {
+          return '<section class="card"><div style="font-size:42px;">🎉</div><h2>Mission accomplie !</h2><p class="muted">' + escapeHtml(mission.title) + '</p><p>Tu as terminé toutes les étapes. Tu peux être fier de ta démarche !</p><div class="pin-card"><strong>Ce que tu as exploré</strong><p class="small">' + escapeHtml(mission.domains.join(" · ")) + '</p><p class="small muted">Cette aventure enrichit ton carnet sans modifier tes boîtes de révision.</p></div><button class="btn btn-primary mt-3" data-action="mission-hub">Retour aux aventures</button></section>';
+        }
+        const index = Math.max(0, Math.min(mission.steps.length - 1, Number(session.stepIndex) || 0));
+        const step = mission.steps[index];
+        const progress = Math.round(index / mission.steps.length * 100);
+        let activity = "";
+        if (step.type === "choice") {
+          activity = '<div class="subtopic-list mt-3">' + step.options.map(function (option) {
+            return '<button class="option-btn" data-action="mission-choice" data-answer="' + escapeHtml(option) + '" ' + (session.selected === option ? 'aria-pressed="true" style="border-color:var(--accent-maths);"' : '') + '>' + escapeHtml(option) + '</button>';
+          }).join("") + '</div><button class="btn btn-primary mt-3" data-action="mission-check-choice" ' + (!session.selected || session.stepDone ? "disabled" : "") + '>Vérifier</button>';
+        } else if (step.type === "number") {
+          activity = '<div class="mt-3"><label class="small" for="mission-number">Ta réponse</label><input id="mission-number" inputmode="decimal" type="number" value="' + escapeHtml(session.numberValue == null ? "" : session.numberValue) + '" placeholder="Écris le nombre" ' + (session.stepDone ? "disabled" : "") + '><button class="btn btn-primary mt-2" data-action="mission-check-number" ' + (session.stepDone ? "disabled" : "") + '>Vérifier</button></div>';
+        } else if (step.type === "order") {
+          const order = Array.isArray(session.order) ? session.order : step.items.slice();
+          activity = '<div class="subtopic-list mt-3">' + order.map(function (item, itemIndex) {
+            return '<div class="pin-card row-between" style="gap:8px;"><span class="small">' + escapeHtml(item) + '</span><span style="display:flex;gap:4px;"><button class="btn" aria-label="Monter" data-action="mission-move" data-index="' + itemIndex + '" data-direction="-1" ' + (itemIndex === 0 || session.stepDone ? "disabled" : "") + '>↑</button><button class="btn" aria-label="Descendre" data-action="mission-move" data-index="' + itemIndex + '" data-direction="1" ' + (itemIndex === order.length - 1 || session.stepDone ? "disabled" : "") + '>↓</button></span></div>';
+          }).join("") + '</div><button class="btn btn-primary mt-3" data-action="mission-check-order" ' + (session.stepDone ? "disabled" : "") + '>Vérifier l’ordre</button>';
+        }
+        const feedback = session.feedback ? '<div class="feedback-box ' + (session.stepDone ? "ok" : "") + ' mt-3" role="status">' + escapeHtml(session.feedback) + '</div>' : "";
+        const hint = session.hintVisible ? '<div class="pin-card mt-2"><strong>Petit indice</strong><p class="small">' + escapeHtml(step.hint) + '</p></div>' : "";
+        return '<section class="card"><div class="row-between"><span class="badge ' + (mission.profile === "CP" ? "badge-cp" : "badge-cm1") + '">' + mission.profile + ' · ' + escapeHtml(mission.title) + '</span><button class="btn" data-action="mission-hub">Quitter</button></div>' +
+          '<div class="progress-wrap mt-3"><div class="progress-bar" style="width:' + progress + '%"></div></div><p class="small muted">Étape ' + (index + 1) + ' sur ' + mission.steps.length + '</p>' +
+          '<h2>' + escapeHtml(step.title) + '</h2><p class="muted">' + escapeHtml(step.prompt) + '</p>' + activity +
+          '<div class="row-between mt-3" style="gap:8px;flex-wrap:wrap;"><button class="btn" data-action="mission-hint">💡 Un indice</button>' +
+          (session.stepDone ? '<button class="btn btn-primary" data-action="mission-next">' + (index === mission.steps.length - 1 ? "Terminer la mission" : "Étape suivante") + ' →</button>' : '') + '</div>' + hint + feedback + '</section>';
+      }
+
       function renderDashboard() {
         const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
         const isCp = state.activeProfile === "CP";
@@ -5195,6 +5328,7 @@
           '    <button class="btn btn-primary" data-action="quick-smart-session" style="width:100%;">✨ Commencer ma séance</button>',
           '  </div>',
           '  <div class="row-between mt-3" style="flex-wrap:wrap;">',
+          '    <button class="btn btn-primary" data-action="open-missions">🧭 Mes aventures · Missions</button>',
           '    <button class="btn" data-action="quick-session">Séance libre · 6 questions</button>',
           '  </div>',
           state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
@@ -5529,6 +5663,9 @@
             '<div class="small muted">' + boxLabels[index] + '</div></div>';
         }).join("");
 
+        const missionProfiles = profileFilter === "ALL" ? ["CP", "CM1"] : [profileFilter];
+        const missionTotal = MISSION_CATALOG.filter(function (mission) { return missionProfiles.includes(mission.profile); }).length;
+        const missionCompleted = MISSION_CATALOG.filter(function (mission) { return missionProfiles.includes(mission.profile) && missionProgressFor(mission.profile, mission.id).completed; }).length;
         const totalSessions = history.length;
         const totalQuestions = history.reduce(function (sum, item) { return sum + (Number.isFinite(Number(item.evaluatedTotal)) ? Number(item.evaluatedTotal) : (Number(item.total) || 0)); }, 0);
         const totalCorrect = history.reduce(function (sum, item) {
@@ -5640,6 +5777,7 @@
             metricCard("Réussite au premier essai", successRate + "%", totalCorrect + " / " + totalQuestions + " questions") +
             metricCard("Temps d’apprentissage", durationLabel, "Durée cumulée") +
             metricCard("Thèmes travaillés", reviewedTopics.length, "Compétences avec réponses") +
+            metricCard("Missions terminées", missionCompleted + " / " + missionTotal, "Aventures accomplies") +
             metricCard("Réflexions menées", totalReflections, "Questions ouvertes explorées") +
             metricCard("Défis créatifs", totalCreative, "Activités sans note") +
           '</div>',
@@ -5688,6 +5826,8 @@
         else if (state.view === "parent") mainHtml = renderParent();
         else if (state.view === "pins") mainHtml = renderPins();
         else if (state.view === "dashboard") mainHtml = renderDashboard();
+        else if (state.view === "missions") mainHtml = renderMissionHub();
+        else if (state.view === "mission") mainHtml = renderMission();
         else if (state.view === "subject") mainHtml = renderSubjectExplorer();
         else if (state.view === "exercise") mainHtml = renderExercise();
         else if (state.view === "summary") mainHtml = renderSummary();
@@ -5789,6 +5929,75 @@
         } else if (action === "back-dashboard") {
           state.view = "dashboard";
           render();
+        } else if (action === "open-missions") {
+          state.view = "missions";
+          render();
+        } else if (action === "start-mission") {
+          startMission(state.activeProfile || "CP", target.getAttribute("data-mission"));
+        } else if (action === "mission-hub") {
+          state.view = "missions";
+          saveState();
+          render();
+        } else if (action === "mission-hint") {
+          if (state.missionSession && !state.missionSession.stepDone) {
+            state.missionSession.hintVisible = !state.missionSession.hintVisible;
+            saveState();
+            render();
+          }
+        } else if (action === "mission-choice") {
+          if (state.missionSession && !state.missionSession.stepDone) {
+            state.missionSession.selected = target.getAttribute("data-answer");
+            state.missionSession.feedback = "";
+            render();
+          }
+        } else if (action === "mission-check-choice") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          if (ms && step && step.type === "choice" && !ms.stepDone) {
+            if (ms.selected === step.answer) { ms.stepDone = true; ms.feedback = "Bien joué ! " + step.explanation; }
+            else { ms.feedback = "Pas encore. Essaie une autre piste : " + step.hint; }
+            saveState(); render();
+          }
+        } else if (action === "mission-check-number") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          if (ms && step && step.type === "number" && !ms.stepDone) {
+            const value = parseFrNumber(document.getElementById("mission-number") && document.getElementById("mission-number").value);
+            ms.numberValue = Number.isFinite(value) ? value : "";
+            if (Number.isFinite(value) && Math.abs(value - Number(step.answer)) < 0.001) { ms.stepDone = true; ms.feedback = "Exact ! " + step.explanation; }
+            else { ms.feedback = "Ce n’est pas encore ça. " + step.hint; }
+            saveState(); render();
+          }
+        } else if (action === "mission-move") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          if (ms && step && step.type === "order" && !ms.stepDone) {
+            const index = Number(target.getAttribute("data-index")), next = index + Number(target.getAttribute("data-direction"));
+            if (index >= 0 && next >= 0 && next < ms.order.length) {
+              const order = ms.order.slice(); [order[index], order[next]] = [order[next], order[index]];
+              ms.order = order; saveState(); render();
+            }
+          }
+        } else if (action === "mission-check-order") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          if (ms && step && step.type === "order" && !ms.stepDone) {
+            const correct = ms.order && ms.order.length === step.answer.length && ms.order.every(function (item, index) { return item === step.answer[index]; });
+            if (correct) { ms.stepDone = true; ms.feedback = "Dans le bon ordre ! " + step.explanation; }
+            else { ms.feedback = "Pas tout à fait. " + step.hint; }
+            saveState(); render();
+          }
+        } else if (action === "mission-next") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id);
+          if (ms && mm && ms.stepDone) {
+            if (ms.stepIndex >= mm.steps.length - 1) {
+              if (!state.missionProgress) state.missionProgress = { CP: {}, CM1: {} };
+              if (!state.missionProgress[ms.profile]) state.missionProgress[ms.profile] = {};
+              state.missionProgress[ms.profile][ms.id] = { completed: true, completedAt: new Date().toISOString() };
+              ms.finished = true;
+            } else {
+              ms.stepIndex += 1; ms.selected = null; ms.numberValue = ""; ms.feedback = ""; ms.stepDone = false; ms.hintVisible = false; ms.order = null;
+              const nextStep = mm.steps[ms.stepIndex];
+              if (nextStep.type === "order") ms.order = nextStep.items.slice();
+            }
+            saveState(); render();
+          }
         } else if (action === "open-subject") {
           state.activeSubject = target.getAttribute("data-subject");
           state.view = "subject";

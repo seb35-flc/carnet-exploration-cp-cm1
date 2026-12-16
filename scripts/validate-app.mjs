@@ -933,3 +933,5 @@ assert.ok(phase27Questions.every((item) => ["CP", "CM1"].includes(item.profile) 
   "La première vague doit rester dans les matières scolaires ciblées.");
 console.log("Phase 27 : 34 nouvelles questions sciences, histoire et géographie vérifiées.");
 
+
+// Phase 27 : validation exécutée après correction de la séparation de la banque éditoriale.

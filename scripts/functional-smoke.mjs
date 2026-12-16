@@ -420,6 +420,68 @@ try {
   assert.equal(storedAfterReset.current, null, "La réinitialisation doit supprimer la sauvegarde actuelle.");
   assert.equal(storedAfterReset.previous, null, "La réinitialisation doit supprimer l'ancienne sauvegarde.");
 
+  // Phase 28.1 : parcours réel de missions CP et CM1, avec choix, calcul, classement et sauvegarde.
+  async function completeMission(id, numericAnswers, orderAnswer) {
+    await page.locator('[data-action="start-mission"][data-mission="' + id + '"]').click();
+    for (let stepIndex = 0; stepIndex < 3; stepIndex++) {
+      if (await page.locator(".option-btn").count()) {
+        const count = await page.locator(".option-btn").count();
+        let solved = false;
+        for (let optionIndex = 0; optionIndex < count && !solved; optionIndex++) {
+          await page.locator(".option-btn").nth(optionIndex).click();
+          await clickAction(page, "mission-check-choice");
+          await page.locator(".feedback-box").waitFor({ state: "visible" });
+          solved = await page.locator(".feedback-box").evaluate((node) => node.classList.contains("ok"));
+        }
+        assert.equal(solved, true, "Une étape à choix doit pouvoir être résolue.");
+      } else if (await page.locator("#mission-number").count()) {
+        await page.locator("#mission-number").fill(String(numericAnswers[stepIndex]));
+        await clickAction(page, "mission-check-number");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else {
+        const expected = orderAnswer;
+        for (let position = 0; position < expected.length; position++) {
+          let currentTexts = await page.locator(".subtopic-list .pin-card.row-between .small").allTextContents();
+          let currentIndex = currentTexts.indexOf(expected[position]);
+          while (currentIndex > position) {
+            await page.locator(".subtopic-list .pin-card.row-between").nth(currentIndex)
+              .locator('[data-action="mission-move"][data-direction="-1"]').click();
+            currentIndex--;
+          }
+        }
+        await clickAction(page, "mission-check-order");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      }
+      await clickAction(page, "mission-next");
+      if (stepIndex < 2) await page.locator("section.card h2").filter({ hasNotText: "Mission accomplie" }).waitFor({ state: "visible" });
+    }
+    await page.getByText("Mission accomplie !").waitFor({ state: "visible" });
+  }
+
+  await openProfile(page, "CP");
+  await clickAction(page, "open-missions");
+  await page.getByText("Mes aventures").waitFor({ state: "visible" });
+  assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
+    "Le profil CP doit présenter cinq missions.");
+  await completeMission("cp-pont", { 0: 8, 2: 6 });
+  const cpMissionState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));
+  assert.equal(cpMissionState.missionProgress.CP["cp-pont"].completed, true,
+    "Une mission CP terminée doit être enregistrée localement.");
+  await clickAction(page, "mission-hub");
+  await clickAction(page, "back-dashboard");
+  await openProfile(page, "CM1");
+  await clickAction(page, "open-missions");
+  assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
+    "Le profil CM1 doit présenter cinq missions.");
+  await completeMission("cm1-pont", { 0: 6 }, ["Étudier le terrain et les besoins", "Construire les fondations", "Tester la structure"]);
+  const cm1MissionState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));
+  assert.equal(cm1MissionState.missionProgress.CM1["cm1-pont"].completed, true,
+    "Une mission CM1 terminée doit être enregistrée localement.");
+  assert.equal(cm1MissionState.missionProgress.CP["cp-pont"].completed, true,
+    "La progression CP doit rester indépendante et être préservée.");
+  await clickAction(page, "mission-hub");
+  await openProfile(page, "CM1");
+
   // Phase 23 : les trois formats interactifs sont intégrés à l'interface.
   const phase23Contracts = await page.evaluate(() => ({
     sort: document.documentElement.innerHTML.includes("guided-sort-check"),

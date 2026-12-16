@@ -184,6 +184,12 @@ async function openProfile(page, profile) {
 }
 
 
+async function returnToLearningHub(page) {
+  await clickAction(page, "back-dashboard");
+  await clickAction(page, "go-learning");
+  await page.locator(".subject-tile").first().waitFor({ state: "visible" });
+}
+
 async function openChoiceWorkshop(page, profile) {
   await openProfile(page, profile);
   const subjectCount = await page.locator(".subject-tile").count();
@@ -193,7 +199,7 @@ async function openChoiceWorkshop(page, profile) {
     for (let topicIndex = 0; topicIndex < topicCount; topicIndex++) {
       await page.locator(".subtopic-card").nth(topicIndex).click();
       if (await page.locator(".option-btn").count() >= 2) return;
-      await clickAction(page, "back-dashboard");
+      await returnToLearningHub(page);
       if (topicIndex < topicCount - 1) await page.locator(".subject-tile").nth(subjectIndex).click();
     }
   }
@@ -211,7 +217,7 @@ async function inspectEveryWorkshop(page, profile) {
       await page.locator(".subtopic-card").nth(topicIndex).click();
       await inspectExercise(page);
       inspected++;
-      await clickAction(page, "back-dashboard");
+      await returnToLearningHub(page);
       if (topicIndex < topicCount - 1) {
         await page.locator(".subject-tile").nth(subjectIndex).click();
       }

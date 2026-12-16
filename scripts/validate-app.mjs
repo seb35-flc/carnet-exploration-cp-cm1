@@ -961,13 +961,22 @@ for (const mission of missionCatalog) {
     else if (step.type === "number") assert.ok(Number.isFinite(Number(step.answer)), "Une étape numérique doit avoir une réponse numérique.");
     else if (step.type === "order") assert.ok(step.items.length === step.answer.length && step.answer.every((item) => step.items.includes(item)),
       "Une étape de classement doit contenir exactement les éléments attendus.");
+    else if (step.type === "clue") assert.ok(step.clues.length >= 2 && step.options.includes(step.answer), "Une enquête doit contenir plusieurs indices et une solution proposée.");
+    else if (step.type === "experiment") assert.ok(step.hypotheses.length >= 2 && step.result && step.conclusionPrompt && step.options.includes(step.answer), "Une expérience doit relier hypothèse, observation et conclusion.");
+    else if (step.type === "scenario") assert.ok(step.options.length >= 2 && step.options.every((option) => option.label && option.consequence), "Un scénario doit présenter plusieurs choix et leurs conséquences.");
+    else if (step.type === "build") assert.ok(step.options.length > step.answer.length && step.answer.every((item) => step.options.includes(item)), "Un défi de construction doit proposer des choix et plusieurs éléments attendus.");
     else assert.fail("Type d'interaction de mission inconnu : " + step.type);
   }
 }
 assert.ok(html.includes('data-action="open-missions"') && html.includes('data-action="start-mission"') &&
   html.includes('data-action="mission-check-choice"') && html.includes('data-action="mission-check-number"') &&
-  html.includes('data-action="mission-check-order"') && html.includes('data-action="mission-next"'),
-  "L'interface doit proposer l'ouverture, les trois formats d'activité et la progression des missions.");
+  html.includes('data-action="mission-check-order"') && html.includes('data-action="mission-reveal-clue"') &&
+  html.includes('data-action="mission-run-experiment"') && html.includes('data-action="mission-scenario"') &&
+  html.includes('data-action="mission-check-build"') && html.includes('data-action="mission-next"'),
+  "L'interface doit proposer les interactions classiques et les nouveaux formats d'aventure.");
+assert.ok(html.includes("function renderExplorationMap()") && html.includes("Mon carnet des découvertes") &&
+  html.includes("discoveryLog: (state.discoveryLog || []).slice(-100)"),
+  "La carte d'exploration et le carnet des découvertes doivent être accessibles et sauvegardés.");
 assert.ok(html.includes("missionProgress: { CP: {}, CM1: {} }") &&
   html.includes("missionSession: state.missionSession || null") &&
   html.includes("missionProgress: state.missionProgress || { CP: {}, CM1: {} }"),

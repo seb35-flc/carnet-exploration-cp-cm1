@@ -6,7 +6,8 @@
   "scripts": {
     "build": "esbuild scripts/native-plugins.js --bundle --platform=browser --format=iife --outfile=www/native-plugins.js",
     "test": "node scripts/validate-app.mjs",
-    "test:functional": "node scripts/functional-smoke.mjs"
+    "test:functional": "node scripts/functional-smoke.mjs",
+    "audit:banks": "node scripts/audit-banks.mjs"
   },
   "dependencies": {
     "@capacitor/android": "^7.4.3",

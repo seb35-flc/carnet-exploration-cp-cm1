@@ -5154,55 +5154,55 @@
 
       // Phase 28 — missions scénarisées, autonomes et indépendantes de Leitner.
       const MISSION_CATALOG = [
-        { id:"cp-foret", profile:"CP", title:"Le mystère de la forêt", pict:"🌳", domains:["Sciences","Lecture"], duration:5, intro:"Les arbres de la forêt changent au fil des saisons. Aide Lila à comprendre ce qu’elle observe.", steps:[
+        { id:"cp-foret", profile:"CP", territory:"Nature & sciences", title:"Le mystère de la forêt", pict:"🌳", domains:["Sciences","Lecture"], duration:5, intro:"Les arbres de la forêt changent au fil des saisons. Aide Lila à comprendre ce qu’elle observe.", steps:[
           { type:"choice", title:"Observer les arbres", prompt:"En automne, que font beaucoup d’arbres à feuilles caduques ?", options:["Ils perdent leurs feuilles","Ils deviennent des animaux","Ils fabriquent de la neige"], answer:"Ils perdent leurs feuilles", hint:"Regarde le sol sous les arbres en automne.", explanation:"Beaucoup d’arbres perdent leurs feuilles pour mieux traverser la saison froide." },
-          { type:"choice", title:"Comprendre le vivant", prompt:"De quoi une plante a-t-elle besoin pour grandir ?", options:["D’eau et de lumière","De bonbons","De bruit"], answer:"D’eau et de lumière", hint:"Pense à ce qu’on apporte à une plante en pot.", explanation:"L’eau, la lumière, l’air et des éléments nutritifs aident les plantes à grandir." },
+          { type:"experiment", title:"Tester une idée", prompt:"Deux petites plantes identiques sont placées dans des conditions différentes.", hypothesisPrompt:"Avant de regarder le résultat, que prédis-tu ?", hypotheses:["La plante arrosée et éclairée grandira mieux","Les deux plantes grandiront sans eau ni lumière"], result:"Après plusieurs jours, la plante qui reçoit de l’eau et de la lumière grandit mieux.", conclusionPrompt:"Quelle explication correspond à l’observation ?", options:["La plante a besoin d’eau et de lumière","La plante préfère rester dans le noir sans eau","La lumière empêche toujours les plantes de pousser"], answer:"La plante a besoin d’eau et de lumière", hint:"Observe ce qui change entre les deux plantes.", explanation:"Une expérience compare des conditions. Ici, l’eau et la lumière favorisent la croissance." },
           { type:"order", title:"Remettre dans l’ordre", prompt:"Replace les étapes de la vie d’une plante dans l’ordre.", items:["La jeune pousse apparaît","La graine germe","La plante grandit"], answer:["La graine germe","La jeune pousse apparaît","La plante grandit"], hint:"Tout commence par la graine.", explanation:"La graine germe, une jeune pousse apparaît, puis la plante grandit." }
         ]},
-        { id:"cp-pont", profile:"CP", title:"Le pont des petits castors", pict:"🪵", domains:["Maths","Sciences"], duration:6, intro:"Les castors veulent traverser un ruisseau. Aide-les à choisir et compter les planches.", steps:[
+        { id:"cp-pont", profile:"CP", territory:"Construire & inventer", title:"Le pont des petits castors", pict:"🪵", domains:["Maths","Sciences"], duration:6, intro:"Les castors veulent traverser un ruisseau. Aide-les à choisir et compter les planches.", steps:[
           { type:"number", title:"Compter les planches", prompt:"Il faut 4 planches sur chaque rive. Combien faut-il de planches en tout ?", answer:8, hint:"Tu peux faire 4 + 4.", explanation:"4 + 4 = 8 planches." },
           { type:"choice", title:"Choisir un matériau", prompt:"Quel matériau résiste bien à l’eau s’il est adapté pour la construction ?", options:["Un bois convenablement protégé","Du papier fin","Du sucre"], answer:"Un bois convenablement protégé", hint:"Les castors utilisent des branches et du bois.", explanation:"Le bois est utilisé pour construire, mais il faut choisir une essence et une conception adaptées à l’eau." },
           { type:"number", title:"Vérifier la longueur", prompt:"Une planche mesure 3 unités. Quelle longueur font 2 planches mises bout à bout ?", answer:6, hint:"Additionne 3 et 3.", explanation:"3 + 3 = 6 unités." }
         ]},
-        { id:"cp-expedition", profile:"CP", title:"La petite expédition", pict:"🧭", domains:["Géographie","Maths"], duration:5, intro:"Tu pars explorer les environs. Observe les repères pour retrouver ton chemin.", steps:[
+        { id:"cp-expedition", profile:"CP", territory:"Explorer le monde", title:"La petite expédition", pict:"🧭", domains:["Géographie","Maths"], duration:5, intro:"Tu pars explorer les environs. Observe les repères pour retrouver ton chemin.", steps:[
           { type:"choice", title:"Lire un plan", prompt:"Sur un plan, à quoi sert un symbole ?", options:["À représenter un lieu ou un objet","À décorer seulement","À donner la météo"], answer:"À représenter un lieu ou un objet", hint:"Une petite image peut représenter une école ou un parc.", explanation:"Les symboles permettent de représenter les lieux sur un plan." },
           { type:"order", title:"Préparer le sac", prompt:"Range ces actions dans un ordre logique avant de partir.", items:["Vérifier la météo","Choisir un itinéraire","Préparer ce qu’il faut emporter"], answer:["Vérifier la météo","Choisir un itinéraire","Préparer ce qu’il faut emporter"], hint:"On se renseigne avant de choisir ce qu’on emporte.", explanation:"On vérifie les conditions, on choisit le trajet puis on prépare son sac." },
-          { type:"choice", title:"Se repérer", prompt:"Quel repère est le plus utile pour retrouver l’école ?", options:["Un bâtiment facile à reconnaître","La couleur de ses chaussures","Le nom d’un animal"], answer:"Un bâtiment facile à reconnaître", hint:"Cherche un élément visible et stable.", explanation:"Un bâtiment remarquable peut servir de repère pour s’orienter." }
+          { type:"scenario", title:"Choisir comment agir", prompt:"Tu ne reconnais plus le chemin pendant la promenade. Que fais-tu ?", options:[{label:"Je m’arrête et je préviens l’adulte qui m’accompagne.", consequence:"Bonne démarche : tu restes avec l’adulte et vous retrouvez ensemble un repère."},{label:"Je pars seul dans une autre direction.", consequence:"C’est risqué : s’éloigner peut rendre les retrouvailles plus difficiles. Mieux vaut rester avec l’adulte."},{label:"Je traverse la route pour chercher un raccourci.", consequence:"Il ne faut pas traverser sans l’adulte. La sécurité passe avant le raccourci."}], hint:"Pense d’abord à ta sécurité.", explanation:"Dans une situation réelle, rester avec l’adulte et demander de l’aide est la conduite la plus sûre." }
         ]},
-        { id:"cp-temps", profile:"CP", title:"Le voyage dans le temps", pict:"⌛", domains:["Histoire","Français"], duration:5, intro:"Une vieille photo a été retrouvée. Aide Noé à comprendre ce qui s’est passé avant et après.", steps:[
+        { id:"cp-temps", profile:"CP", territory:"Voyager dans le temps", title:"Le voyage dans le temps", pict:"⌛", domains:["Histoire","Français"], duration:5, intro:"Une vieille photo a été retrouvée. Aide Noé à comprendre ce qui s’est passé avant et après.", steps:[
           { type:"order", title:"Ranger les moments", prompt:"Range ces moments du plus ancien au plus récent.", items:["Aujourd’hui","Quand j’étais bébé","Quand j’étais à la maternelle"], answer:["Quand j’étais bébé","Quand j’étais à la maternelle","Aujourd’hui"], hint:"Pense à ton âge et aux étapes de ta vie.", explanation:"Bébé vient avant la maternelle, qui vient avant aujourd’hui." },
           { type:"choice", title:"Découvrir une source", prompt:"Que peut nous apprendre une vieille photographie ?", options:["Des informations sur une époque","La météo de demain avec certitude","Le futur"], answer:"Des informations sur une époque", hint:"Une photo montre des personnes, des objets et des lieux.", explanation:"Une photographie est une source qui donne des indices sur le passé." },
           { type:"choice", title:"Comparer", prompt:"Quel objet est le plus souvent associé à la vie quotidienne d’autrefois ?", options:["Une lampe à pétrole","Une tablette récente","Une montre connectée"], answer:"Une lampe à pétrole", hint:"Pense à l’éclairage avant l’électricité dans les maisons.", explanation:"La lampe à pétrole a servi à éclairer avant la généralisation de l’électricité." }
         ]},
-        { id:"cp-animaux", profile:"CP", title:"Les détectives des animaux", pict:"🐾", domains:["Sciences","Lecture"], duration:5, intro:"Des traces mystérieuses sont apparues près de la mare. Observe les indices et découvre qui est passé.", steps:[
-          { type:"choice", title:"Observer les traces", prompt:"Quel indice peut aider à reconnaître un animal ?", options:["La forme de ses empreintes","La couleur du ciel","Le nombre de nuages"], answer:"La forme de ses empreintes", hint:"Regarde ce que ses pattes laissent sur le sol.", explanation:"Les empreintes, les plumes, les poils ou les restes de nourriture sont des indices." },
+        { id:"cp-animaux", profile:"CP", territory:"Nature & sciences", title:"Les détectives des animaux", pict:"🐾", domains:["Sciences","Lecture"], duration:5, intro:"Des traces mystérieuses sont apparues près de la mare. Observe les indices et découvre qui est passé.", steps:[
+          { type:"clue", title:"Suivre les indices", prompt:"Un animal est passé près de la mare. Découvre les indices un par un.", clues:["On trouve de petites plumes au pied d’un arbre.","Les traces au sol montrent trois doigts fins dirigés vers l’avant."], options:["Un oiseau","Un poisson","Un escargot"], answer:"Un oiseau", hint:"Les plumes sont un indice important.", explanation:"Les plumes et la forme des empreintes orientent l’enquête vers un oiseau." },
           { type:"choice", title:"Comprendre son milieu", prompt:"Où une grenouille adulte trouve-t-elle souvent de quoi vivre ?", options:["Près de l’eau et dans des milieux humides","Au milieu d’un désert sec","Dans un volcan"], answer:"Près de l’eau et dans des milieux humides", hint:"La grenouille a besoin d’un milieu humide.", explanation:"Les grenouilles vivent souvent près des mares et autres milieux humides." },
           { type:"number", title:"Compter les pattes", prompt:"Un insecte a 6 pattes. Combien de pattes ont 2 insectes ?", answer:12, hint:"Fais 6 + 6.", explanation:"Deux insectes ont 6 + 6 = 12 pattes." }
         ]},
-        { id:"cm1-pont", profile:"CM1", title:"Construire un pont solide", pict:"🌉", domains:["Maths","Sciences","Logique"], duration:7, intro:"Une rivière coupe le chemin du village. Tu dois concevoir un pont en respectant les mesures et les contraintes.", steps:[
+        { id:"cm1-pont", profile:"CM1", territory:"Construire & inventer", title:"Construire un pont solide", pict:"🌉", domains:["Maths","Sciences","Logique"], duration:7, intro:"Une rivière coupe le chemin du village. Tu dois concevoir un pont en respectant les mesures et les contraintes.", steps:[
           { type:"number", title:"Calculer la portée", prompt:"Le pont doit mesurer 18 m. Chaque module mesure 3 m. Combien de modules faut-il ?", answer:6, hint:"Divise 18 par 3.", explanation:"18 ÷ 3 = 6 modules." },
           { type:"choice", title:"Choisir une structure", prompt:"Quelle forme aide souvent une structure triangulée à rester rigide ?", options:["Des triangles","Des cercles isolés","Des lignes sans liaison"], answer:"Des triangles", hint:"Un triangle garde sa forme plus facilement qu’un quadrilatère articulé.", explanation:"Les triangles sont utilisés dans les structures car ils résistent bien à la déformation." },
           { type:"order", title:"Organiser le chantier", prompt:"Place les étapes dans un ordre logique.", items:["Tester la structure","Étudier le terrain et les besoins","Construire les fondations"], answer:["Étudier le terrain et les besoins","Construire les fondations","Tester la structure"], hint:"On étudie avant de construire, puis on vérifie.", explanation:"On commence par l’étude, on construit, puis on teste la sécurité de l’ouvrage." }
         ]},
-        { id:"cm1-voyage", profile:"CM1", title:"Organiser une expédition", pict:"🗺️", domains:["Géographie","Maths"], duration:7, intro:"Ton équipe prépare un voyage. Il faut lire les informations, choisir un trajet et gérer les distances.", steps:[
+        { id:"cm1-voyage", profile:"CM1", territory:"Explorer le monde", title:"Organiser une expédition", pict:"🗺️", domains:["Géographie","Maths"], duration:7, intro:"Ton équipe prépare un voyage. Il faut lire les informations, choisir un trajet et gérer les distances.", steps:[
           { type:"choice", title:"Choisir une carte", prompt:"Quelle carte est la plus utile pour comparer les reliefs d’une région ?", options:["Une carte topographique","Un plan des lignes de bus","Une affiche publicitaire"], answer:"Une carte topographique", hint:"Elle représente notamment les altitudes.", explanation:"Une carte topographique représente le relief avec des courbes de niveau et des repères." },
           { type:"number", title:"Calculer la distance", prompt:"L’équipe parcourt 12 km le matin et 8 km l’après-midi. Quelle distance totale parcourt-elle ?", answer:20, hint:"Additionne les deux distances.", explanation:"12 + 8 = 20 km." },
-          { type:"order", title:"Préparer le départ", prompt:"Range les décisions dans un ordre prudent.", items:["Vérifier les conditions et le matériel","Définir l’objectif et l’itinéraire","Informer un adulte du trajet prévu"], answer:["Définir l’objectif et l’itinéraire","Vérifier les conditions et le matériel","Informer un adulte du trajet prévu"], hint:"On définit d’abord le projet, puis on vérifie et on prévient.", explanation:"Un départ se prépare en définissant le trajet, en vérifiant le matériel et en informant une personne responsable." }
+          { type:"scenario", title:"Décider face à un imprévu", prompt:"Pendant l’expédition, un sentier est fermé à cause d’un éboulement. Quelle décision prends-tu ?", options:[{label:"Je choisis un itinéraire de remplacement après avoir vérifié qu’il est sûr.", consequence:"Tu adaptes le projet en tenant compte de la sécurité et des informations disponibles."},{label:"Je passe quand même sous les rochers.", consequence:"C’est dangereux. Un itinéraire fermé doit être respecté."},{label:"Je continue sans prévenir le groupe.", consequence:"Le groupe doit rester ensemble et décider d’un nouveau trajet collectivement."}], hint:"Un bon explorateur adapte son plan aux conditions réelles.", explanation:"Une expédition responsable prévoit des solutions de repli et tient compte des consignes de sécurité." }
         ]},
-        { id:"cm1-enquete-temps", profile:"CM1", title:"L’enquête des archives", pict:"📜", domains:["Histoire","Français"], duration:7, intro:"Tu dois reconstituer l’histoire d’un lieu à partir de documents qui ne racontent pas tous la même chose.", steps:[
+        { id:"cm1-enquete-temps", profile:"CM1", territory:"Voyager dans le temps", title:"L’enquête des archives", pict:"📜", domains:["Histoire","Français"], duration:7, intro:"Tu dois reconstituer l’histoire d’un lieu à partir de documents qui ne racontent pas tous la même chose.", steps:[
           { type:"order", title:"Reconstituer la chronologie", prompt:"Replace ces événements dans l’ordre chronologique.", items:["La Révolution française commence","Le Moyen Âge se termine en Europe occidentale","La monarchie absolue se développe en France"], answer:["Le Moyen Âge se termine en Europe occidentale","La monarchie absolue se développe en France","La Révolution française commence"], hint:"Le Moyen Âge précède l’époque moderne, puis vient 1789.", explanation:"La fin du Moyen Âge précède l’époque moderne et la Révolution française de 1789." },
           { type:"choice", title:"Comparer les sources", prompt:"Deux documents donnent des versions différentes. Que faut-il faire ?", options:["Comparer leur date, leur auteur et leur contexte","Choisir celui qui semble le plus joli","Ignorer les deux"], answer:"Comparer leur date, leur auteur et leur contexte", hint:"Demande-toi qui a produit chaque document et pourquoi.", explanation:"Le contexte, l’auteur et la date aident à comprendre la portée et les limites d’une source." },
           { type:"number", title:"Lire une frise", prompt:"Sur une frise, un événement date de 1789 et un autre de 1792. Combien d’années les séparent ?", answer:3, hint:"Calcule 1792 − 1789.", explanation:"1792 − 1789 = 3 ans." }
         ]},
-        { id:"cm1-info", profile:"CM1", title:"Alerte à la fausse information", pict:"🕵️", domains:["Esprit critique","Français","Numérique"], duration:7, intro:"Un message étonnant circule dans le village. Avant de le partager, mène l’enquête.", steps:[
+        { id:"cm1-info", profile:"CM1", territory:"Comprendre le numérique", title:"Alerte à la fausse information", pict:"🕵️", domains:["Esprit critique","Français","Numérique"], duration:7, intro:"Un message étonnant circule dans le village. Avant de le partager, mène l’enquête.", steps:[
           { type:"choice", title:"Repérer une source", prompt:"Quel indice renforce le plus la fiabilité d’une information ?", options:["Une source identifiable qui donne des preuves vérifiables","Un titre écrit en très gros","Beaucoup d’émojis"], answer:"Une source identifiable qui donne des preuves vérifiables", hint:"Il faut pouvoir retrouver l’origine et vérifier les éléments.", explanation:"Une source identifiable, des preuves et des confirmations indépendantes renforcent la fiabilité." },
           { type:"choice", title:"Vérifier une image", prompt:"Une photo peut-elle être vraie mais utilisée pour raconter une fausse histoire ?", options:["Oui, si elle vient d’un autre lieu ou d’une autre date","Non, une photo prouve toujours le texte","Seulement si elle est en noir et blanc"], answer:"Oui, si elle vient d’un autre lieu ou d’une autre date", hint:"Une image peut être sortie de son contexte.", explanation:"Une image authentique peut être présentée hors contexte. Il faut vérifier sa date et son origine." },
           { type:"order", title:"Vérifier avant de partager", prompt:"Range les réflexes dans un ordre utile.", items:["Chercher une confirmation indépendante","Identifier l’auteur et la date","Lire le message sans se fier au seul titre"], answer:["Lire le message sans se fier au seul titre","Identifier l’auteur et la date","Chercher une confirmation indépendante"], hint:"Commence par lire, puis identifie la source et recoupe.", explanation:"Lire le contenu, identifier la source et recouper l’information sont de bons réflexes." }
         ]},
-        { id:"cm1-robot", profile:"CM1", title:"La mission du robot explorateur", pict:"🤖", domains:["Sciences","Maths","Technologie"], duration:7, intro:"Un petit robot doit explorer une salle sans heurter les obstacles. Programme son parcours avec méthode.", steps:[
+        { id:"cm1-robot", profile:"CM1", territory:"Construire & inventer", title:"La mission du robot explorateur", pict:"🤖", domains:["Sciences","Maths","Technologie"], duration:7, intro:"Un petit robot doit explorer une salle sans heurter les obstacles. Programme son parcours avec méthode.", steps:[
           { type:"choice", title:"Comprendre le capteur", prompt:"À quoi sert un capteur de distance sur un robot ?", options:["À détecter qu’un obstacle est proche","À choisir une couleur préférée","À recharger la batterie"], answer:"À détecter qu’un obstacle est proche", hint:"Le capteur mesure ou estime l’éloignement d’un objet.", explanation:"Un capteur de distance aide le robot à détecter les obstacles autour de lui." },
           { type:"number", title:"Calculer le déplacement", prompt:"Le robot avance de 4 cm à chaque instruction. Quelle distance parcourt-il avec 5 instructions identiques ?", answer:20, hint:"Multiplie 4 par 5.", explanation:"4 × 5 = 20 cm." },
-          { type:"order", title:"Programmer la sécurité", prompt:"Range les actions pour éviter une collision.", items:["Reprendre le déplacement si le chemin est libre","Détecter l’obstacle","S’arrêter si un obstacle est proche"], answer:["Détecter l’obstacle","S’arrêter si un obstacle est proche","Reprendre le déplacement si le chemin est libre"], hint:"Le robot doit d’abord détecter, puis décider.", explanation:"Le robot détecte l’obstacle, s’arrête si nécessaire, puis repart quand le chemin est libre." }
+          { type:"build", title:"Équiper le robot", prompt:"Le robot doit avancer sur un sol irrégulier et éviter les obstacles. Choisis les deux éléments les plus utiles.", options:["Des roues adaptées au terrain","Un capteur de distance","Une guirlande décorative","Un haut-parleur très puissant"], answer:["Des roues adaptées au terrain","Un capteur de distance"], hint:"Pense au déplacement sur le sol et à la détection des obstacles.", explanation:"Des roues adaptées facilitent le déplacement et un capteur de distance aide à repérer les obstacles." }
         ]}
       ];
 
@@ -5220,7 +5220,7 @@
         if (!mission) return;
         const saved = state.missionSession && state.missionSession.profile === profile && state.missionSession.id === id && !state.missionSession.finished
           ? state.missionSession : null;
-        state.missionSession = saved || { profile: profile, id: id, stepIndex: 0, selected: null, order: null, hintVisible: false, feedback: "", stepDone: false, finished: false };
+        state.missionSession = saved || { profile: profile, id: id, stepIndex: 0, selected: null, order: null, hintVisible: false, feedback: "", stepDone: false, finished: false, cluesRevealed: 0, hypothesisSelected: null, experimentRevealed: false, scenarioChoice: null, buildChoices: [] };
         const step = mission.steps[state.missionSession.stepIndex] || mission.steps[0];
         if (step.type === "order" && !Array.isArray(state.missionSession.order)) state.missionSession.order = step.items.slice();
         state.view = "mission";
@@ -5261,6 +5261,18 @@
           activity = '<div class="subtopic-list mt-3">' + step.options.map(function (option) {
             return '<button class="option-btn" data-action="mission-choice" data-answer="' + escapeHtml(option) + '" ' + (session.selected === option ? 'aria-pressed="true" style="border-color:var(--accent-maths);"' : '') + '>' + escapeHtml(option) + '</button>';
           }).join("") + '</div><button class="btn btn-primary mt-3" data-action="mission-check-choice" ' + (!session.selected || session.stepDone ? "disabled" : "") + '>Vérifier</button>';
+        } else if (step.type === "clue") {
+          const clues = (step.clues || []).slice(0, Number(session.cluesRevealed) || 0);
+          activity = '<div class="pin-card mt-3"><strong>Indices découverts</strong>' + (clues.length ? '<ol>' + clues.map(function (clue) { return '<li class="small">' + escapeHtml(clue) + '</li>'; }).join("") + '</ol>' : '<p class="small muted">Aucun indice révélé pour le moment.</p>') + '</div>' +
+            '<button class="btn mt-2" data-action="mission-reveal-clue" ' + (session.cluesRevealed >= step.clues.length || session.stepDone ? "disabled" : "") + '>🔎 Révéler un indice</button>' +
+            (session.cluesRevealed > 0 ? '<div class="subtopic-list mt-3">' + step.options.map(function (option) { return '<button class="option-btn" data-action="mission-choice" data-answer="' + escapeHtml(option) + '" ' + (session.selected === option ? 'aria-pressed="true" style="border-color:var(--accent-maths);"' : '') + '>' + escapeHtml(option) + '</button>'; }).join("") + '</div><button class="btn btn-primary mt-3" data-action="mission-check-choice" ' + (!session.selected || session.stepDone ? "disabled" : "") + '>Valider mon enquête</button>' : '');
+        } else if (step.type === "experiment") {
+          activity = '<div class="pin-card mt-3"><strong>Mon hypothèse</strong><p class="small">' + escapeHtml(step.hypothesisPrompt) + '</p><div class="subtopic-list">' + step.hypotheses.map(function (hypothesis) { return '<button class="option-btn" data-action="mission-hypothesis" data-hypothesis="' + escapeHtml(hypothesis) + '" ' + (session.hypothesisSelected === hypothesis ? 'aria-pressed="true" style="border-color:var(--accent-maths);"' : '') + '>' + escapeHtml(hypothesis) + '</button>'; }).join("") + '</div><button class="btn btn-primary mt-2" data-action="mission-run-experiment" ' + (!session.hypothesisSelected || session.experimentRevealed ? "disabled" : "") + '>Lancer l’expérience</button></div>' +
+            (session.experimentRevealed ? '<div class="feedback-box mt-2"><strong>Observation</strong><p class="small">' + escapeHtml(step.result) + '</p><strong>' + escapeHtml(step.conclusionPrompt) + '</strong><div class="subtopic-list mt-2">' + step.options.map(function (option) { return '<button class="option-btn" data-action="mission-choice" data-answer="' + escapeHtml(option) + '" ' + (session.selected === option ? 'aria-pressed="true" style="border-color:var(--accent-maths);"' : '') + '>' + escapeHtml(option) + '</button>'; }).join("") + '</div><button class="btn btn-primary mt-2" data-action="mission-check-choice" ' + (!session.selected || session.stepDone ? "disabled" : "") + '>Valider la conclusion</button></div>' : '');
+        } else if (step.type === "scenario") {
+          activity = '<div class="subtopic-list mt-3">' + step.options.map(function (option, optionIndex) { return '<button class="option-btn" data-action="mission-scenario" data-option-index="' + optionIndex + '" ' + (session.scenarioChoice === optionIndex ? 'aria-pressed="true"' : '') + '>' + escapeHtml(option.label) + '</button>'; }).join("") + '</div>';
+        } else if (step.type === "build") {
+          activity = '<p class="small muted mt-2">Tu peux choisir plusieurs éléments.</p><div class="subtopic-list mt-3">' + step.options.map(function (option) { const selected = (session.buildChoices || []).includes(option); return '<button class="option-btn" data-action="mission-build-toggle" data-item="' + escapeHtml(option) + '" aria-pressed="' + selected + '" ' + (selected ? 'style="border-color:var(--accent-maths);"' : '') + '>' + escapeHtml(option) + (selected ? ' ✓' : '') + '</button>'; }).join("") + '</div><button class="btn btn-primary mt-3" data-action="mission-check-build" ' + (session.stepDone ? "disabled" : "") + '>Valider mon équipement</button>';
         } else if (step.type === "number") {
           activity = '<div class="mt-3"><label class="small" for="mission-number">Ta réponse</label><input id="mission-number" inputmode="decimal" type="number" value="' + escapeHtml(session.numberValue == null ? "" : session.numberValue) + '" placeholder="Écris le nombre" ' + (session.stepDone ? "disabled" : "") + '><button class="btn btn-primary mt-2" data-action="mission-check-number" ' + (session.stepDone ? "disabled" : "") + '>Vérifier</button></div>';
         } else if (step.type === "order") {
@@ -5950,9 +5962,48 @@
             state.missionSession.feedback = "";
             render();
           }
+        } else if (action === "mission-reveal-clue") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          if (ms && step && step.type === "clue" && !ms.stepDone && ms.cluesRevealed < step.clues.length) {
+            ms.cluesRevealed += 1; ms.hintVisible = false; saveState(); render();
+          }
+        } else if (action === "mission-hypothesis") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          const hypothesis = target.getAttribute("data-hypothesis");
+          if (ms && step && step.type === "experiment" && !ms.experimentRevealed && step.hypotheses.includes(hypothesis)) {
+            ms.hypothesisSelected = hypothesis; render();
+          }
+        } else if (action === "mission-run-experiment") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          if (ms && step && step.type === "experiment" && ms.hypothesisSelected && !ms.experimentRevealed) {
+            ms.experimentRevealed = true; saveState(); render();
+          }
+        } else if (action === "mission-scenario") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          const choice = Number(target.getAttribute("data-option-index"));
+          if (ms && step && step.type === "scenario" && !ms.stepDone && step.options[choice]) {
+            ms.scenarioChoice = choice; ms.stepDone = true; ms.feedback = step.options[choice].consequence; saveState(); render();
+          }
+        } else if (action === "mission-build-toggle") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          const item = target.getAttribute("data-item");
+          if (ms && step && step.type === "build" && !ms.stepDone && step.options.includes(item)) {
+            ms.buildChoices = Array.isArray(ms.buildChoices) ? ms.buildChoices.slice() : [];
+            ms.buildChoices = ms.buildChoices.includes(item) ? ms.buildChoices.filter(function (value) { return value !== item; }) : ms.buildChoices.concat([item]);
+            render();
+          }
+        } else if (action === "mission-check-build") {
+          const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
+          if (ms && step && step.type === "build" && !ms.stepDone) {
+            const selected = (ms.buildChoices || []).slice().sort(), expected = step.answer.slice().sort();
+            const correct = selected.length === expected.length && selected.every(function (item, index) { return item === expected[index]; });
+            if (correct) { ms.stepDone = true; ms.feedback = "Bien conçu ! " + step.explanation; }
+            else { ms.feedback = "Il manque peut-être un élément important, ou un choix n’est pas adapté. " + step.hint; }
+            saveState(); render();
+          }
         } else if (action === "mission-check-choice") {
           const ms = state.missionSession, mm = ms && getMission(ms.profile, ms.id), step = mm && mm.steps[ms.stepIndex];
-          if (ms && step && step.type === "choice" && !ms.stepDone) {
+          if (ms && step && (step.type === "choice" || step.type === "clue" || step.type === "experiment") && !ms.stepDone) {
             if (ms.selected === step.answer) { ms.stepDone = true; ms.feedback = "Bien joué ! " + step.explanation; }
             else { ms.feedback = "Pas encore. Essaie une autre piste : " + step.hint; }
             saveState(); render();
@@ -5993,6 +6044,7 @@
               ms.finished = true;
             } else {
               ms.stepIndex += 1; ms.selected = null; ms.numberValue = ""; ms.feedback = ""; ms.stepDone = false; ms.hintVisible = false; ms.order = null;
+              ms.cluesRevealed = 0; ms.hypothesisSelected = null; ms.experimentRevealed = false; ms.scenarioChoice = null; ms.buildChoices = [];
               const nextStep = mm.steps[ms.stepIndex];
               if (nextStep.type === "order") ms.order = nextStep.items.slice();
             }

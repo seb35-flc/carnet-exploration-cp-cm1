@@ -439,8 +439,8 @@ try {
         for (let optionIndex = 0; optionIndex < count && !solved; optionIndex++) {
           await page.locator(".option-btn").nth(optionIndex).click();
           await clickAction(page, "mission-check-choice");
-          await page.locator(".feedback-box").waitFor({ state: "visible" });
-          solved = await page.locator(".feedback-box").evaluate((node) => node.classList.contains("ok"));
+          await page.locator(".feedback-box[role=\"status\"]").waitFor({ state: "visible" });
+          solved = await page.locator(".feedback-box[role=\"status\"]").evaluate((node) => node.classList.contains("ok"));
         }
         assert.equal(solved, true, "Une étape à choix doit pouvoir être résolue.");
       } else if (await page.locator("#mission-number").count()) {
@@ -499,8 +499,8 @@ try {
     for (let index = 0; index < count && !solved; index++) {
       await page.locator('[data-action="mission-choice"]').nth(index).click();
       await clickAction(page, "mission-check-choice");
-      await page.locator(".feedback-box").waitFor({ state: "visible" });
-      solved = await page.locator(".feedback-box").evaluate((node) => node.classList.contains("ok"));
+      await page.locator(".feedback-box[role=\"status\"]").waitFor({ state: "visible" });
+      solved = await page.locator(".feedback-box[role=\"status\"]").evaluate((node) => node.classList.contains("ok"));
     }
     assert.equal(solved, true, "La conclusion d'une mission doit pouvoir être validée.");
   }
@@ -548,8 +548,8 @@ try {
         for (let index = 0; index < count && !solved; index++) {
           await page.locator('[data-action="mission-choice"]').nth(index).click();
           await clickAction(page, "mission-check-choice");
-          await page.locator(".feedback-box").waitFor({ state: "visible" });
-          solved = await page.locator(".feedback-box").evaluate((node) => node.classList.contains("ok"));
+          await page.locator(".feedback-box[role=\"status\"]").waitFor({ state: "visible" });
+          solved = await page.locator(".feedback-box[role=\"status\"]").evaluate((node) => node.classList.contains("ok"));
         }
         assert.equal(solved, true, "Une étape à choix doit être résoluble.");
       }

@@ -896,8 +896,8 @@ console.log("Phase 24 : parcours Philosophie/Créativité, différenciation CP/C
 assert.ok(html.includes('CLUB DES PETITS PHILOSOPHES') && html.includes('LABORATOIRE DES INVENTEURS') &&
   html.includes('workshop-scene-label') && html.includes('workshop-banner'),
   "Les ateliers doivent avoir une identité visuelle et une mise en situation distinctes.");
-assert.ok(reflectionBank.filter((item) => item.profile === "CP").length >= 4 &&
-  creativeBank.filter((item) => item.profile === "CP").length >= 4 &&
+assert.ok(reflectionBank.filter((item) => item.profile === "CP").length >= 10 &&
+  creativeBank.filter((item) => item.profile === "CP").length >= 10 &&
   creativeBank.filter((item) => item.profile === "CM1").length >= 19,
   "Les banques doivent contenir des missions CP et CM1 en nombre suffisant.");
 assert.ok(creativeBank.filter((item) => item.profile === "CP").every((item) => item.interaction) &&

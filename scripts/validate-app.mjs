@@ -981,6 +981,8 @@ assert.ok(html.includes("missionProgress: { CP: {}, CM1: {} }") &&
   html.includes("missionSession: state.missionSession || null") &&
   html.includes("missionProgress: state.missionProgress || { CP: {}, CM1: {} }"),
   "La progression et la reprise des missions doivent être sauvegardées localement.");
-assert.ok(html.includes("boîtes de révision") && html.includes("missionCompleted"),
-  "Les missions doivent être suivies par les parents sans modifier la méthode Leitner.");
+assert.ok(html.includes("boîtes de révision") && html.includes("missionCompleted") &&
+  html.includes("Missions & découvertes") && html.includes('data-action="parent-propose-mission"') &&
+  html.includes("suggestedMissions") && html.includes("Une mission t’attend !"),
+  "Les parents doivent suivre les missions, proposer une aventure et laisser Leitner indépendant.");
 console.log("Phase 28.1 : 10 missions, deux profils, interactions variées, indices, explications et sauvegarde vérifiés.");

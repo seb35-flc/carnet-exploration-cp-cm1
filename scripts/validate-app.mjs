@@ -935,3 +935,5 @@ console.log("Phase 27 : 34 nouvelles questions sciences, histoire et géographie
 
 
 // Phase 27 : validation exécutée après correction de la séparation de la banque éditoriale.
+
+// Phase 27 : banques enrichies rattachées à EDITORIAL_BANK.

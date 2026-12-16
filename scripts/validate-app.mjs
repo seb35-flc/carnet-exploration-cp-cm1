@@ -825,6 +825,26 @@ for (const profile of ["CP","CM1"]) {
 
 assert.ok(creativeBank.length >= 12 && creativeBank.every((item) => item.activityLabel && item.perspectives.length >= 3),
   "La banque créative CM1 doit proposer au moins douze défis guidés avec plusieurs pistes.");
+const interactiveActivities = creativeBank.filter((item) => item.interaction);
+assert.ok(interactiveActivities.length >= 9, "La banque créative doit proposer au moins neuf activités interactives.");
+assert.ok(interactiveActivities.some((item) => item.interaction.type === "sort") &&
+  interactiveActivities.some((item) => item.interaction.type === "classify") &&
+  interactiveActivities.some((item) => item.interaction.type === "scenario"),
+  "Les activités interactives doivent couvrir le classement, le tri et les scénarios à conséquences.");
+for (const item of interactiveActivities) {
+  const interaction = item.interaction;
+  assert.ok(interaction.instruction && item.prompt && item.explanation, "Chaque interaction doit avoir une consigne et une explication.");
+  if (interaction.type === "sort") {
+    assert.equal(interaction.items.length, interaction.correctOrder.length, "Un tri doit fournir autant de cartes que de positions attendues.");
+    assert.deepEqual([...interaction.items].sort(), [...interaction.correctOrder].sort(), "Les cartes d'un tri doivent correspondre à la solution.");
+  } else if (interaction.type === "classify") {
+    assert.ok(interaction.categories.length >= 2 && interaction.items.every((entry) => interaction.categories.includes(entry.category)),
+      "Chaque carte à classer doit avoir une catégorie valide.");
+  } else if (interaction.type === "scenario") {
+    assert.ok(interaction.options.length >= 2 && interaction.options.every((option) => option.label && option.consequence),
+      "Chaque scénario doit proposer plusieurs choix et leurs conséquences.");
+  }
+}
 assert.ok(html.includes("guidedSteps") && html.includes('data-action="guided-next"') &&
   html.includes('data-action="guided-scale"') && html.includes('data-action="guided-adult-help"'),
   "Les activités ouvertes doivent proposer une progression guidée, un curseur et une aide facultative pour l'adulte.");

@@ -346,6 +346,17 @@
     .guided-range { width: 100%; min-height: 44px; accent-color: var(--accent-civisme); cursor: pointer; }
     .guided-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
     .guided-actions .btn { flex: 1 1 150px; }
+    .guided-interaction { display: grid; gap: 10px; margin-top: 12px; }
+    .guided-sort-list, .guided-classify-list { display: grid; gap: 8px; }
+    .guided-sort-row, .guided-classify-card { padding: 10px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--bg-card); }
+    .guided-sort-row { display: flex; align-items: center; gap: 8px; }
+    .guided-sort-row strong { flex: 1; }
+    .guided-sort-row .btn { min-width: 42px; min-height: 42px; padding: 6px; }
+    .guided-category-options { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .guided-category-options .btn { min-height: 38px; padding: 6px 10px; }
+    .guided-scenario-option { width: 100%; text-align: left; padding: 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--bg-card); color: var(--ink-primary); font: inherit; cursor: pointer; }
+    .guided-scenario-option[aria-pressed="true"] { border-color: var(--accent-civisme); background: var(--accent-civisme-bg); }
+    .guided-interaction-feedback { padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-subtle); }
     .num-display-box {
       display: flex;
       align-items: center;
@@ -1802,7 +1813,324 @@
   {"id":"crea-13","profile":"CM1","subject":"creativite","subtopic":"cm1_crea_imagination","activityLabel":"Défi créatif","context":"Ton école souhaite réduire les déchets pendant les repas.","prompt":"Imagine une solution simple pour produire moins de déchets à la cantine.","perspectives":["Quels déchets pourraient être évités ou réutilisés ?","Comment convaincre les élèves et les adultes ?","Comment mesurer si ton idée fonctionne ?"],"explanation":"Dessine ou décris ton projet. Explique comment il pourrait être testé."},
   {"id":"crea-14","profile":"CM1","subject":"creativite","subtopic":"cm1_crea_imagination","activityLabel":"Défi créatif","context":"Tu dois inventer un jeu auquel peuvent participer des enfants d'âges différents.","prompt":"Crée les règles d'un jeu amusant, accessible et équitable.","perspectives":["Quel matériel faut-il ?","Comment gagner ou réussir ensemble ?","Comment adapter le jeu aux plus jeunes ?"],"explanation":"Présente les règles en quelques étapes et imagine une première partie."},
   {"id":"crea-15","profile":"CM1","subject":"creativite","subtopic":"cm1_crea_imagination","activityLabel":"Défi créatif","context":"Une petite bibliothèque de quartier veut attirer les enfants qui n'aiment pas encore lire.","prompt":"Imagine un lieu ou une activité qui donne envie de découvrir des histoires.","perspectives":["Comment rendre le lieu accueillant ?","Quelles activités peuvent accompagner les livres ?","Comment laisser chacun choisir ce qu'il aime ?"],"explanation":"Propose une idée originale et explique à qui elle pourrait donner envie de participer."}
-
+,
+  {
+    "id": "crea-16",
+    "context": "Un papillon commence sa vie sous la forme d'un minuscule œuf posé sur une feuille.",
+    "prompt": "Remets les grandes étapes de la vie du papillon dans le bon ordre.",
+    "interaction": {
+      "type": "sort",
+      "instruction": "Déplace les cartes avec les flèches pour reconstituer le cycle.",
+      "items": [
+        "Papillon adulte",
+        "Chenille",
+        "Chrysalide",
+        "Œuf"
+      ],
+      "correctOrder": [
+        "Œuf",
+        "Chenille",
+        "Chrysalide",
+        "Papillon adulte"
+      ]
+    },
+    "perspectives": [
+      "Pourquoi le papillon change-t-il autant de forme ?",
+      "Que pourrait-il se passer si une étape était perturbée ?",
+      "Comment chaque étape prépare-t-elle la suivante ?"
+    ],
+    "explanation": "Le papillon passe par quatre étapes : œuf, chenille, chrysalide puis adulte.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-17",
+    "context": "Une graine tombe dans un endroit où elle peut recevoir de l'eau et de la lumière.",
+    "prompt": "Replace les étapes de la germination dans l'ordre.",
+    "interaction": {
+      "type": "sort",
+      "instruction": "Organise les étapes du début à la jeune plante.",
+      "items": [
+        "Les premières feuilles apparaissent",
+        "La racine sort de la graine",
+        "La tige pousse vers la lumière",
+        "La graine absorbe de l'eau"
+      ],
+      "correctOrder": [
+        "La graine absorbe de l'eau",
+        "La racine sort de la graine",
+        "La tige pousse vers la lumière",
+        "Les premières feuilles apparaissent"
+      ]
+    },
+    "perspectives": [
+      "De quoi une jeune plante a-t-elle besoin ?",
+      "Comment pourrais-tu observer sa croissance ?",
+      "Pourquoi la lumière est-elle utile à la jeune plante ?"
+    ],
+    "explanation": "La graine absorbe d'abord de l'eau, puis la racine et la tige se développent.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-18",
+    "context": "Une petite ville veut mieux organiser ses déplacements.",
+    "prompt": "Classe ces moyens de transport selon leur impact habituel sur l'environnement.",
+    "interaction": {
+      "type": "classify",
+      "instruction": "Choisis une catégorie pour chaque moyen de transport. Il s'agit d'une comparaison générale pour un trajet court.",
+      "categories": [
+        "Très faible émission directe",
+        "Émission avec moteur"
+      ],
+      "items": [
+        {
+          "label": "Marche à pied",
+          "category": "Très faible émission directe"
+        },
+        {
+          "label": "Vélo",
+          "category": "Très faible émission directe"
+        },
+        {
+          "label": "Voiture thermique",
+          "category": "Émission avec moteur"
+        },
+        {
+          "label": "Bus diesel",
+          "category": "Émission avec moteur"
+        }
+      ]
+    },
+    "perspectives": [
+      "Pourquoi la distance du trajet compte-t-elle ?",
+      "Quels autres critères peut-on prendre en compte ?",
+      "Le nombre de voyageurs change-t-il la comparaison ?"
+    ],
+    "explanation": "La marche et le vélo n'émettent pas directement de gaz d'échappement. Les véhicules motorisés en émettent pendant leur utilisation.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-19",
+    "context": "Tu prépares une journée d'exploration dans une forêt avec ta classe.",
+    "prompt": "Classe les objets selon leur utilité pour une sortie respectueuse de la nature.",
+    "interaction": {
+      "type": "classify",
+      "instruction": "Associe chaque objet à la catégorie qui lui convient le mieux.",
+      "categories": [
+        "Utile pour observer sans abîmer",
+        "À éviter dans la nature"
+      ],
+      "items": [
+        {
+          "label": "Carnet de notes",
+          "category": "Utile pour observer sans abîmer"
+        },
+        {
+          "label": "Jumelles",
+          "category": "Utile pour observer sans abîmer"
+        },
+        {
+          "label": "Enceinte très bruyante",
+          "category": "À éviter dans la nature"
+        },
+        {
+          "label": "Déchets laissés au sol",
+          "category": "À éviter dans la nature"
+        }
+      ]
+    },
+    "perspectives": [
+      "Comment observer un animal sans le déranger ?",
+      "Que faut-il rapporter après la sortie ?",
+      "Pourquoi vaut-il mieux garder ses distances avec les animaux ?"
+    ],
+    "explanation": "Un carnet et des jumelles permettent d'observer à distance. Le bruit et les déchets peuvent déranger ou polluer.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-20",
+    "context": "Tu découvres plusieurs informations sur un sujet dans des livres et sur Internet.",
+    "prompt": "Classe les réflexes qui aident à vérifier une information.",
+    "interaction": {
+      "type": "classify",
+      "instruction": "Choisis si le geste aide à vérifier l'information ou s'il ne suffit pas.",
+      "categories": [
+        "Bon réflexe",
+        "Pas suffisant"
+      ],
+      "items": [
+        {
+          "label": "Comparer plusieurs sources fiables",
+          "category": "Bon réflexe"
+        },
+        {
+          "label": "Vérifier la date de publication",
+          "category": "Bon réflexe"
+        },
+        {
+          "label": "Croire une information parce qu'elle est très partagée",
+          "category": "Pas suffisant"
+        },
+        {
+          "label": "Lire seulement le titre",
+          "category": "Pas suffisant"
+        }
+      ]
+    },
+    "perspectives": [
+      "Pourquoi une information ancienne peut-elle être trompeuse ?",
+      "Qui a publié cette information et dans quel but ?",
+      "Pourquoi est-il utile de comparer des sources différentes ?"
+    ],
+    "explanation": "Comparer les sources, regarder la date et identifier l'auteur aide à vérifier une information.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-21",
+    "context": "Pendant un travail de groupe, deux élèves veulent utiliser la même idée et commencent à se disputer.",
+    "prompt": "Choisis une manière de faire avancer le groupe sans mettre quelqu'un de côté.",
+    "interaction": {
+      "type": "scenario",
+      "instruction": "Choisis une réaction, puis découvre ce qu'elle peut entraîner.",
+      "options": [
+        {
+          "label": "Écouter les deux idées et chercher un mélange des propositions",
+          "consequence": "Chacun peut expliquer son idée. Le groupe peut trouver une solution nouvelle, même si cela demande un peu de temps."
+        },
+        {
+          "label": "Imposer immédiatement l'idée de l'élève le plus rapide",
+          "consequence": "Le groupe avance peut-être vite, mais certains élèves risquent de ne plus participer."
+        },
+        {
+          "label": "Abandonner le travail",
+          "consequence": "La dispute s'arrête, mais le groupe n'a pas encore résolu le problème."
+        }
+      ]
+    },
+    "perspectives": [
+      "Quelle autre solution pourrait fonctionner ?",
+      "Comment vérifier que chacun a pu s'exprimer ?",
+      "Que faire si aucun compromis ne convient au groupe ?"
+    ],
+    "explanation": "Écouter et chercher un compromis favorise la coopération. Il est possible de discuter d'autres solutions.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-22",
+    "context": "Tu trouves une information surprenante dans une vidéo partagée sur un réseau social.",
+    "prompt": "Que pourrais-tu faire avant de croire ou de partager cette information ?",
+    "interaction": {
+      "type": "scenario",
+      "instruction": "Choisis ton premier réflexe et observe ses conséquences possibles.",
+      "options": [
+        {
+          "label": "Chercher la même information auprès de sources reconnues",
+          "consequence": "Tu peux comparer les explications et repérer si l'information est confirmée."
+        },
+        {
+          "label": "La partager tout de suite parce qu'elle est étonnante",
+          "consequence": "Une information fausse peut se propager à beaucoup de personnes."
+        },
+        {
+          "label": "Regarder uniquement le nombre de vues",
+          "consequence": "La popularité d'une vidéo ne prouve pas que son contenu est vrai."
+        }
+      ]
+    },
+    "perspectives": [
+      "Quels indices peuvent montrer qu'une vidéo cherche à provoquer une réaction ?",
+      "Pourquoi faut-il parfois prendre son temps ?",
+      "Comment retrouver l'origine de l'information ?"
+    ],
+    "explanation": "Une information mérite d'être vérifiée avant d'être partagée. Le nombre de vues ne garantit pas sa fiabilité.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-23",
+    "context": "Dans la cour, tu vois un enfant rester seul alors qu'il semble vouloir rejoindre un jeu.",
+    "prompt": "Choisis une façon respectueuse de l'aider à participer.",
+    "interaction": {
+      "type": "scenario",
+      "instruction": "Choisis une réaction et découvre ce qu'elle peut provoquer.",
+      "options": [
+        {
+          "label": "Lui demander s'il souhaite rejoindre le jeu",
+          "consequence": "Tu lui laisses le choix et lui montres qu'il peut être accueilli."
+        },
+        {
+          "label": "Décider à sa place et le pousser dans le groupe",
+          "consequence": "Même avec une bonne intention, tu risques de ne pas respecter ce qu'il souhaite."
+        },
+        {
+          "label": "Parler de lui sans lui adresser la parole",
+          "consequence": "Il peut se sentir observé sans être réellement invité."
+        }
+      ]
+    },
+    "perspectives": [
+      "Comment respecter sa réponse s'il préfère rester seul ?",
+      "Que pourrait faire le groupe pour être plus accueillant ?",
+      "Comment réagir si l'enfant refuse l'invitation ?"
+    ],
+    "explanation": "Proposer son aide et écouter la réponse permet de respecter l'autre.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  },
+  {
+    "id": "crea-24",
+    "context": "Une rivière près d'un village contient de plus en plus de déchets.",
+    "prompt": "Choisis une première action utile pour comprendre et améliorer la situation.",
+    "interaction": {
+      "type": "scenario",
+      "instruction": "Choisis une action de départ et découvre ses effets possibles.",
+      "options": [
+        {
+          "label": "Observer les lieux sans danger et demander conseil à un adulte",
+          "consequence": "On peut repérer les zones concernées et prévenir les personnes capables d'agir en sécurité."
+        },
+        {
+          "label": "Entrer dans l'eau pour retirer tous les déchets",
+          "consequence": "Cela peut être dangereux : l'eau, les berges ou les déchets peuvent présenter des risques."
+        },
+        {
+          "label": "Accuser immédiatement une personne",
+          "consequence": "Sans preuve, on risque de se tromper et de ne pas résoudre le problème."
+        }
+      ]
+    },
+    "perspectives": [
+      "Quelles personnes ou associations pourraient aider ?",
+      "Comment éviter que les déchets reviennent ?",
+      "Pourquoi faut-il agir avec des personnes équipées ?"
+    ],
+    "explanation": "Observer sans se mettre en danger et demander l'aide d'adultes permet de préparer une action utile.",
+    "profile": "CM1",
+    "subject": "creativite",
+    "subtopic": "cm1_crea_imagination",
+    "activityLabel": "Défi interactif"
+  }
 ];
 
       // Générateur procédural massivement étoffé (x10+ combinaisons sur tous les thèmes)
@@ -3407,7 +3735,7 @@
             prompt: subObj.mode === "reflection" ? "Quelle est ta première impression ?" : "À quel point cette idée te plaît-elle ?",
             lowLabel: subObj.mode === "reflection" ? "Pas du tout d’accord" : "Un peu",
             highLabel: subObj.mode === "reflection" ? "Tout à fait d’accord" : "Beaucoup"
-          }].concat((chosen.perspectives || []).map(function (question) {
+          }].concat(chosen.interaction ? [chosen.interaction] : []).concat((chosen.perspectives || []).map(function (question) {
             return { type: "discussion", prompt: question };
           }));
           return Object.assign({}, chosen, {
@@ -3595,7 +3923,16 @@
           typedValue: "",
           isCorrect: null,
           feedbackShown: false,
-          hadWrongAttempt: false
+          hadWrongAttempt: false,
+          guidedStepIndex: 0,
+          guidedScale: 2,
+          guidedAdultHelp: false,
+          guidedSortOrder: null,
+          guidedAnswers: {},
+          guidedScenarioChoice: null,
+          guidedInteractionChecked: false,
+          guidedInteractionCorrect: false,
+          guidedInteractionScore: 0
         };
         state.view = "exercise";
         saveState();
@@ -3918,12 +4255,40 @@
           if (step.type === "scale") {
             const scaleValue = Number.isFinite(Number(s.guidedScale)) ? Number(s.guidedScale) : 2;
             stepControlHtml = '<div class="guided-scale-wrap"><div class="row-between"><span class="small">' + escapeHtml(step.lowLabel || "Pas du tout") + '</span><strong data-role="guided-scale-value">' + (scaleValue + 1) + ' / 5</strong><span class="small">' + escapeHtml(step.highLabel || "Tout à fait") + '</span></div><input class="guided-range" type="range" min="0" max="4" step="1" value="' + scaleValue + '" data-action="guided-scale" aria-label="Déplacer le curseur pour exprimer ton avis"><p class="small muted">Il n’y a pas de bonne ou de mauvaise position. Tu peux changer d’avis.</p></div>';
+          } else if (step.type === "sort") {
+            if (!Array.isArray(s.guidedSortOrder) || s.guidedSortOrder.length !== (step.items || []).length) s.guidedSortOrder = (step.items || []).map(function (_, index) { return index; });
+            const orderedItems = s.guidedSortOrder.map(function (itemIndex, position) {
+              return '<div class="guided-sort-row"><strong>' + escapeHtml(step.items[itemIndex]) + '</strong><button class="btn" data-action="guided-sort-move" data-index="' + position + '" data-direction="-1" aria-label="Monter" ' + (position === 0 || s.guidedInteractionChecked ? "disabled" : "") + '>↑</button><button class="btn" data-action="guided-sort-move" data-index="' + position + '" data-direction="1" aria-label="Descendre" ' + (position === s.guidedSortOrder.length - 1 || s.guidedInteractionChecked ? "disabled" : "") + '>↓</button></div>';
+            }).join("");
+            const sortFeedback = s.guidedInteractionChecked ? '<div class="guided-interaction-feedback" role="status">' + (s.guidedInteractionCorrect ? "Bravo, l’ordre est correct !" : "Pas encore tout à fait. Regarde l’explication puis réessaie si tu le souhaites.") + '</div>' : "";
+            stepControlHtml = '<div class="guided-interaction"><p class="small muted">' + escapeHtml(step.instruction || "Replace les cartes dans le bon ordre.") + '</p><div class="guided-sort-list">' + orderedItems + '</div>' + sortFeedback + (s.guidedInteractionChecked ? '<button class="btn" data-action="guided-sort-reset">Réessayer</button>' : '<button class="btn btn-primary" data-action="guided-sort-check">Vérifier mon ordre</button>') + '</div>';
+          } else if (step.type === "classify") {
+            s.guidedAnswers = s.guidedAnswers || {};
+            const classifyItems = (step.items || []).map(function (item, itemIndex) {
+              const selected = s.guidedAnswers[itemIndex] || "";
+              const categoryButtons = (step.categories || []).map(function (category) {
+                return '<button class="btn ' + (selected === category ? "btn-primary" : "") + '" data-action="guided-classify-pick" data-item-index="' + itemIndex + '" data-category="' + escapeHtml(category) + '" ' + (s.guidedInteractionChecked ? "disabled" : "") + '>' + escapeHtml(category) + '</button>';
+              }).join("");
+              return '<div class="guided-classify-card"><strong>' + escapeHtml(item.label) + '</strong><div class="guided-category-options">' + categoryButtons + '</div></div>';
+            }).join("");
+            const classifyFeedback = s.guidedInteractionChecked ? '<div class="guided-interaction-feedback" role="status">' + s.guidedInteractionScore + ' bonne(s) association(s) sur ' + (step.items || []).length + '. ' + (s.guidedInteractionScore === (step.items || []).length ? "Tout est bien classé !" : "Relis les explications et essaie de comprendre les associations.") + '</div>' : "";
+            stepControlHtml = '<div class="guided-interaction"><p class="small muted">' + escapeHtml(step.instruction || "Associe chaque carte à la bonne catégorie.") + '</p><div class="guided-classify-list">' + classifyItems + '</div>' + classifyFeedback + (s.guidedInteractionChecked ? "" : '<button class="btn btn-primary" data-action="guided-classify-check" ' + (Object.keys(s.guidedAnswers).length < (step.items || []).length ? "disabled" : "") + '>Vérifier mes associations</button>') + '</div>';
+          } else if (step.type === "scenario") {
+            const selectedIndex = Number.isInteger(s.guidedScenarioChoice) ? s.guidedScenarioChoice : -1;
+            const optionsHtml = (step.options || []).map(function (option, optionIndex) {
+              return '<button class="guided-scenario-option" data-action="guided-scenario-pick" data-option-index="' + optionIndex + '" aria-pressed="' + (selectedIndex === optionIndex ? "true" : "false") + '">' + escapeHtml(option.label) + '</button>';
+            }).join("");
+            const consequence = selectedIndex >= 0 && step.options[selectedIndex] ? '<div class="guided-interaction-feedback" role="status"><strong>Ce qui peut se passer :</strong><p>' + escapeHtml(step.options[selectedIndex].consequence) + '</p></div>' : "";
+            stepControlHtml = '<div class="guided-interaction"><p class="small muted">' + escapeHtml(step.instruction || "Choisis une réaction et découvre ses conséquences.") + '</p>' + optionsHtml + consequence + '</div>';
           } else {
             stepControlHtml = '<p class="small muted">Prends quelques secondes pour réfléchir. Tu peux donner un exemple, raconter une situation ou simplement expliquer ton idée.</p>';
           }
+          const interactionNeedsCheck = (step.type === "sort" || step.type === "classify") && !s.guidedInteractionChecked;
+          const scenarioNeedsChoice = step.type === "scenario" && !Number.isInteger(s.guidedScenarioChoice);
+          const nextDisabled = interactionNeedsCheck || scenarioNeedsChoice;
           const nextButton = stepIndex >= guidedSteps.length - 1
-            ? '<button class="btn btn-primary" data-action="finish-reflection" style="flex:1;">Terminer l’activité</button>'
-            : '<button class="btn btn-primary" data-action="guided-next" style="flex:1;">Question suivante →</button>';
+            ? '<button class="btn btn-primary" data-action="finish-reflection" style="flex:1;" ' + (nextDisabled ? "disabled" : "") + '>Terminer l’activité</button>'
+            : '<button class="btn btn-primary" data-action="guided-next" style="flex:1;" ' + (nextDisabled ? "disabled" : "") + '>Question suivante →</button>';
           inputAreaHtml = '<div class="pin-card mt-3 guided-activity"><div class="row-between"><strong>Étape ' + progress + '</strong><span class="badge badge-leitner">' + (ex.inputType === "reflection" ? "Je réfléchis" : "Je crée") + '</span></div><div class="progress-wrap"><div class="progress-bar" style="width:' + Math.round((stepIndex + 1) / Math.max(1, guidedSteps.length) * 100) + '%"></div></div><h3 class="guided-step-prompt">' + escapeHtml(step.prompt) + '</h3>' + stepControlHtml + adultHelpHtml + '<div class="guided-actions"><button class="btn" data-action="guided-adult-help">' + (s.guidedAdultHelp ? "Masquer les pistes adultes" : "En discuter avec un adulte") + '</button>' + nextButton + '</div><p class="small muted">Ton avis t’appartient : l’application ne cherche pas à te dire quoi penser.</p></div>';
         } else if (ex.inputType === "numeric") {
           const displayVal = s.typedValue ? formatFrNumber(s.typedValue) : "—";
@@ -4499,11 +4864,63 @@
           const steps = s.current.guidedSteps || s.current.perspectives || [];
           s.guidedStepIndex = Math.min((Number(s.guidedStepIndex) || 0) + 1, Math.max(0, steps.length - 1));
           s.guidedAdultHelp = false;
+          s.guidedSortOrder = null;
+          s.guidedAnswers = {};
+          s.guidedScenarioChoice = null;
+          s.guidedInteractionChecked = false;
+          s.guidedInteractionCorrect = false;
+          s.guidedInteractionScore = 0;
           render();
         } else if (action === "guided-adult-help") {
           const s = state.session;
           if (!s || s.answered) return;
           s.guidedAdultHelp = !s.guidedAdultHelp;
+          render();
+        } else if (action === "guided-sort-move") {
+          const s = state.session;
+          if (!s || s.answered || s.guidedInteractionChecked || !Array.isArray(s.guidedSortOrder)) return;
+          const index = Number(target.getAttribute("data-index"));
+          const next = index + Number(target.getAttribute("data-direction"));
+          if (index < 0 || next < 0 || next >= s.guidedSortOrder.length) return;
+          const order = s.guidedSortOrder.slice();
+          [order[index], order[next]] = [order[next], order[index]];
+          s.guidedSortOrder = order;
+          render();
+        } else if (action === "guided-sort-check") {
+          const s = state.session;
+          const step = s && s.current && s.current.guidedSteps && s.current.guidedSteps[s.guidedStepIndex || 0];
+          if (!s || s.answered || !step || step.type !== "sort") return;
+          const actual = (s.guidedSortOrder || []).map(function (index) { return step.items[index]; });
+          s.guidedInteractionCorrect = actual.every(function (item, index) { return item === step.correctOrder[index]; });
+          s.guidedInteractionChecked = true;
+          render();
+        } else if (action === "guided-sort-reset") {
+          const s = state.session;
+          if (!s || s.answered) return;
+          const step = s.current.guidedSteps[s.guidedStepIndex || 0];
+          s.guidedSortOrder = (step.items || []).map(function (_, index) { return index; });
+          s.guidedInteractionChecked = false;
+          s.guidedInteractionCorrect = false;
+          render();
+        } else if (action === "guided-classify-pick") {
+          const s = state.session;
+          if (!s || s.answered || s.guidedInteractionChecked) return;
+          s.guidedAnswers = s.guidedAnswers || {};
+          s.guidedAnswers[Number(target.getAttribute("data-item-index"))] = target.getAttribute("data-category");
+          render();
+        } else if (action === "guided-classify-check") {
+          const s = state.session;
+          const step = s && s.current && s.current.guidedSteps && s.current.guidedSteps[s.guidedStepIndex || 0];
+          if (!s || s.answered || !step || step.type !== "classify") return;
+          s.guidedInteractionScore = (step.items || []).filter(function (item, index) { return s.guidedAnswers && s.guidedAnswers[index] === item.category; }).length;
+          s.guidedInteractionChecked = true;
+          render();
+        } else if (action === "guided-scenario-pick") {
+          const s = state.session;
+          const step = s && s.current && s.current.guidedSteps && s.current.guidedSteps[s.guidedStepIndex || 0];
+          const choice = Number(target.getAttribute("data-option-index"));
+          if (!s || s.answered || !step || step.type !== "scenario" || !step.options[choice]) return;
+          s.guidedScenarioChoice = choice;
           render();
         } else if (action === "finish-reflection") {
           const s = state.session;

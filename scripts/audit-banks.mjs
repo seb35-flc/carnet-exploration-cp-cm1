@@ -6,7 +6,7 @@ const html = await readFile(new URL("../www/index.html", import.meta.url), "utf8
 function capture(name, pattern) {
   const match = html.match(pattern);
   if (!match) throw new Error("Banque introuvable : " + name);
-  return vm.runInNewContext(match[1], Object.create(null), { timeout: 1000 });
+  return vm.runInNewContext("(" + match[1] + ")", Object.create(null), { timeout: 1000 });
 }
 
 const curriculum = capture("CURRICULUM", /const CURRICULUM = (\{[\s\S]*?\n\s*\});/);

@@ -4274,10 +4274,12 @@
           } else {
             stepControlHtml = '<p class="small muted">Prends quelques secondes pour réfléchir. Tu peux donner un exemple, raconter une situation ou simplement expliquer ton idée.</p>';
           }
+          const interactionNeedsCheck = (step.type === "sort" || step.type === "classify") && !s.guidedInteractionChecked;
           const scenarioNeedsChoice = step.type === "scenario" && !Number.isInteger(s.guidedScenarioChoice);
+          const nextDisabled = interactionNeedsCheck || scenarioNeedsChoice;
           const nextButton = stepIndex >= guidedSteps.length - 1
-            ? '<button class="btn btn-primary" data-action="finish-reflection" style="flex:1;" ' + (scenarioNeedsChoice ? "disabled" : "") + '>Terminer l’activité</button>'
-            : '<button class="btn btn-primary" data-action="guided-next" style="flex:1;" ' + (scenarioNeedsChoice ? "disabled" : "") + '>Question suivante →</button>';
+            ? '<button class="btn btn-primary" data-action="finish-reflection" style="flex:1;" ' + (nextDisabled ? "disabled" : "") + '>Terminer l’activité</button>'
+            : '<button class="btn btn-primary" data-action="guided-next" style="flex:1;" ' + (nextDisabled ? "disabled" : "") + '>Question suivante →</button>';
           inputAreaHtml = '<div class="pin-card mt-3 guided-activity"><div class="row-between"><strong>Étape ' + progress + '</strong><span class="badge badge-leitner">' + (ex.inputType === "reflection" ? "Je réfléchis" : "Je crée") + '</span></div><div class="progress-wrap"><div class="progress-bar" style="width:' + Math.round((stepIndex + 1) / Math.max(1, guidedSteps.length) * 100) + '%"></div></div><h3 class="guided-step-prompt">' + escapeHtml(step.prompt) + '</h3>' + stepControlHtml + adultHelpHtml + '<div class="guided-actions"><button class="btn" data-action="guided-adult-help">' + (s.guidedAdultHelp ? "Masquer les pistes adultes" : "En discuter avec un adulte") + '</button>' + nextButton + '</div><p class="small muted">Ton avis t’appartient : l’application ne cherche pas à te dire quoi penser.</p></div>';
         } else if (ex.inputType === "numeric") {
           const displayVal = s.typedValue ? formatFrNumber(s.typedValue) : "—";

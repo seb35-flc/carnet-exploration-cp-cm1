@@ -126,7 +126,7 @@ Familles de défis à développer : inventer, imaginer, raconter, résoudre, tra
 
 ## Phase 28 — Missions, aventures et progression
 
-**État : première tranche 28.1 implémentée dans la branche `phase-28/missions-aventures-progression`, en attente de CI et de revue.** Cette phase transforme une partie de l'expérience en missions courtes à scénario, sans remplacer les séances classiques ni le système Leitner.
+**État : tranches 28.1 à 28.4 implémentées dans la branche `phase-28/missions-aventures-progression`, en attente de CI finale et de revue.** Cette phase transforme une partie de l'expérience en missions courtes à scénario, sans remplacer les séances classiques ni le système Leitner.
 
 ### 28.1 — Moteur de missions et première collection
 

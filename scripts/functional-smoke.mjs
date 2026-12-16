@@ -482,6 +482,95 @@ try {
   await clickAction(page, "mission-hub");
   await openProfile(page, "CM1");
 
+  // Phase 28.2 : les formats d'enquête, d'expérience, de scénario et de construction sont jouables.
+  async function solveMissionChoice() {
+    const choices = page.locator('[data-action="mission-choice"]');
+    const count = await choices.count();
+    let solved = false;
+    for (let index = 0; index < count && !solved; index++) {
+      await page.locator('[data-action="mission-choice"]').nth(index).click();
+      await clickAction(page, "mission-check-choice");
+      await page.locator(".feedback-box").waitFor({ state: "visible" });
+      solved = await page.locator(".feedback-box").evaluate((node) => node.classList.contains("ok"));
+    }
+    assert.equal(solved, true, "La conclusion d'une mission doit pouvoir être validée.");
+  }
+  async function completeAdvancedMission(id, numericAnswers, orderAnswer, buildItems) {
+    await page.locator('[data-action="start-mission"][data-mission="' + id + '"]').click();
+    for (let stepIndex = 0; stepIndex < 3; stepIndex++) {
+      if (await page.locator('[data-action="mission-reveal-clue"]').count()) {
+        while (await page.locator('[data-action="mission-reveal-clue"]:not(:disabled)').count()) {
+          await clickAction(page, "mission-reveal-clue");
+        }
+        await solveMissionChoice();
+      } else if (await page.locator('[data-action="mission-run-experiment"]').count()) {
+        await page.locator('[data-action="mission-hypothesis"]').first().click();
+        await clickAction(page, "mission-run-experiment");
+        await solveMissionChoice();
+      } else if (await page.locator('[data-action="mission-scenario"]').count()) {
+        await page.locator('[data-action="mission-scenario"]').first().click();
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator('[data-action="mission-build-toggle"]').count()) {
+        for (const item of buildItems) {
+          await page.locator('[data-action="mission-build-toggle"]').filter({ hasText: item }).click();
+        }
+        await clickAction(page, "mission-check-build");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator("#mission-number").count()) {
+        await page.locator("#mission-number").fill(String(numericAnswers[stepIndex]));
+        await clickAction(page, "mission-check-number");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator('[data-action="mission-check-order"]').count()) {
+        for (let position = 0; position < orderAnswer.length; position++) {
+          const texts = await page.locator(".subtopic-list .pin-card.row-between .small").allTextContents();
+          let currentIndex = texts.indexOf(orderAnswer[position]);
+          while (currentIndex > position) {
+            await page.locator(".subtopic-list .pin-card.row-between").nth(currentIndex)
+              .locator('[data-action="mission-move"][data-direction="-1"]').click();
+            currentIndex--;
+          }
+        }
+        await clickAction(page, "mission-check-order");
+        await page.locator(".feedback-box.ok").waitFor({ state: "visible" });
+      } else if (await page.locator('[data-action="mission-check-choice"]').count()) {
+        const choices = page.locator('[data-action="mission-choice"]');
+        const count = await choices.count();
+        let solved = false;
+        for (let index = 0; index < count && !solved; index++) {
+          await page.locator('[data-action="mission-choice"]').nth(index).click();
+          await clickAction(page, "mission-check-choice");
+          await page.locator(".feedback-box").waitFor({ state: "visible" });
+          solved = await page.locator(".feedback-box").evaluate((node) => node.classList.contains("ok"));
+        }
+        assert.equal(solved, true, "Une étape à choix doit être résoluble.");
+      }
+      await clickAction(page, "mission-next");
+    }
+    await page.getByText("Mission accomplie !").waitFor({ state: "visible" });
+  }
+
+  await clickAction(page, "open-exploration");
+  await page.getByText("Carte d’exploration").waitFor({ state: "visible" });
+  await page.getByText("Mon carnet des découvertes").waitFor({ state: "visible" });
+  await clickAction(page, "back-dashboard");
+  await clickAction(page, "open-missions");
+  await completeAdvancedMission("cm1-robot", { 1: 20 }, null, ["Des roues adaptées au terrain", "Un capteur de distance"]);
+  await clickAction(page, "mission-hub");
+  await completeAdvancedMission("cm1-info", {}, ["Lire le message sans se fier au seul titre", "Identifier l’auteur et la date", "Chercher une confirmation indépendante"]);
+  await clickAction(page, "mission-hub");
+  await completeAdvancedMission("cm1-voyage", { 1: 20 }, null, []);
+  await clickAction(page, "mission-hub");
+  await openProfile(page, "CP");
+  await clickAction(page, "open-missions");
+  await completeAdvancedMission("cp-foret", {}, ["La graine germe", "La jeune pousse apparaît", "La plante grandit"]);
+  const discoveryState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));
+  assert.ok(discoveryState.discoveryLog.some((entry) => entry.id === "cp-foret" && entry.profile === "CP"),
+    "Une mission terminée doit alimenter le carnet des découvertes.");
+  assert.ok(discoveryState.missionProgress.CM1["cm1-robot"].completed &&
+    discoveryState.missionProgress.CM1["cm1-info"].completed &&
+    discoveryState.missionProgress.CM1["cm1-voyage"].completed,
+    "Les interactions de construction, enquête et scénario doivent être historisées.");
+
   // Phase 23 : les trois formats interactifs sont intégrés à l'interface.
   const phase23Contracts = await page.evaluate(() => ({
     sort: document.documentElement.innerHTML.includes("guided-sort-check"),

@@ -48,7 +48,7 @@ const rows = [];
 for (const [profile, profileData] of Object.entries(curriculum)) {
   for (const subject of profileData.subjects) {
     for (const topic of subject.subtopics) {
-      const filter = (item) => String(item.profile || "").trim().toUpperCase() === profile &&\n        String(item.subject || "").trim() === subject.id && String(item.subtopic || "").trim() === topic.id;
+      const filter = (item) => String(item.profile || "").trim().toUpperCase() === profile && String(item.subject || "").trim() === subject.id && String(item.subtopic || "").trim() === topic.id;
       const editorialCount = editorial.filter(filter).length;
       const reflectionCount = reflections.filter(filter).length;
       const creativeCount = creative.filter(filter).length;
@@ -117,6 +117,6 @@ console.log(JSON.stringify({ totals, rows, unmapped, duplicateIds }, null, 2));
 
 const critical = rows.filter((row) => row.status === "CRITIQUE");
 const weak = rows.filter((row) => row.status === "FAIBLE");
-console.log("\\nSynthèse : " + critical.length + " sous-thème(s) critique(s), " +
+console.log("\nSynthèse : " + critical.length + " sous-thème(s) critique(s), " +
   weak.length + " sous-thème(s) faible(s), sur " + rows.length + " sous-thèmes.");
 console.log("Audit informatif : les seuils signalent les priorités d'enrichissement sans bloquer la compilation.");

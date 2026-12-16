@@ -3755,7 +3755,8 @@
             { type: "guide", label: "Je crée", prompt: chosen.prompt, helper: cpMode ? "Dessine, raconte ou explique ton idée. Il n’y a pas de modèle obligatoire." : "Construis ta proposition : dessin, plan, histoire ou description, comme tu préfères.", example: "Une première version simple suffit. Tu pourras l’améliorer ensuite." },
             { type: "guide", label: "J’améliore", prompt: secondPerspective, helper: "Ajoute un détail ou imagine une autre possibilité.", example: finalPerspective },
             { type: "guide", label: "Je présente", prompt: cpMode ? "Montre ou raconte ta création." : "Comment présenterais-tu ta création à quelqu’un ?", helper: "Explique ce que tu as imaginé et ce que tu aimerais encore changer.", example: "Tu peux commencer par : « Mon idée sert à… »" }
-          ].concat(!isReflection && chosen.interaction ? [chosen.interaction] : []);
+          ];
+          if (!isReflection && chosen.interaction) guidedSteps.splice(2, 0, chosen.interaction);
           return Object.assign({}, chosen, {
             signature: signatureOf(chosen),
             inputType: subObj.mode === "reflection" ? "reflection" : "open_activity",

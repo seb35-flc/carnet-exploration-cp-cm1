@@ -909,3 +909,16 @@ console.log("Phase 25 : banques CP/CM1, dilemmes interactifs et identité des de
 
 
 
+
+
+// Phase 27 — ateliers Philosophie/Créativité conservés dans le code mais masqués dans l’expérience enfant.
+assert.ok(html.includes('const HIDDEN_SUBJECT_IDS = new Set(["philosophie", "creativite"])'),
+  "Les deux ateliers doivent être masqués par un réglage explicite, sans suppression de leurs banques.");
+assert.ok(html.includes("prof.subjects.filter(function (subj) { return !HIDDEN_SUBJECT_IDS.has(subj.id); })"),
+  "Le tableau de bord enfant ne doit plus afficher Philosophie et Créativité.");
+assert.ok(html.includes("if (HIDDEN_SUBJECT_IDS.has(subject.id)) return;"),
+  "Les séances intelligentes ne doivent pas sélectionner les ateliers masqués.");
+assert.ok(html.includes("const REFLECTION_BANK = [") && html.includes("const CREATIVE_BANK = [") &&
+  html.includes("CLUB DES PETITS PHILOSOPHES") && html.includes("LABORATOIRE DES INVENTEURS"),
+  "Le code, les banques et les parcours masqués doivent rester disponibles pour une réactivation ultérieure.");
+console.log("Phase 27 : masquage réversible des ateliers Philosophie/Créativité vérifié.");

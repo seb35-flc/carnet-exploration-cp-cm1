@@ -178,6 +178,7 @@ async function openProfile(page, profile) {
   }
   await clickAction(page, "go-home");
   await page.locator(`[data-action="select-profile"][data-profile="${profile}"]`).click();
+  await clickAction(page, "go-learning");
   await page.locator(".subject-tile").first().waitFor({ state: "visible" });
   await assertNoLiteralNewlineMarkers(page, `tableau de bord ${profile}`);
 }

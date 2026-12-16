@@ -273,6 +273,8 @@ try {
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
   assert.equal(await page.locator('[data-action="open-pins"], [data-action="open-settings"]').count(), 0,
     "Les épingles et paramètres ne doivent pas être accessibles depuis le tableau de bord.");
+  await clickAction(page, "go-learning");
+  await page.locator(".subject-tile").first().waitFor({ state: "visible" });
   const progress = page.locator('.progress-wrap[role="progressbar"]').first();
   assert.ok(Number(await progress.getAttribute("aria-valuenow")) >= 0,
     "La progression visuelle doit aussi être annoncée aux lecteurs d'écran.");

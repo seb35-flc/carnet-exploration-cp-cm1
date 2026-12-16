@@ -5389,7 +5389,8 @@
         const subjectsHtml = prof.subjects.filter(function (subj) { return !HIDDEN_SUBJECT_IDS.has(subj.id); }).map(function (subj) {
           let totalBox = 0;
           subj.subtopics.forEach(function (st) { totalBox += getSubtopicMastery(st.id).box; });
-          const pct = Math.round((totalBox / Math.max(1, subj.subtopics.length * 5)) * 100);
+          const maxBox = subj.subtopics.length * 5;
+          const pct = Math.round((totalBox / Math.max(1, maxBox)) * 100);
           return '<button class="subject-tile" data-action="open-subject" data-subject="' + escapeHtml(subj.id) + '"><div class="row-between"><div class="visual-pict">' + escapeHtml(subj.pict) + '</div><span class="badge badge-leitner">' + pct + '%</span></div><strong style="font-size:17px;margin-top:4px;">' + escapeHtml(subj.name) + '</strong><div class="progress-wrap" role="progressbar" aria-label="Progression de la matière" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-bar" style="width:' + pct + '%"></div></div></button>';
         }).join("\n");
         return '<section class="card learning-hub"><div class="row-between"><div><span class="badge ' + (isCp ? "badge-cp" : "badge-cm1") + '">' + escapeHtml(prof.label) + '</span><h2>Qu’aimerais-tu apprendre ?</h2><p class="muted">Choisis une matière. Tu pourras ensuite choisir un thème précis.</p></div><button class="btn" data-action="back-dashboard">← Accueil</button></div><div class="subjects-grid">' + subjectsHtml + '</div><div class="learning-footer"><span class="small">Tu peux aussi mélanger plusieurs matières.</span><button class="btn btn-primary" data-action="quick-session">Séance libre · 6 questions</button></div></section>';

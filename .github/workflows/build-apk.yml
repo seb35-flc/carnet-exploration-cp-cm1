@@ -20,6 +20,8 @@ jobs:
         run: npm install
       - name: Validate content and generators
         run: npm test
+      - name: Audit CP and CM1 question bank density
+        run: npm run audit:banks
       - name: Bundle native Capacitor plugins
         run: npm run build
       - name: Install Chromium for browser tests

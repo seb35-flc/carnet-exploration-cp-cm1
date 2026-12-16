@@ -125,14 +125,33 @@ async function inspectExercise(page) {
     assert.equal(await page.locator(".option-btn").count(), 0,
       "Une activité ouverte ne doit pas présenter de réponse réputée correcte.");
     assert.ok(await page.locator(".guided-activity").count(), "Une activité ouverte doit être accompagnée d'un parcours guidé.");
-    assert.ok(await page.locator(".guided-range").count(), "Le parcours doit proposer un curseur de positionnement.");
-    await page.locator(".guided-range").press("End");
+    const guidedRange = page.locator(".guided-range");
+    if (await guidedRange.count()) await guidedRange.press("End");
     await page.locator('[data-action="guided-adult-help"]').click();
     await page.getByText("Quelques questions à poser ensemble").waitFor({ state: "visible" });
     await page.locator('[data-action="guided-adult-help"]').click();
     let safety = 0;
-    while (!(await page.locator('[data-action="finish-reflection"]').count()) && safety++ < 10) {
-      await page.locator('[data-action="guided-next"]').click();
+    while (!(await page.locator('[data-action="finish-reflection"]').count()) && safety++ < 12) {
+      // Les étapes interactives doivent être réellement renseignées avant de continuer.
+      if (await page.locator('[data-action="guided-sort-check"]').count()) {
+        await page.locator('[data-action="guided-sort-check"]').click();
+      }
+      if (await page.locator('[data-action="guided-classify-check"]').count()) {
+        const cards = page.locator(".guided-classify-card");
+        const cardCount = await cards.count();
+        for (let i = 0; i < cardCount; i++) {
+          const firstCategory = cards.nth(i).locator('[data-action="guided-classify-pick"]').first();
+          await firstCategory.click();
+        }
+        await page.locator('[data-action="guided-classify-check"]').click();
+      }
+      if (await page.locator('[data-action="guided-scenario-pick"]').count()) {
+        await page.locator('[data-action="guided-scenario-pick"]').first().click();
+      }
+      const next = page.locator('[data-action="guided-next"]');
+      await next.waitFor({ state: "visible" });
+      await assert.ok(await next.isEnabled(), "Une étape guidée doit être franchissable après avoir renseigné son interaction.");
+      await next.click();
     }
     assert.ok(await page.locator('[data-action="finish-reflection"]').count(), "Le parcours guidé doit proposer une étape de fin.");
     await reflection.click();

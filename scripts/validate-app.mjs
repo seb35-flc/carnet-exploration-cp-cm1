@@ -862,4 +862,28 @@ assert.ok(html.includes('inputType === "reflection"') && html.includes('inputTyp
 assert.ok(html.includes("evaluatedTotal") && html.includes("reflectionCount"),
   "Les réflexions ne doivent pas fausser les statistiques de réussite.");
 console.log("Phase 20 : Histoire, Géographie, philosophie ouverte, logique, créativité, médias, émotions, sciences quotidiennes et culture générale vérifiés.");
+ 
+// Phase 24 — parcours distincts, explicites et progressifs pour Philosophie et Créativité.
+assert.ok(html.includes('type: "guide"') && html.includes('label: "L’histoire"') &&
+  html.includes('label: "Un autre point de vue"') && html.includes('label: "Je réfléchis encore"'),
+  "Le parcours philosophie doit guider l'enfant de la situation au recul sur son avis.");
+assert.ok(html.includes('label: "La mission"') && html.includes('label: "Je trouve une idée"') &&
+  html.includes('label: "Je crée"') && html.includes('label: "J’améliore"') && html.includes('label: "Je présente"'),
+  "Le parcours créativité doit aller de la mission à la présentation d'une production.");
+assert.ok(html.includes('profile === "CP"') && html.includes('cpMode ?') &&
+  html.includes('Tu peux commencer par dessiner') && html.includes('plusieurs points de vue'),
+  "Les consignes doivent être adaptées au CP et au CM1.");
+assert.ok(html.includes('data-action="guided-hint"') && html.includes('Besoin d’une idée ?') &&
+  html.includes('guidedHintVisible = !s.guidedHintVisible'),
+  "Chaque étape guidée doit pouvoir révéler puis masquer une piste sans imposer de réponse.");
+assert.ok(html.includes('s.guidedHintVisible = false') &&
+  html.includes('Une première version simple suffit') &&
+  html.includes('Ton avis t’appartient'),
+  "Les parcours doivent encourager l'essai, la liberté de réponse et réinitialiser les indices entre étapes.");
+assert.ok(html.includes('s.current.inputType !== "reflection"') &&
+  html.includes('s.current.inputType !== "open_activity"') &&
+  html.includes('finish-reflection'),
+  "Les ateliers restent des activités ouvertes, non notées.");
+console.log("Phase 24 : parcours Philosophie/Créativité, différenciation CP/CM1, exemples et indices progressifs vérifiés.");
+
 

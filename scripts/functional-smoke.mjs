@@ -318,6 +318,7 @@ try {
 
   // Profil CM1 : options de thème, mode sombre et lancement d'un atelier.
   await openProfile(page, "CM1");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "toggle-bonus");
   await checkParentGate(page);
   await unlockSettings(page);

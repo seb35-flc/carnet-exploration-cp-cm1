@@ -580,6 +580,20 @@ try {
     discoveryState.missionProgress.CM1["cm1-voyage"].completed,
     "Les interactions de construction, enquête et scénario doivent être historisées.");
 
+  // Une mission interrompue doit reprendre à la bonne étape après rechargement.
+  await clickAction(page, "mission-hub");
+  await page.locator('[data-action="start-mission"][data-mission="cp-expedition"]').click();
+  await solveMissionChoice();
+  await clickAction(page, "mission-next");
+  await page.reload();
+  await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
+  await clickAction(page, "open-missions");
+  await page.locator('[data-action="start-mission"][data-mission="cp-expedition"]').click();
+  await page.getByText("Étape 2 sur 3").waitFor({ state: "visible" });
+  await clickAction(page, "mission-hub");
+  await clickAction(page, "back-dashboard");
+  await openProfile(page, "CM1");
+
   // Phase 23 : les trois formats interactifs sont intégrés à l'interface.
   const phase23Contracts = await page.evaluate(() => ({
     sort: document.documentElement.innerHTML.includes("guided-sort-check"),

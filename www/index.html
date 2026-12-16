@@ -357,6 +357,13 @@
     .guided-scenario-option { width: 100%; text-align: left; padding: 12px; border: 1px solid var(--border-soft); border-radius: var(--radius-md); background: var(--bg-card); color: var(--ink-primary); font: inherit; cursor: pointer; }
     .guided-scenario-option[aria-pressed="true"] { border-color: var(--accent-civisme); background: var(--accent-civisme-bg); }
     .guided-interaction-feedback { padding: 10px 12px; border-radius: var(--radius-md); background: var(--bg-subtle); }
+    .guided-guide { display: grid; gap: 10px; padding: 12px; border-radius: var(--radius-md); background: var(--bg-subtle); }
+    .guided-guide p { margin: 0; }
+    .guided-hint { padding: 12px; border-left: 4px solid var(--accent-sciences); border-radius: var(--radius-sm); background: var(--bg-card); }
+    .guided-hint p { margin: 5px 0 0; }
+    .guided-activity .guided-step-prompt { margin-bottom: 8px; }
+    .guided-activity .guided-actions { align-items: stretch; }
+    .guided-activity .guided-actions .btn { min-width: 0; }
     .num-display-box {
       display: flex;
       align-items: center;
@@ -3730,14 +3737,25 @@
             chosen = selectUniqueCandidate(candidates, signatureOf, sessionSignatures, state.seenSignatures);
           }
           if (!chosen) return null;
-          const guidedSteps = [{
-            type: "scale",
-            prompt: subObj.mode === "reflection" ? "Quelle est ta première impression ?" : "À quel point cette idée te plaît-elle ?",
-            lowLabel: subObj.mode === "reflection" ? "Pas du tout d’accord" : "Un peu",
-            highLabel: subObj.mode === "reflection" ? "Tout à fait d’accord" : "Beaucoup"
-          }].concat(chosen.interaction ? [chosen.interaction] : []).concat((chosen.perspectives || []).map(function (question) {
-            return { type: "discussion", prompt: question };
-          }));
+          const isReflection = subObj.mode === "reflection";
+          const cpMode = profile === "CP";
+          const perspectives = chosen.perspectives || [];
+          const firstPerspective = perspectives[0] || (isReflection ? "Qu’est-ce qui te fait penser cela ?" : "Quelle première idée pourrais-tu essayer ?");
+          const secondPerspective = perspectives[1] || (isReflection ? "Peux-tu imaginer un autre point de vue ?" : "Comment pourrais-tu améliorer ton idée ?");
+          const finalPerspective = perspectives[2] || (isReflection ? "Ton avis a-t-il changé ? Pourquoi ?" : "Comment présenterais-tu ta création ?");
+          const guidedSteps = isReflection ? [
+            { type: "guide", label: "L’histoire", prompt: cpMode ? "Regarde ce qui se passe." : "Prends le temps de découvrir cette situation.", helper: cpMode ? "Une petite histoire pour commencer. Tu peux la faire lire à voix haute." : "Observe les personnages et le problème. Il n’y a pas de réponse à deviner.", example: cpMode ? "Tu peux commencer par raconter ce que tu as compris." : "Repère ce que chacun veut, ressent ou pense." },
+            { type: "guide", label: "La question", prompt: chosen.prompt, helper: cpMode ? "À ton avis, que devrait-on faire ? Il peut y avoir plusieurs idées." : "Choisis une première réponse, même si tu hésites.", example: "Tu peux commencer par : « Je pense que… parce que… »" },
+            { type: "guide", label: "Mon premier avis", prompt: "Qu’est-ce qui te fait penser cela ?", helper: cpMode ? "Explique avec tes mots ou donne un exemple." : "Cherche une raison ou un exemple qui soutient ton avis.", example: "Par exemple : « Je trouve cela juste parce que… »" },
+            { type: "guide", label: "Un autre point de vue", prompt: firstPerspective, helper: "Essaie de regarder la situation autrement. Tu peux ne pas être d’accord.", example: secondPerspective },
+            { type: "guide", label: "Je réfléchis encore", prompt: "Et maintenant, qu’en penses-tu ?", helper: "Tu peux garder ton idée ou la faire évoluer. Les deux sont possibles.", example: finalPerspective }
+          ] : [
+            { type: "guide", label: "La mission", prompt: cpMode ? "Découvre ton défi !" : "Voici ta mission de création.", helper: cpMode ? "Lis ou écoute la situation. Qu’est-ce qu’il faut imaginer ou résoudre ?" : "Repère le besoin ou le problème auquel ta création doit répondre.", example: cpMode ? "Tu peux commencer par dessiner ce que tu imagines." : "Tu peux noter trois mots ou faire un petit croquis." },
+            { type: "guide", label: "Je trouve une idée", prompt: firstPerspective, helper: "Voici une piste pour démarrer. Tu peux aussi inventer une autre direction.", example: cpMode ? "Choisis une forme, une couleur ou un personnage pour commencer." : "Combine deux idées, détourne un objet ou change une contrainte." },
+            { type: "guide", label: "Je crée", prompt: chosen.prompt, helper: cpMode ? "Dessine, raconte ou explique ton idée. Il n’y a pas de modèle obligatoire." : "Construis ta proposition : dessin, plan, histoire ou description, comme tu préfères.", example: "Une première version simple suffit. Tu pourras l’améliorer ensuite." },
+            { type: "guide", label: "J’améliore", prompt: secondPerspective, helper: "Ajoute un détail ou imagine une autre possibilité.", example: finalPerspective },
+            { type: "guide", label: "Je présente", prompt: cpMode ? "Montre ou raconte ta création." : "Comment présenterais-tu ta création à quelqu’un ?", helper: "Explique ce que tu as imaginé et ce que tu aimerais encore changer.", example: "Tu peux commencer par : « Mon idée sert à… »" }
+          ];
           return Object.assign({}, chosen, {
             signature: signatureOf(chosen),
             inputType: subObj.mode === "reflection" ? "reflection" : "open_activity",
@@ -4280,6 +4298,10 @@
             }).join("");
             const consequence = selectedIndex >= 0 && step.options[selectedIndex] ? '<div class="guided-interaction-feedback" role="status"><strong>Ce qui peut se passer :</strong><p>' + escapeHtml(step.options[selectedIndex].consequence) + '</p></div>' : "";
             stepControlHtml = '<div class="guided-interaction"><p class="small muted">' + escapeHtml(step.instruction || "Choisis une réaction et découvre ses conséquences.") + '</p>' + optionsHtml + consequence + '</div>';
+          } else if (step.type === "guide") {
+            const hintButton = step.example ? '<button type="button" class="btn" data-action="guided-hint">' + (s.guidedHintVisible ? "Masquer la piste" : "Besoin d’une idée ?") + '</button>' : "";
+            const hintHtml = s.guidedHintVisible && step.example ? '<div class="guided-hint" role="note"><strong>Une piste pour démarrer</strong><p>' + escapeHtml(step.example) + '</p></div>' : "";
+            stepControlHtml = '<div class="guided-guide"><p>' + escapeHtml(step.helper || "Prends ton temps. Tu peux répondre à l’oral, dessiner ou expliquer ton idée.") + '</p>' + hintButton + hintHtml + '</div>';
           } else {
             stepControlHtml = '<p class="small muted">Prends quelques secondes pour réfléchir. Tu peux donner un exemple, raconter une situation ou simplement expliquer ton idée.</p>';
           }
@@ -4289,7 +4311,7 @@
           const nextButton = stepIndex >= guidedSteps.length - 1
             ? '<button class="btn btn-primary" data-action="finish-reflection" style="flex:1;" ' + (nextDisabled ? "disabled" : "") + '>Terminer l’activité</button>'
             : '<button class="btn btn-primary" data-action="guided-next" style="flex:1;" ' + (nextDisabled ? "disabled" : "") + '>Question suivante →</button>';
-          inputAreaHtml = '<div class="pin-card mt-3 guided-activity"><div class="row-between"><strong>Étape ' + progress + '</strong><span class="badge badge-leitner">' + (ex.inputType === "reflection" ? "Je réfléchis" : "Je crée") + '</span></div><div class="progress-wrap"><div class="progress-bar" style="width:' + Math.round((stepIndex + 1) / Math.max(1, guidedSteps.length) * 100) + '%"></div></div><h3 class="guided-step-prompt">' + escapeHtml(step.prompt) + '</h3>' + stepControlHtml + adultHelpHtml + '<div class="guided-actions"><button class="btn" data-action="guided-adult-help">' + (s.guidedAdultHelp ? "Masquer les pistes adultes" : "En discuter avec un adulte") + '</button>' + nextButton + '</div><p class="small muted">Ton avis t’appartient : l’application ne cherche pas à te dire quoi penser.</p></div>';
+          inputAreaHtml = '<div class="pin-card mt-3 guided-activity"><div class="row-between"><strong>' + escapeHtml(step.label || ("Étape " + progress)) + '</strong><span class="badge badge-leitner">' + (ex.inputType === "reflection" ? "Je réfléchis" : "Je crée") + '</span></div><div class="small muted">Étape ' + progress + '</div><div class="progress-wrap"><div class="progress-bar" style="width:' + Math.round((stepIndex + 1) / Math.max(1, guidedSteps.length) * 100) + '%"></div></div><h3 class="guided-step-prompt">' + escapeHtml(step.prompt) + '</h3>' + stepControlHtml + adultHelpHtml + '<div class="guided-actions"><button class="btn" data-action="guided-adult-help">' + (s.guidedAdultHelp ? "Masquer les pistes adultes" : "En discuter avec un adulte") + '</button>' + nextButton + '</div><p class="small muted">Ton avis t’appartient : l’application ne cherche pas à te dire quoi penser.</p></div>';
         } else if (ex.inputType === "numeric") {
           const displayVal = s.typedValue ? formatFrNumber(s.typedValue) : "—";
           const keys = ["1", "2", "3", "4", "5", "6", "7", "8", "9", ",", "0", "⌫"];
@@ -4864,12 +4886,18 @@
           const steps = s.current.guidedSteps || s.current.perspectives || [];
           s.guidedStepIndex = Math.min((Number(s.guidedStepIndex) || 0) + 1, Math.max(0, steps.length - 1));
           s.guidedAdultHelp = false;
+          s.guidedHintVisible = false;
           s.guidedSortOrder = null;
           s.guidedAnswers = {};
           s.guidedScenarioChoice = null;
           s.guidedInteractionChecked = false;
           s.guidedInteractionCorrect = false;
           s.guidedInteractionScore = 0;
+          render();
+        } else if (action === "guided-hint") {
+          const s = state.session;
+          if (!s || s.answered) return;
+          s.guidedHintVisible = !s.guidedHintVisible;
           render();
         } else if (action === "guided-adult-help") {
           const s = state.session;

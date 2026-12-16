@@ -4381,6 +4381,7 @@
           missionProgress: { CP: {}, CM1: {} },
           missionSession: null,
           discoveryLog: [],
+          suggestedMissions: { CP: null, CM1: null },
           parentProfileFilter: "ALL",
           session: null,
           parentUnlocked: false,
@@ -4407,7 +4408,8 @@
             sessionHistory: Array.isArray(parsed.sessionHistory) ? parsed.sessionHistory.slice(0, 50) : [],
             missionProgress: Object.assign({ CP: {}, CM1: {} }, parsed.missionProgress || {}),
             missionSession: parsed.missionSession && typeof parsed.missionSession === "object" ? parsed.missionSession : null,
-            discoveryLog: Array.isArray(parsed.discoveryLog) ? parsed.discoveryLog.slice(-100) : []
+            discoveryLog: Array.isArray(parsed.discoveryLog) ? parsed.discoveryLog.slice(-100) : [],
+            suggestedMissions: Object.assign({ CP: null, CM1: null }, parsed.suggestedMissions || {})
           });
         } catch (e) {
           return defaultState();
@@ -4435,6 +4437,7 @@
             missionProgress: state.missionProgress || { CP: {}, CM1: {} },
             missionSession: state.missionSession || null,
             discoveryLog: (state.discoveryLog || []).slice(-100),
+            suggestedMissions: state.suggestedMissions || { CP: null, CM1: null },
             pins: state.pins || { CP: [], CM1: [] }
           }));
           storageUnavailable = false;
@@ -5268,7 +5271,7 @@
           const progress = missionProgressFor(profile, mission.id);
           const active = state.missionSession && state.missionSession.profile === profile && state.missionSession.id === mission.id && !state.missionSession.finished;
           return '<button class="subtopic-card" data-action="start-mission" data-mission="' + escapeHtml(mission.id) + '" style="text-align:left;">' +
-            '<div class="row-between"><span style="font-size:25px;">' + mission.pict + '</span><span class="badge badge-leitner">' + (progress.completed ? "Terminée" : active ? "À reprendre" : mission.duration + " min") + '</span></div>' +
+            '<div class="row-between"><span style="font-size:25px;">' + mission.pict + '</span><span class="badge badge-leitner">' + (progress.completed ? "Terminée" : (state.suggestedMissions && state.suggestedMissions[profile] === mission.id) ? "Proposée par un adulte" : active ? "À reprendre" : mission.duration + " min") + '</span></div>' +
             '<strong>' + escapeHtml(mission.title) + '</strong><span class="small">' + escapeHtml(mission.intro) + '</span>' +
             '<span class="small muted">' + escapeHtml(mission.domains.join(" · ")) + ' · ' + mission.steps.length + ' étapes</span></button>';
         }).join("");
@@ -5324,6 +5327,11 @@
       function renderDashboard() {
         const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
         const isCp = state.activeProfile === "CP";
+        const suggestedId = state.suggestedMissions && state.suggestedMissions[state.activeProfile];
+        const suggestedMission = suggestedId ? getMission(state.activeProfile, suggestedId) : null;
+        const suggestedMissionHtml = suggestedMission
+          ? '<div class="pin-card mt-3"><strong>Une mission t’attend !</strong><p class="small">' + escapeHtml(suggestedMission.title) + '</p><button class="btn btn-primary" data-action="open-missions">Découvrir la mission</button></div>'
+          : "";
 
         const subjectsHtml = prof.subjects.filter(function (subj) { return !HIDDEN_SUBJECT_IDS.has(subj.id); }).map(function (subj) {
           let totalBox = 0;
@@ -5364,6 +5372,7 @@
             '    <button class="btn ' + (state.bonusMode ? "btn-primary" : "") + '" data-action="toggle-bonus">' + (state.bonusMode ? "Activé" : "Désactivé") + '</button>',
             '  </div>'
           ].join("\n") : "",
+          suggestedMissionHtml,
           '  <div class="subjects-grid">' + subjectsHtml + '</div>',
           '  <div class="pin-card mt-4">',
           '    <div class="row-between"><strong>Ta séance du jour</strong><span class="badge badge-leitner">8 questions</span></div>',
@@ -5710,6 +5719,12 @@
         const missionProfiles = profileFilter === "ALL" ? ["CP", "CM1"] : [profileFilter];
         const missionTotal = MISSION_CATALOG.filter(function (mission) { return missionProfiles.includes(mission.profile); }).length;
         const missionCompleted = MISSION_CATALOG.filter(function (mission) { return missionProfiles.includes(mission.profile) && missionProgressFor(mission.profile, mission.id).completed; }).length;
+        const missionDetailsHtml = MISSION_CATALOG.filter(function (mission) { return missionProfiles.includes(mission.profile); }).map(function (mission) {
+          const progress = missionProgressFor(mission.profile, mission.id);
+          return '<div class="pin-card"><div class="row-between"><strong>' + escapeHtml(mission.title) + '</strong><span class="badge badge-leitner">' + (progress.completed ? "Terminée" : "À proposer") + '</span></div><p class="small muted">' + escapeHtml(mission.profile + " · " + mission.domains.join(" · ")) + '</p>' +
+            (progress.completed ? '<p class="small">Indices utilisés : ' + Number(progress.hintsUsed || 0) + ' · Réponses à corriger : ' + Number(progress.attempts || 0) + '</p>' : '') +
+            (!progress.completed ? '<button class="btn btn-primary mt-2" data-action="parent-propose-mission" data-profile="' + mission.profile + '" data-mission="' + mission.id + '">Proposer cette mission</button>' : '') + '</div>';
+        }).join("");
         const totalSessions = history.length;
         const totalQuestions = history.reduce(function (sum, item) { return sum + (Number.isFinite(Number(item.evaluatedTotal)) ? Number(item.evaluatedTotal) : (Number(item.total) || 0)); }, 0);
         const totalCorrect = history.reduce(function (sum, item) {
@@ -5825,6 +5840,9 @@
             metricCard("Réflexions menées", totalReflections, "Questions ouvertes explorées") +
             metricCard("Défis créatifs", totalCreative, "Activités sans note") +
           '</div>',
+          '  <h3 class="mt-4">Missions & découvertes</h3>',
+          '  <p class="small muted">Les missions sont suivies séparément des résultats scolaires et des boîtes Leitner. Tu peux proposer une aventure à l’enfant.</p>',
+          '  <div class="subtopic-list">' + missionDetailsHtml + '</div>',
           '  <h3 class="mt-4">Évolution des résultats</h3>',
           '  <p class="small muted">Score de premier essai sur les sept dernières séances.</p>',
           '  <div class="pin-card">' + trendHtml + '</div>',
@@ -6089,6 +6107,17 @@
             }
             saveState(); render();
           }
+        } else if (action === "parent-propose-mission") {
+          if (state.view !== "parent" || !state.parentUnlocked) return;
+          const profile = target.getAttribute("data-profile"), missionId = target.getAttribute("data-mission");
+          if (!getMission(profile, missionId)) return;
+          if (!state.suggestedMissions) state.suggestedMissions = { CP: null, CM1: null };
+          state.suggestedMissions[profile] = missionId;
+          state.activeProfile = profile;
+          state.parentUnlocked = false;
+          state.view = "dashboard";
+          saveState();
+          render();
         } else if (action === "open-subject") {
           state.activeSubject = target.getAttribute("data-subject");
           state.view = "subject";

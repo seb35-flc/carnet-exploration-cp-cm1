@@ -48,7 +48,7 @@ const rows = [];
 for (const [profile, profileData] of Object.entries(curriculum)) {
   for (const subject of profileData.subjects) {
     for (const topic of subject.subtopics) {
-      const filter = (item) => item.profile === profile && item.subject === subject.id && item.subtopic === topic.id;
+      const filter = (item) => String(item.profile || "").trim().toUpperCase() === profile &&\n        String(item.subject || "").trim() === subject.id && String(item.subtopic || "").trim() === topic.id;
       const editorialCount = editorial.filter(filter).length;
       const reflectionCount = reflections.filter(filter).length;
       const creativeCount = creative.filter(filter).length;
@@ -85,6 +85,17 @@ for (const [profile, profileData] of Object.entries(curriculum)) {
   }
 }
 
+const knownKeys = new Set(rows.map((row) => [row.profile, row.subject, row.subtopic].join("|")));
+const unmapped = [];
+for (const [bankName, bank] of [["editorial", editorial], ["reflections", reflections], ["creative", creative]]) {
+  for (const item of bank) {
+    const key = [String(item.profile || "").trim().toUpperCase(), String(item.subject || "").trim(), String(item.subtopic || "").trim()].join("|");
+    if (!knownKeys.has(key)) unmapped.push({ bank: bankName, id: item.id, key });
+  }
+}
+const allIds = [...editorial, ...reflections, ...creative].map((item) => item.id).filter(Boolean);
+const duplicateIds = allIds.filter((id, index) => allIds.indexOf(id) !== index);
+
 const totals = rows.reduce((acc, row) => {
   acc[row.profile] ??= { topics: 0, editorial: 0, reflections: 0, creative: 0, proceduralSampleUnique: 0, critical: 0, weak: 0 };
   const p = acc[row.profile];
@@ -102,7 +113,7 @@ console.log("AUDIT DES BANQUES CP / CM1");
 console.log("Banques statiques : " + editorial.length + " éditoriales, " +
   reflections.length + " réflexions, " + creative.length + " défis créatifs.");
 console.log("Échantillonnage procédural : jusqu'à 500 tirages par sous-thème ; les valeurs indiquent des variantes distinctes observées, pas le nombre mathématique exhaustif.");
-console.log(JSON.stringify({ totals, rows }, null, 2));
+console.log(JSON.stringify({ totals, rows, unmapped, duplicateIds }, null, 2));
 
 const critical = rows.filter((row) => row.status === "CRITIQUE");
 const weak = rows.filter((row) => row.status === "FAIBLE");

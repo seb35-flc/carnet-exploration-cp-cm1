@@ -937,3 +937,41 @@ console.log("Phase 27 : 34 nouvelles questions sciences, histoire et géographie
 // Phase 27 : validation exécutée après correction de la séparation de la banque éditoriale.
 
 // Phase 27 : banques enrichies rattachées à EDITORIAL_BANK.
+
+
+// Phase 28.1 — moteur de missions scénarisées et progression indépendante de Leitner.
+const missionCatalogMatch = html.match(/const MISSION_CATALOG = (\[[\s\S]*?\n      \]);/);
+assert.ok(missionCatalogMatch, "Le catalogue de missions doit être présent et auditable.");
+const missionCatalog = vm.runInNewContext(missionCatalogMatch[1]);
+assert.equal(missionCatalog.length, 10, "La première vague doit contenir dix missions.");
+for (const profile of ["CP", "CM1"]) {
+  const profileMissions = missionCatalog.filter((mission) => mission.profile === profile);
+  assert.equal(profileMissions.length, 5, "Chaque profil doit disposer de cinq missions.");
+}
+assert.equal(new Set(missionCatalog.map((mission) => mission.id)).size, missionCatalog.length,
+  "Les identifiants de missions doivent être uniques.");
+for (const mission of missionCatalog) {
+  assert.ok(mission.title && mission.intro && mission.domains.length >= 2 && mission.steps.length >= 3,
+    "Chaque mission doit avoir un scénario, des domaines et au moins trois étapes.");
+  assert.ok(new Set(mission.steps.map((step) => step.type)).size >= 2,
+    "Chaque mission doit proposer au moins deux types d'interactions.");
+  for (const step of mission.steps) {
+    assert.ok(step.prompt && step.hint && step.explanation, "Chaque étape doit inclure consigne, indice et explication.");
+    if (step.type === "choice") assert.ok(step.options.includes(step.answer), "La réponse d'une étape à choix doit exister parmi les options.");
+    else if (step.type === "number") assert.ok(Number.isFinite(Number(step.answer)), "Une étape numérique doit avoir une réponse numérique.");
+    else if (step.type === "order") assert.ok(step.items.length === step.answer.length && step.answer.every((item) => step.items.includes(item)),
+      "Une étape de classement doit contenir exactement les éléments attendus.");
+    else assert.fail("Type d'interaction de mission inconnu : " + step.type);
+  }
+}
+assert.ok(html.includes('data-action="open-missions"') && html.includes('data-action="start-mission"') &&
+  html.includes('data-action="mission-check-choice"') && html.includes('data-action="mission-check-number"') &&
+  html.includes('data-action="mission-check-order"') && html.includes('data-action="mission-next"'),
+  "L'interface doit proposer l'ouverture, les trois formats d'activité et la progression des missions.");
+assert.ok(html.includes("missionProgress: { CP: {}, CM1: {} }") &&
+  html.includes("missionSession: state.missionSession || null") &&
+  html.includes("missionProgress: state.missionProgress || { CP: {}, CM1: {} }"),
+  "La progression et la reprise des missions doivent être sauvegardées localement.");
+assert.ok(html.includes("boîtes de révision") && html.includes("missionCompleted"),
+  "Les missions doivent être suivies par les parents sans modifier la méthode Leitner.");
+console.log("Phase 28.1 : 10 missions, deux profils, interactions variées, indices, explications et sauvegarde vérifiés.");

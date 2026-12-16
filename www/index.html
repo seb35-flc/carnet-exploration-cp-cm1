@@ -2016,6 +2016,74 @@
     }
   }
 ]);
+      REFLECTION_BANK.push(...[
+  {
+    "id": "philo-cp-09",
+    "profile": "CP",
+    "subject": "philosophie",
+    "subtopic": "cp_philo_choix",
+    "context": "Léo trouve un joli caillou dans la cour. Un autre enfant dit qu'il l'a perdu.",
+    "prompt": "Comment savoir à qui appartient le caillou ?",
+    "perspectives": [
+      "Que peut-on demander à l'enfant ?",
+      "Faut-il le garder si personne ne le réclame ?",
+      "Pourquoi prendre soin des objets des autres ?"
+    ],
+    "explanation": "On peut chercher à comprendre avant de décider. Un objet trouvé n'est pas forcément à nous.",
+    "interaction": {
+      "type": "scenario",
+      "label": "Le caillou perdu",
+      "instruction": "Que pourrait faire Léo ?",
+      "options": [
+        {
+          "label": "Demander à l'enfant où il l'a perdu.",
+          "consequence": "Ils peuvent vérifier ensemble si le caillou lui appartient."
+        },
+        {
+          "label": "Le garder parce qu'il est joli.",
+          "consequence": "L'enfant risque de ne jamais retrouver son objet."
+        },
+        {
+          "label": "Le déposer auprès d'un adulte.",
+          "consequence": "L'adulte peut aider à retrouver son propriétaire."
+        }
+      ]
+    }
+  },
+  {
+    "id": "philo-cp-10",
+    "profile": "CP",
+    "subject": "philosophie",
+    "subtopic": "cp_philo_choix",
+    "context": "Inès apprend à dessiner un chat. Son premier dessin ne ressemble pas à ce qu'elle voulait.",
+    "prompt": "Est-ce qu'on peut réussir même quand on se trompe ?",
+    "perspectives": [
+      "Que peut-on apprendre en recommençant ?",
+      "Faut-il réussir du premier coup ?",
+      "Comment encourager quelqu'un qui apprend ?"
+    ],
+    "explanation": "Se tromper fait partie de l'apprentissage. On peut essayer autrement et remarquer ses progrès.",
+    "interaction": {
+      "type": "scenario",
+      "label": "Le dessin d'Inès",
+      "instruction": "Quelle idée pourrait l'aider à continuer ?",
+      "options": [
+        {
+          "label": "Observer un vrai chat puis réessayer.",
+          "consequence": "Elle peut remarquer des formes et de nouveaux détails."
+        },
+        {
+          "label": "Déchirer son dessin et abandonner.",
+          "consequence": "Elle ne découvre pas ce qu'elle pourrait améliorer."
+        },
+        {
+          "label": "Demander à quelqu'un de lui montrer une astuce.",
+          "consequence": "Elle reçoit une aide et peut ensuite essayer seule."
+        }
+      ]
+    }
+  }
+]);
       const CREATIVE_BANK = [
   {
     "id": "crea-01",
@@ -2934,6 +3002,84 @@
         "Installer les objets et leurs étiquettes",
         "Accueillir les visiteurs",
         "Raconter les histoires"
+      ]
+    }
+  }
+]);
+      CREATIVE_BANK.push(...[
+  {
+    "id": "crea-cp-09",
+    "profile": "CP",
+    "subject": "creativite",
+    "subtopic": "cp_crea_missions",
+    "activityLabel": "Mission bateau",
+    "context": "Une petite souris doit traverser une rivière pour rejoindre ses amis.",
+    "prompt": "Imagine un bateau qui peut transporter la souris et ses trésors.",
+    "perspectives": [
+      "Avec quoi peut-il flotter ?",
+      "Comment éviter que les trésors tombent ?",
+      "Quel nom donner à ton bateau ?"
+    ],
+    "explanation": "Dessine ton bateau et raconte comment il traverse la rivière.",
+    "interaction": {
+      "type": "classify",
+      "label": "Préparer le bateau",
+      "instruction": "Classe les objets selon leur usage possible.",
+      "categories": [
+        "Pour flotter",
+        "Pour transporter"
+      ],
+      "items": [
+        {
+          "label": "Un bouchon de liège",
+          "category": "Pour flotter"
+        },
+        {
+          "label": "Une petite boîte",
+          "category": "Pour transporter"
+        },
+        {
+          "label": "Une feuille large",
+          "category": "Pour flotter"
+        },
+        {
+          "label": "Un panier léger",
+          "category": "Pour transporter"
+        }
+      ]
+    }
+  },
+  {
+    "id": "crea-cp-10",
+    "profile": "CP",
+    "subject": "creativite",
+    "subtopic": "cp_crea_missions",
+    "activityLabel": "Mission fête des nuages",
+    "context": "Les nuages organisent une fête dans le ciel. Ils veulent une scène, des jeux et une surprise.",
+    "prompt": "Imagine la fête la plus étonnante des nuages.",
+    "perspectives": [
+      "À quoi ressemble la scène ?",
+      "Quel jeu peut-on faire dans les nuages ?",
+      "Quelle surprise attend les invités ?"
+    ],
+    "explanation": "Tu peux dessiner l'affiche, inventer un jeu et raconter le moment préféré de la fête.",
+    "interaction": {
+      "type": "scenario",
+      "label": "La surprise finale",
+      "instruction": "Choisis une surprise pour la fête.",
+      "options": [
+        {
+          "label": "Un feu d'artifice de gouttes colorées.",
+          "consequence": "Les gouttes dessinent des arcs-en-ciel dans le ciel."
+        },
+        {
+          "label": "Un concert de tonnerre tout doux.",
+          "consequence": "Les nuages inventent une musique avec différents sons."
+        },
+        {
+          "label": "Une pluie de bulles géantes.",
+          "consequence": "Les invités peuvent inventer des jeux avec les bulles."
+        }
       ]
     }
   }

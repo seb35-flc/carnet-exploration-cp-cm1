@@ -179,3 +179,42 @@ Familles de défis à développer : inventer, imaginer, raconter, résoudre, tra
 - Fournir un APK seulement après confirmation de la compilation et de la disponibilité de l’artefact ; vérifier le chemin réel avant de partager un lien de téléchargement.
 - Distinguer systématiquement tests automatisés, compilation et essais physiques.
 - Préserver les données locales existantes et documenter toute migration.
+
+
+## Phase 29 — Refonte de l'expérience enfant
+
+**État : première tranche d'interface implémentée dans la branche `phase-29/refonte-experience-enfant`, en attente de CI et de revue.**
+
+### 29.1 — Clarifier les trois activités principales
+
+Le tableau de bord enfant devient un point de départ simple avec trois choix explicites :
+
+- **Apprendre** : ouvre un écran dédié aux matières et aux thèmes, avec une séance libre facultative.
+- **Explorer** : ouvre les missions et aventures ; la progression terminée reste visible dès l'accueil.
+- **Réviser** : lance la séance intelligente existante, qui s'appuie sur les progrès et les priorités de révision.
+
+La carte d'exploration reste accessible comme complément de l'espace Explorer. Une mission proposée par un adulte garde une mise en évidence dédiée.
+
+### Principes d'interface
+
+- Une seule décision principale par écran ; les matières ne surchargent plus l'accueil.
+- Des cartes tactiles larges, avec un titre d'action et une courte explication.
+- Un vocabulaire d'action cohérent : Apprendre, Explorer, Réviser.
+- Des repères CP/CM1 conservés, avec consignes et commandes adaptées au profil.
+- Mise en page responsive pour écran compact et écran déplié du Galaxy Z Flip6.
+- Aucun changement des banques, des données de progression, des missions ou du moteur Leitner dans cette tranche.
+
+### Suite de la Phase 29
+
+1. 29.2 — Harmoniser les écrans de sélection des matières, thèmes et aventures.
+2. 29.3 — Réduire les éléments concurrents pendant un exercice et clarifier la progression.
+3. 29.4 — Harmoniser les boutons, cartes, titres, espacements et retours de navigation.
+4. 29.5 — Vérifier les parcours CP/CM1 en tailles compactes et dépliées, puis faire tester l'interface aux enfants.
+
+### Critères d'acceptation
+
+- Un enfant identifie immédiatement les trois activités principales.
+- Apprendre ouvre bien les matières ; Explorer les missions ; Réviser la séance intelligente.
+- Les missions proposées et les progressions restent visibles sans multiplier les blocs.
+- Les anciennes données et les parcours existants restent compatibles.
+- Validation automatique et compilation Android réussies ; essai réel sur Z Flip6 distinct.

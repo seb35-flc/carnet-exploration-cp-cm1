@@ -173,6 +173,36 @@
       margin-bottom: 16px;
     }
 
+    .dashboard-welcome { display:flex; align-items:center; justify-content:space-between; gap:16px; padding:24px 22px 18px; }
+    .dashboard-welcome h2 { margin:10px 0 4px; font-size:clamp(23px,5vw,30px); letter-spacing:-.03em; }
+    .dashboard-welcome p { margin:0; color:var(--ink-secondary); }
+    .activity-hub { display:grid; gap:14px; margin:8px 0 18px; }
+    .activity-card { width:100%; min-height:112px; display:flex; align-items:center; gap:16px; padding:18px; border:1px solid var(--border-soft); border-radius:20px; background:var(--bg-card); color:var(--ink-primary); text-align:left; font:inherit; cursor:pointer; box-shadow:var(--shadow-card); transition:transform .12s ease,border-color .12s ease; }
+    .activity-card:hover { transform:translateY(-2px); border-color:var(--ink-secondary); }
+    .activity-icon { width:58px; height:58px; flex:0 0 58px; display:grid; place-items:center; border-radius:18px; font-size:30px; background:var(--bg-subtle); }
+    .activity-copy { display:grid; gap:4px; flex:1; min-width:0; }
+    .activity-copy strong { font-size:20px; }
+    .activity-copy small { color:var(--ink-secondary); font-size:13px; line-height:1.4; }
+    .activity-copy .activity-progress { color:var(--ink-muted); font-size:12px; }
+    .activity-arrow { font-size:25px; color:var(--ink-muted); }
+    .activity-learn { border-left:5px solid var(--accent-maths); }
+    .activity-explore { border-left:5px solid var(--accent-sciences); }
+    .activity-review { border-left:5px solid var(--accent-civisme); }
+    .suggested-mission { width:100%; display:grid; gap:4px; padding:14px 18px; margin:0 0 14px; border:1px solid var(--warn-ink); border-radius:16px; background:var(--warn-bg); color:var(--ink-primary); text-align:left; font:inherit; cursor:pointer; }
+    .suggested-mission span { font-size:12px; color:var(--warn-ink); font-weight:700; }
+    .suggested-mission strong { font-size:16px; }
+    .dashboard-secondary,.learning-footer { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:10px; padding:0 2px; }
+    .learning-hub h2 { margin:10px 0 4px; }
+    @media (max-width:560px) {
+      .dashboard-welcome { padding:18px 4px 14px; }
+      .activity-card { min-height:100px; padding:14px; gap:12px; }
+      .activity-icon { width:50px; height:50px; flex-basis:50px; border-radius:15px; font-size:26px; }
+      .activity-copy strong { font-size:18px; }
+      .activity-copy small { font-size:12px; }
+      .dashboard-secondary,.learning-footer { align-items:stretch; flex-direction:column; }
+      .dashboard-secondary .btn,.learning-footer .btn { width:100%; }
+    }
+
     .profile-grid {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
@@ -5329,64 +5359,41 @@
         const isCp = state.activeProfile === "CP";
         const suggestedId = state.suggestedMissions && state.suggestedMissions[state.activeProfile];
         const suggestedMission = suggestedId ? getMission(state.activeProfile, suggestedId) : null;
-        const suggestedMissionHtml = suggestedMission
-          ? '<div class="pin-card mt-3"><strong>Une mission t’attend !</strong><p class="small">' + escapeHtml(suggestedMission.title) + '</p><button class="btn btn-primary" data-action="open-missions">Découvrir la mission</button></div>'
-          : "";
+        const completedMissions = MISSION_CATALOG.filter(function (mission) {
+          return mission.profile === state.activeProfile && missionProgressFor(state.activeProfile, mission.id).completed;
+        }).length;
+        const totalMissions = MISSION_CATALOG.filter(function (mission) { return mission.profile === state.activeProfile; }).length;
+        return [
+          '<section class="dashboard-welcome">',
+          '  <div><span class="badge ' + (isCp ? "badge-cp" : "badge-cm1") + '">' + escapeHtml(prof.label) + '</span>',
+          '  <h2>Bonjour ! Prêt à découvrir ?</h2>',
+          '  <p>' + (isCp ? "Choisis ce qui te fait envie aujourd’hui." : "À toi de choisir ton prochain défi.") + '</p></div>',
+          isCp ? '<button class="btn btn-audio" data-action="speak-dashboard">🔊 Écouter</button>' : '',
+          '</section>',
+          suggestedMission ? '<button class="suggested-mission" data-action="open-missions"><span>⭐ Une mission t’attend !</span><strong>' + escapeHtml(suggestedMission.title) + '</strong><span>Découvrir →</span></button>' : '',
+          '<section class="activity-hub" aria-label="Choisir une activité">',
+          '  <button class="activity-card activity-learn" data-action="go-learning"><span class="activity-icon">📚</span><span class="activity-copy"><strong>Apprendre</strong><small>Choisis une matière et entraîne-toi à ton rythme.</small></span><span class="activity-arrow">→</span></button>',
+          '  <button class="activity-card activity-explore" data-action="open-missions"><span class="activity-icon">🧭</span><span class="activity-copy"><strong>Explorer</strong><small>Pars en mission, enquête et fais des découvertes.</small><small class="activity-progress">' + completedMissions + ' / ' + totalMissions + ' aventures terminées</small></span><span class="activity-arrow">→</span></button>',
+          '  <button class="activity-card activity-review" data-action="quick-smart-session"><span class="activity-icon">🎯</span><span class="activity-copy"><strong>Réviser</strong><small>Retrouve les notions à revoir avec une séance adaptée à tes progrès.</small></span><span class="activity-arrow">→</span></button>',
+          '</section>',
+          '<div class="dashboard-secondary"><button class="btn" data-action="open-exploration">🗺️ Voir la carte des découvertes</button><button class="btn" data-action="quick-session">Séance libre · 6 questions</button></div>',
+          !isCp ? '<div class="pin-card mt-3"><div class="row-between"><strong>Mode Défi Bonus (+1)</strong><button class="btn ' + (state.bonusMode ? "btn-primary" : "") + '" data-action="toggle-bonus">' + (state.bonusMode ? "Activé" : "Désactivé") + '</button></div><p class="small">Ajoute des défis supplémentaires aux séances.</p></div>' : '',
+          state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : '',
+          '</section>'
+        ].join("\n");
+      }
 
+      function renderLearningHub() {
+        const prof = CURRICULUM[state.activeProfile] || CURRICULUM.CP;
+        const isCp = state.activeProfile === "CP";
         const subjectsHtml = prof.subjects.filter(function (subj) { return !HIDDEN_SUBJECT_IDS.has(subj.id); }).map(function (subj) {
           let totalBox = 0;
           subj.subtopics.forEach(function (st) { totalBox += getSubtopicMastery(st.id).box; });
           const maxBox = subj.subtopics.length * 5;
           const pct = Math.round((totalBox / Math.max(1, maxBox)) * 100);
-          return [
-            '<button class="subject-tile" data-action="open-subject" data-subject="' + escapeHtml(subj.id) + '">',
-            '  <div class="row-between">',
-            '    <div class="visual-pict">' + escapeHtml(subj.pict) + '</div>',
-            '    <span class="badge badge-leitner">' + escapeHtml(pct) + '%</span>',
-            '  </div>',
-            '  <strong style="font-size:17px;margin-top:4px;">' + escapeHtml(subj.name) + '</strong>',
-            '  <div class="progress-wrap" role="progressbar" aria-label="Progression de la matière" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-bar" style="width:' + pct + '%"></div></div>',
-            '</button>'
-          ].join("\n");
+          return '<button class="subject-tile" data-action="open-subject" data-subject="' + escapeHtml(subj.id) + '"><div class="row-between"><div class="visual-pict">' + escapeHtml(subj.pict) + '</div><span class="badge badge-leitner">' + pct + '%</span></div><strong style="font-size:17px;margin-top:4px;">' + escapeHtml(subj.name) + '</strong><div class="progress-wrap" role="progressbar" aria-label="Progression de la matière" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><div class="progress-bar" style="width:' + pct + '%"></div></div></button>';
         }).join("\n");
-
-        return [
-          '<section class="card">',
-          '  <div class="row-between">',
-          '    <div>',
-          '      <span class="badge ' + (isCp ? "badge-cp" : "badge-cm1") + '">' + escapeHtml(prof.label) + '</span>',
-          '      <h2 style="margin:8px 0 4px;font-size:21px;">Choisis une activité</h2>',
-          !isCp ? '<p class="muted" style="margin:0;">' + escapeHtml(prof.description) + '</p>' : "",
-          '    </div>',
-          '    <div style="display:flex;gap:8px;flex-wrap:wrap;">',
-          isCp ? '<button class="btn btn-audio" data-action="speak-dashboard">🔊 Écouter</button>' : "",
-          '      <button class="btn" data-action="go-home">Profils</button>',
-          '    </div>',
-          '  </div>',
-          !isCp ? [
-            '  <div class="row-between mt-4" style="padding:12px 14px;background:var(--bg-subtle);border-radius:var(--radius-md);">',
-            '    <div>',
-            '      <strong style="font-size:14px;">Mode Défi Bonus (+1)</strong>',
-            '      <div class="small">Ajoute des défis supplémentaires.</div>',
-            '    </div>',
-            '    <button class="btn ' + (state.bonusMode ? "btn-primary" : "") + '" data-action="toggle-bonus">' + (state.bonusMode ? "Activé" : "Désactivé") + '</button>',
-            '  </div>'
-          ].join("\n") : "",
-          suggestedMissionHtml,
-          '  <div class="subjects-grid">' + subjectsHtml + '</div>',
-          '  <div class="pin-card mt-4">',
-          '    <div class="row-between"><strong>Ta séance du jour</strong><span class="badge badge-leitner">8 questions</span></div>',
-          '    <p class="small mt-2">Un mélange de matières adapté à tes progrès : les notions à réviser et les points difficiles passent en priorité.</p>',
-          '    <button class="btn btn-primary" data-action="quick-smart-session" style="width:100%;">✨ Commencer ma séance</button>',
-          '  </div>',
-          '  <div class="row-between mt-3" style="flex-wrap:wrap;">',
-          '    <button class="btn btn-primary" data-action="open-missions">🧭 Mes aventures · Missions</button>',
-            '    <button class="btn" data-action="open-exploration">🗺️ Carte d’exploration</button>',
-          '    <button class="btn" data-action="quick-session">Séance libre · 6 questions</button>',
-          '  </div>',
-          state.voiceStatusNote && isCp ? '<div class="audio-status-note">' + escapeHtml(state.voiceStatusNote) + '</div>' : "",
-          '</section>'
-        ].join("\n");
+        return '<section class="card learning-hub"><div class="row-between"><div><span class="badge ' + (isCp ? "badge-cp" : "badge-cm1") + '">' + escapeHtml(prof.label) + '</span><h2>Qu’aimerais-tu apprendre ?</h2><p class="muted">Choisis une matière. Tu pourras ensuite choisir un thème précis.</p></div><button class="btn" data-action="back-dashboard">← Accueil</button></div><div class="subjects-grid">' + subjectsHtml + '</div><div class="learning-footer"><span class="small">Tu peux aussi mélanger plusieurs matières.</span><button class="btn btn-primary" data-action="quick-session">Séance libre · 6 questions</button></div></section>';
       }
 
       function renderSubjectExplorer() {
@@ -5841,7 +5848,7 @@
             metricCard("Défis créatifs", totalCreative, "Activités sans note") +
           '</div>',
           '  <h3 class="mt-4">Missions & découvertes</h3>',
-          '  <p class="small muted">Les missions sont suivies séparément des résultats scolaires et des boîtes Leitner. Tu peux proposer une aventure à l’enfant.</p>',
+          '  <p class="small muted">Les missions sont suivies séparément des résultats scolaires et des boîtes de révision Leitner. Tu peux proposer une aventure à l’enfant.</p>',
           '  <div class="subtopic-list">' + missionDetailsHtml + '</div>',
           '  <h3 class="mt-4">Évolution des résultats</h3>',
           '  <p class="small muted">Score de premier essai sur les sept dernières séances.</p>',
@@ -5888,6 +5895,7 @@
         else if (state.view === "parent") mainHtml = renderParent();
         else if (state.view === "pins") mainHtml = renderPins();
         else if (state.view === "dashboard") mainHtml = renderDashboard();
+        else if (state.view === "learning") mainHtml = renderLearningHub();
         else if (state.view === "missions") mainHtml = renderMissionHub();
         else if (state.view === "exploration") mainHtml = renderExplorationMap();
         else if (state.view === "mission") mainHtml = renderMission();
@@ -5989,6 +5997,9 @@
           if (state.activeProfile === "CP") {
             speakFrench("Bienvenue dans ton carnet. Choisis une activité.", false);
           }
+        } else if (action === "go-learning") {
+          state.view = "learning";
+          render();
         } else if (action === "back-dashboard") {
           state.view = "dashboard";
           render();

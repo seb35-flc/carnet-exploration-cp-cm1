@@ -178,10 +178,17 @@ async function openProfile(page, profile) {
   }
   await clickAction(page, "go-home");
   await page.locator(`[data-action="select-profile"][data-profile="${profile}"]`).click();
+  await clickAction(page, "go-learning");
   await page.locator(".subject-tile").first().waitFor({ state: "visible" });
   await assertNoLiteralNewlineMarkers(page, `tableau de bord ${profile}`);
 }
 
+
+async function returnToLearningHub(page) {
+  await clickAction(page, "back-dashboard");
+  await clickAction(page, "go-learning");
+  await page.locator(".subject-tile").first().waitFor({ state: "visible" });
+}
 
 async function openChoiceWorkshop(page, profile) {
   await openProfile(page, profile);
@@ -192,7 +199,7 @@ async function openChoiceWorkshop(page, profile) {
     for (let topicIndex = 0; topicIndex < topicCount; topicIndex++) {
       await page.locator(".subtopic-card").nth(topicIndex).click();
       if (await page.locator(".option-btn").count() >= 2) return;
-      await clickAction(page, "back-dashboard");
+      await returnToLearningHub(page);
       if (topicIndex < topicCount - 1) await page.locator(".subject-tile").nth(subjectIndex).click();
     }
   }
@@ -210,7 +217,7 @@ async function inspectEveryWorkshop(page, profile) {
       await page.locator(".subtopic-card").nth(topicIndex).click();
       await inspectExercise(page);
       inspected++;
-      await clickAction(page, "back-dashboard");
+      await returnToLearningHub(page);
       if (topicIndex < topicCount - 1) {
         await page.locator(".subject-tile").nth(subjectIndex).click();
       }
@@ -273,6 +280,8 @@ try {
   await page.locator('[data-action="select-profile"][data-profile="CP"]').click();
   assert.equal(await page.locator('[data-action="open-pins"], [data-action="open-settings"]').count(), 0,
     "Les épingles et paramètres ne doivent pas être accessibles depuis le tableau de bord.");
+  await clickAction(page, "go-learning");
+  await page.locator(".subject-tile").first().waitFor({ state: "visible" });
   const progress = page.locator('.progress-wrap[role="progressbar"]').first();
   assert.ok(Number(await progress.getAttribute("aria-valuenow")) >= 0,
     "La progression visuelle doit aussi être annoncée aux lecteurs d'écran.");
@@ -315,6 +324,7 @@ try {
 
   // Profil CM1 : options de thème, mode sombre et lancement d'un atelier.
   await openProfile(page, "CM1");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "toggle-bonus");
   await checkParentGate(page);
   await unlockSettings(page);
@@ -386,6 +396,7 @@ try {
 
   // Phase 18 : la séance du jour doit démarrer sur huit questions et afficher une consigne.
   await openProfile(page, "CM1");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "quick-smart-session");
   await page.locator(".question-text").waitFor({ state: "visible" });
   const smartSessionScreen = await page.locator("section.card").innerText();
@@ -468,6 +479,7 @@ try {
   }
 
   await openProfile(page, "CP");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-missions");
   await page.getByText("Mes aventures").waitFor({ state: "visible" });
   assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
@@ -479,6 +491,7 @@ try {
   await clickAction(page, "mission-hub");
   await clickAction(page, "back-dashboard");
   await openProfile(page, "CM1");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-missions");
   assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
     "Le profil CM1 doit présenter cinq missions.");
@@ -558,6 +571,7 @@ try {
     await page.getByText("Mission accomplie !").waitFor({ state: "visible" });
   }
 
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-exploration");
   await page.getByText("Carte d’exploration").waitFor({ state: "visible" });
   await page.getByText("Mon carnet des découvertes").waitFor({ state: "visible" });
@@ -570,6 +584,7 @@ try {
   await completeAdvancedMission("cm1-voyage", { 1: 20 }, null, []);
   await clickAction(page, "mission-hub");
   await openProfile(page, "CP");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-missions");
   await completeAdvancedMission("cp-foret", {}, ["La graine germe", "La jeune pousse apparaît", "La plante grandit"]);
   const discoveryState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));

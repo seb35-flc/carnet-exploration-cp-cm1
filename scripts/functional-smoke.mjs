@@ -479,6 +479,7 @@ try {
   }
 
   await openProfile(page, "CP");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-missions");
   await page.getByText("Mes aventures").waitFor({ state: "visible" });
   assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
@@ -490,6 +491,7 @@ try {
   await clickAction(page, "mission-hub");
   await clickAction(page, "back-dashboard");
   await openProfile(page, "CM1");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-missions");
   assert.equal(await page.locator('[data-action="start-mission"]').count(), 5,
     "Le profil CM1 doit présenter cinq missions.");
@@ -569,6 +571,7 @@ try {
     await page.getByText("Mission accomplie !").waitFor({ state: "visible" });
   }
 
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-exploration");
   await page.getByText("Carte d’exploration").waitFor({ state: "visible" });
   await page.getByText("Mon carnet des découvertes").waitFor({ state: "visible" });
@@ -581,6 +584,7 @@ try {
   await completeAdvancedMission("cm1-voyage", { 1: 20 }, null, []);
   await clickAction(page, "mission-hub");
   await openProfile(page, "CP");
+  await clickAction(page, "back-dashboard");
   await clickAction(page, "open-missions");
   await completeAdvancedMission("cp-foret", {}, ["La graine germe", "La jeune pousse apparaît", "La plante grandit"]);
   const discoveryState = await page.evaluate(() => JSON.parse(localStorage.getItem("carnet_exploration_v5_state")));
